@@ -43,7 +43,7 @@ export default function Home({openSearch}:{openSearch:()=>void}){
   </main>
   <footer className="hp-foot"><div className="hp-foot-l"><Burst className="hp-burst"/><p>Learn design by collecting, testing and making.</p></div>
    <dl className="hp-stats">{stats.map(([n,l])=><div key={l}><dt className="sr-only">{l}</dt><dd><b>{n<100?pad(n):n}</b><span className="hp-mono">{l}</span></dd></div>)}</dl>
-   <nav className="hp-foot-n hp-mono" aria-label="Footer"><a href="#/start">About</a><a href="#/resources">Resources</a><a href="#/status">Updates</a></nav>
+   <nav className="hp-foot-n hp-mono" aria-label="Footer"><a href="#/start">About</a><a href="#/resources">Resources</a></nav>
    <nav className="hp-site" aria-label="All pages">{GROUPS.map(g=><section key={g.id}><h2 className="hp-mono">{g.label}</h2><ul>{g.items.map(i=><li key={i.to}><a href={'#'+i.to}>{i.label}</a></li>)}</ul></section>)}<section><h2 className="hp-mono">Experiments</h2><ul>{MORE.map(i=><li key={i.to}><a href={'#'+i.to}>{i.label}</a></li>)}</ul></section></nav>
    <div className="hp-tools"><button className="hp-line" onClick={openSearch}>Search the Atlas · Ctrl K</button></div>
    <p className="hp-mono hp-credits">Photos: Qutb Shahi mosque arch, The Wandering Angel (CC BY 2.0); Qutb Shahi tomb, Tejaswini 0807 (CC BY-SA 4.0, greyscale); chair, Antonio Borrillo (CC0), via Wikimedia Commons. Other artwork is original.</p></footer>

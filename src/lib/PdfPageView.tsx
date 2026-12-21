@@ -7,7 +7,7 @@ export type PdfStatus={state:'loading'|'ready'|'error';msg?:string;hits?:number;
 export default function PdfPageView({url,n,mode,zoom,query,onGo,onStatus}:{url:string;n:number;mode:'page'|'width'|number;zoom?:number;query:string;onGo:(p:number)=>void;onStatus:(s:PdfStatus)=>void}){
  const box=useRef<HTMLDivElement>(null);const cv=useRef<HTMLCanvasElement>(null);const tl=useRef<HTMLDivElement>(null);const links=useRef<HTMLDivElement>(null);
  const[size,setSize]=useState({w:0,h:0});const[dims,setDims]=useState({w:0,h:0});const done=useRef<{n:number;w:number}>({n:0,w:0});
- useEffect(()=>{const e=box.current?.parentElement;if(!e)return;const ro=new ResizeObserver(()=>setSize({w:e.clientWidth,h:e.clientHeight}));ro.observe(e);setSize({w:e.clientWidth,h:e.clientHeight});return()=>ro.disconnect()},[]);
+ useEffect(()=>{const e=box.current?.parentElement;if(!e)return;const m=()=>{const w=e.clientWidth;const h=Math.max(300,window.innerHeight-Math.max(0,e.getBoundingClientRect().top));setSize(p=>p.w&&Math.abs(p.w-w)<24&&Math.abs(p.h-h)<24?p:{w,h})};const ro=new ResizeObserver(m);ro.observe(e);window.addEventListener('resize',m);m();return()=>{ro.disconnect();window.removeEventListener('resize',m)}},[]);
  useEffect(()=>{if(!size.w)return;let dead=false;let task:RenderTask|null=null;let tlr:any=null;
   (async()=>{try{onStatus({state:'loading'});const{lib,doc}=await openPdf(url);if(dead)return;const page=await doc.getPage(n);if(dead)return;
    const base=page.getViewport({scale:1});const maxW=Math.max(280,size.w-32);const fit=mode==='width'?maxW/base.width:mode==='page'?Math.min(maxW/base.width,Math.max(300,size.h-24)/base.height):(typeof mode==='number'?mode*760/base.width:1);

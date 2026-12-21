@@ -32,10 +32,7 @@ export const GROUPS:Group[]=[
   {to:'/resources',label:'Resources',icon:'resources',tip:'Linked tools, fonts and libraries'},
   {to:'/glossary',label:'Glossary',icon:'type',tip:'Design words in plain English'},
   {to:'/tasks',label:'Task finder',icon:'tasks',tip:'Pick a job, get the pages'},
-  {to:'/specs',label:'Client specs',icon:'ui',tip:'Measured layouts E1 to E16'},
-  {to:'/assistant',label:'Assistant',icon:'cases',tip:'Ask in plain words'},
-  {to:'/start',label:'Start here',icon:'help',tip:'A first-time guide'},
-  {to:'/status',label:'Build status',icon:'status',tip:'What is finished and what is not'}]},
+  {to:'/start',label:'Start here',icon:'help',tip:'A first-time guide'}]},
  {id:'work',label:'My work',top:null,items:[
   {to:'/projects',label:'My Projects',icon:'projects',tip:'Everything you have saved in studios'},
   {to:'/saved',label:'Saved palettes & pairings',icon:'saved',tip:'Bookmarks, palettes and font pairings'},
