@@ -44,3 +44,8 @@ Same doc model and export pipeline kept; new project store (IndexedDB per projec
 - Client Mode decks store references and notes, never copies of designs, so removing a slide cannot delete a project. Private notes are never exported (JSON deck file includes them and says so).
 - Resource status says only what the data records; no licence or quality claims.
 - Whiteboard moved from one saved board to many (`board-index`); the old save stays visible as "Earlier saved board".
+
+## Report run decisions (2026-12-22)
+- The report was produced with a dependency-free DevTools Protocol harness (`tools/report/*.mjs`) instead of adding a test framework, so `package.json` is unchanged. A proper Playwright suite is the recommended next step.
+- Defects found while reporting were recorded, not fixed, so the report describes the build as delivered.
+- Global search reads Projects and Saved live from browser storage at query time so results are never stale.

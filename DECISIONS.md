@@ -54,3 +54,8 @@ Text is turned into outlines (fontkit) rather than embedding subset fonts: it re
 
 ## Gallery canvas: unbounded world (2026-12-21)
 No world rectangle or pan clamp. Layout is island-based; first camera is deliberate (65%); Fit and Reset are explicit; minimap is a camera-following local window without an outer world frame. Clusters for 138+ loaded items depend on category/title matching, so islands are uneven in size.
+
+## Report run decisions (2026-12-22)
+- The report was produced with a dependency-free DevTools Protocol harness (`tools/report/*.mjs`) instead of adding a test framework, so `package.json` is unchanged. A proper Playwright suite is the recommended next step.
+- Defects found while reporting were recorded, not fixed, so the report describes the build as delivered.
+- Global search reads Projects and Saved live from browser storage at query time so results are never stale.

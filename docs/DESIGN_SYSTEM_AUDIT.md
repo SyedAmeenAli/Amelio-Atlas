@@ -29,3 +29,6 @@ Shape & Vector Lab reuses tv-/ims-/uih-/uis- shell classes and adds sv- (home) a
 
 ## Nine-page redesign
 `nine.css` adds the shared `n9-*` layer on top of tokens.css; nothing there hard-codes a colour except the Effects preview stage (`--stage`, deliberately light so demos stay legible in dark mode). Dialogs and toasts live in `lib/feedback.tsx`. Fonts: Archivo (display), DM Sans (body), IBM Plex Mono (labels). Focus ring uses `--focus`; every icon-only button has an `aria-label`; drawers and dialogs trap Tab and restore focus; motion is reduced under `prefers-reduced-motion`.
+
+## Final report run (2026-12-22)
+Measured in the running site: rendered text uses only Archivo, DM Sans and IBM Plex Mono on all nine pages (one `Archivo Black` inside a Poster thumbnail, which is artwork). 73 custom properties; light bg `#F8F0E7`, dark bg `#171513`, accent `#F04E18` (light) and `#F25A26` (dark). Known inconsistencies: aside info cards on Encyclopedia, Resources and Glossary lack inner padding. Full audit: `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 3.

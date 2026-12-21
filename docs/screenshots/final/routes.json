@@ -1,0 +1,456 @@
+{
+ "routes": [
+  {
+   "route": "/discover",
+   "hash": "#/discover",
+   "h1": "",
+   "len": 459,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/collections",
+   "hash": "#/collections",
+   "h1": "Collections.",
+   "len": 852,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/boards",
+   "hash": "#/boards",
+   "h1": "Curated Boards.",
+   "len": 1662,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/trends",
+   "hash": "#/trends",
+   "h1": "TRENDS & INSIGHTS.",
+   "len": 1931,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/rules",
+   "hash": "#/rules",
+   "h1": "Design Rules.",
+   "len": 2861,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/cases",
+   "hash": "#/cases",
+   "h1": "Case Studies.",
+   "len": 1527,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/typography",
+   "hash": "#/typography",
+   "h1": "Type specimens, library and pairing",
+   "len": 9592,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/colour",
+   "hash": "#/colour",
+   "h1": "Palette playground and design tokens",
+   "len": 6904,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/systems",
+   "hash": "#/systems",
+   "h1": "Design Systems.",
+   "len": 1843,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/create",
+   "hash": "#/create",
+   "h1": "Make something.",
+   "len": 1740,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/moodboard",
+   "hash": "#/moodboard",
+   "h1": "Moodboards.",
+   "len": 733,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/logo",
+   "hash": "#/logo",
+   "h1": "Logo Studio.",
+   "len": 3191,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/trace",
+   "hash": "#/trace",
+   "h1": "Trace & Vector.",
+   "len": 1175,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/image",
+   "hash": "#/image",
+   "h1": "Image Studio.",
+   "len": 2105,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/uibuilder",
+   "hash": "#/uibuilder",
+   "h1": "UI / UX Studio.",
+   "len": 1532,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/poster",
+   "hash": "#/poster",
+   "h1": "Design posters, social posts and carousels",
+   "len": 2651,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/shape",
+   "hash": "#/shape",
+   "h1": "Shape & Vector Lab",
+   "len": 1604,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/effects",
+   "hash": "#/effects",
+   "h1": "Motion, behaviour and detail.",
+   "len": 25897,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/templates",
+   "hash": "#/templates",
+   "h1": "Start with a strong structure.",
+   "len": 14353,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/explore",
+   "hash": "#/explore",
+   "h1": "The whole encyclopedia.",
+   "len": 2538,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/book",
+   "hash": "#/book",
+   "h1": "Book reader: AMELIO — The design encyclopedia",
+   "len": 4993,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/resources",
+   "hash": "#/resources",
+   "h1": "Sources worth studying.",
+   "len": 26967,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/glossary",
+   "hash": "#/glossary",
+   "h1": "Design and technical language.",
+   "len": 9261,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/tasks",
+   "hash": "#/tasks",
+   "h1": "What are you trying to do?",
+   "len": 3990,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/start",
+   "hash": "#/start",
+   "h1": "What is AMELIO Atlas?",
+   "len": 3743,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/projects",
+   "hash": "#/projects",
+   "h1": "Everything you’ve made.",
+   "len": 1068,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/saved",
+   "hash": "#/saved",
+   "h1": "Everything you kept.",
+   "len": 1046,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/client",
+   "hash": "#/client",
+   "h1": "Show the work. Win the room.",
+   "len": 1272,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/illusions",
+   "hash": "#/illusions",
+   "h1": "Illusions you can adjust",
+   "len": 1684,
+   "notFound": false,
+   "errors": []
+  },
+  {
+   "route": "/board",
+   "hash": "#/board",
+   "h1": "Think on an infinite board",
+   "len": 1517,
+   "notFound": false,
+   "errors": []
+  }
+ ],
+ "aliases": [
+  {
+   "from": "/create/moodboard",
+   "expected": "/moodboard",
+   "landed": "#/moodboard",
+   "ok": true
+  },
+  {
+   "from": "/create/trace",
+   "expected": "/trace",
+   "landed": "#/trace",
+   "ok": true
+  },
+  {
+   "from": "/trace-vector",
+   "expected": "/trace",
+   "landed": "#/trace",
+   "ok": true
+  },
+  {
+   "from": "/create/trace-vector",
+   "expected": "/trace",
+   "landed": "#/trace",
+   "ok": true
+  },
+  {
+   "from": "/vector",
+   "expected": "/trace",
+   "landed": "#/trace",
+   "ok": true
+  },
+  {
+   "from": "/moodboards",
+   "expected": "/moodboard",
+   "landed": "#/moodboard",
+   "ok": true
+  },
+  {
+   "from": "/create/moodboards",
+   "expected": "/moodboard",
+   "landed": "#/moodboard",
+   "ok": true
+  },
+  {
+   "from": "/gallery",
+   "expected": "/discover",
+   "landed": "#/discover",
+   "ok": true
+  },
+  {
+   "from": "/references",
+   "expected": "/discover",
+   "landed": "#/discover",
+   "ok": true
+  },
+  {
+   "from": "/inspiration",
+   "expected": "/discover",
+   "landed": "#/discover",
+   "ok": true
+  },
+  {
+   "from": "/library",
+   "expected": "/collections",
+   "landed": "#/collections",
+   "ok": true
+  },
+  {
+   "from": "/curated",
+   "expected": "/boards",
+   "landed": "#/boards",
+   "ok": true
+  },
+  {
+   "from": "/studio",
+   "expected": "/create",
+   "landed": "#/create",
+   "ok": true
+  },
+  {
+   "from": "/more",
+   "expected": "/create",
+   "landed": "#/create",
+   "ok": true
+  },
+  {
+   "from": "/create/logo",
+   "expected": "/logo",
+   "landed": "#/logo",
+   "ok": true
+  },
+  {
+   "from": "/create/image",
+   "expected": "/image",
+   "landed": "#/image",
+   "ok": true
+  },
+  {
+   "from": "/create/ui-ux",
+   "expected": "/uibuilder",
+   "landed": "#/uibuilder",
+   "ok": true
+  },
+  {
+   "from": "/create/uiux",
+   "expected": "/uibuilder",
+   "landed": "#/uibuilder",
+   "ok": true
+  },
+  {
+   "from": "/ui",
+   "expected": "/uibuilder",
+   "landed": "#/uibuilder",
+   "ok": true
+  },
+  {
+   "from": "/uiux",
+   "expected": "/uibuilder",
+   "landed": "#/uibuilder",
+   "ok": true
+  },
+  {
+   "from": "/create/poster",
+   "expected": "/poster",
+   "landed": "#/poster",
+   "ok": true
+  },
+  {
+   "from": "/create/shapes",
+   "expected": "/shape",
+   "landed": "#/shape",
+   "ok": true
+  },
+  {
+   "from": "/create/shape",
+   "expected": "/shape",
+   "landed": "#/shape",
+   "ok": true
+  },
+  {
+   "from": "/create/effects",
+   "expected": "/effects",
+   "landed": "#/effects",
+   "ok": true
+  },
+  {
+   "from": "/create/whiteboard",
+   "expected": "/board",
+   "landed": "#/board",
+   "ok": true
+  },
+  {
+   "from": "/whiteboard",
+   "expected": "/board",
+   "landed": "#/board",
+   "ok": true
+  },
+  {
+   "from": "/create/illusions",
+   "expected": "/illusions",
+   "landed": "#/illusions",
+   "ok": true
+  },
+  {
+   "from": "/encyclopedia",
+   "expected": "/explore",
+   "landed": "#/explore",
+   "ok": true
+  },
+  {
+   "from": "/color",
+   "expected": "/colour",
+   "landed": "#/colour",
+   "ok": true
+  },
+  {
+   "from": "/colour-theory",
+   "expected": "/colour",
+   "landed": "#/colour",
+   "ok": true
+  },
+  {
+   "from": "/design-rules",
+   "expected": "/rules",
+   "landed": "#/rules",
+   "ok": true
+  },
+  {
+   "from": "/case-studies",
+   "expected": "/cases",
+   "landed": "#/cases",
+   "ok": true
+  },
+  {
+   "from": "/design-systems",
+   "expected": "/systems",
+   "landed": "#/systems",
+   "ok": true
+  },
+  {
+   "from": "/type",
+   "expected": "/typography",
+   "landed": "#/typography",
+   "ok": true
+  }
+ ],
+ "unknown": {
+  "hash": "#/no-such-page",
+  "h1": "Not found",
+  "len": 233,
+  "notFound": true
+ }
+}

@@ -53,3 +53,6 @@ Tested in the browser (scripted hash changes): 11 aliases resolve and show the r
 ## Nine-page redesign
 - `/effects` Effects Lab (`?q=`, `?cat=`, `?preset=<pid>`). `/templates` Studio Templates (`?studio=Poster|UI / UX|Logo|Whiteboard|Shape`, `?q=`, `?open=<key>`). There is no separate Whiteboard Templates route.
 - `/board/<id>` Whiteboard project. `/explore`, `/explore/<I..XII|Appendix-A..F>` Encyclopedia. `/resources?open=<id>`, `/glossary?term=<term>`, `/projects`, `/saved`, `/client`.
+
+## Final report run (2026-12-22)
+Checked by script: 30 navigation routes load without a console error; 34 aliases redirect to their canonical route; an unknown path and the removed `/specs`, `/assistant`, `/status` show Not found. Whiteboard templates are `/templates?studio=Whiteboard` (same page, no duplicate). Sidebar collapse state is stored in `atlas.nav.collapsed`. Detail in `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 4.
