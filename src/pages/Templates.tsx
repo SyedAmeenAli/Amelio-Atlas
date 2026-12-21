@@ -1,7 +1,6 @@
 import React,{useMemo,useState} from 'react';
 import {TEMPLATES} from '../lib/posterTemplates';import {PALS} from '../lib/posterData';
 import {TPLS} from '../lib/uiTemplates';import {comp} from '../lib/uiKit';
-import {STARTERS} from '../lib/siteTemplates';
 import {LOGO,BOARD,SHAPE} from '../lib/startConfigs';
 import {setIntent,setOrigin} from '../lib/startIntent';
 // Templates: every starting point the studios already ship, in one place. "Use" opens the studio with that template loaded, exactly like its own start screen.
@@ -22,7 +21,6 @@ function StackPrev({names}:{names:string[]}){
 const ALL:T[]=[
  ...TEMPLATES.map(t=>({key:'p:'+t.id,studio:'Poster',route:'/poster',id:t.id,name:t.name,note:t.desc,tag:t.id==='carousel'?'5 pages':'1 page',prev:()=><PosterPrev id={t.id}/>})),
  ...TPLS.map(t=>{const names=t.build().map(b=>comp(b.c)?.name||b.c);return{key:'u:'+t.id,studio:'UI / UX',route:'/uibuilder',id:t.id,name:t.name,note:t.note,tag:t.dark?'dark · '+t.vp:t.vp,prev:()=><StackPrev names={names}/>}}),
- ...STARTERS.filter(t=>t.id!=='blank').map(t=>{const s=t.build();const names=s.pages.map(p=>p.name);return{key:'w:'+t.id,studio:'Website',route:'/website',id:t.id,name:t.name,note:t.note,tag:s.pages.length+' pages',prev:()=><StackPrev names={names}/>}}),
  ...LOGO.samples.map(t=>({key:'l:'+t.id,studio:'Logo',route:'/logo',id:t.id,name:t.title,note:t.note,tag:t.tag||'',prev:()=>null})),
  ...BOARD.samples.map(t=>({key:'b:'+t.id,studio:'Whiteboard',route:'/board',id:t.id,name:t.title,note:t.note,tag:t.tag||'',prev:()=>null})),
  ...SHAPE.samples.map(t=>({key:'s:'+t.id,studio:'Shape',route:'/shape',id:t.id,name:t.title,note:t.note,tag:t.tag||'',prev:()=>null}))];

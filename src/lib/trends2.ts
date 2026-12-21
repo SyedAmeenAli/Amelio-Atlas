@@ -35,7 +35,7 @@ export const MORE:Trend[]=[
 {id:'responsive',title:'Responsive web design',cat:'UI / UX',period:'2010 onward',tint:'#0F6E93',blurb:'One page that rearranges itself for any screen.',
  observed:['Responsive web design is described as an approach that makes web pages render well on a variety of devices and window or screen sizes.','The term is credited to Ethan Marcotte, who wrote about it in 2010.'],
  interp:['Designing the narrowest layout first forces a ranking of content, which is the same discipline as visual hierarchy.'],
- try:[['/website','Build a responsive page in Website Studio'],['/learn/grid','Lesson: grids and margins']],
+ try:[['/learn/grid','Lesson: grids and margins']],
  sources:[{t:'Responsive web design (Wikipedia)',u:'https://en.wikipedia.org/wiki/Responsive_web_design'}]},
 {id:'variable-fonts',title:'Variable fonts',cat:'Typography',period:'2016 onward',tint:'#6D5FD6',blurb:'One font file that moves smoothly between weights and widths.',
  observed:['OpenType variable fonts are described as fonts that can contain many variations of a typeface in a single file, along axes such as weight and width.','The format was announced in 2016 as an extension of OpenType.'],

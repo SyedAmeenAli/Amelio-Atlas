@@ -1,7 +1,7 @@
 const AREAS:[string,string,string,string][]=[
 ['Discover','Look at real work for ideas','Browse an endless gallery, save pieces to boards, and see where each came from and what you may do with it.','#/discover'],
 ['Learn','Understand the rule behind a design choice','The 405-page book, a task finder (“I need to…”), a glossary, client measurement sheets and free resources.','#/tasks'],
-['Create','Make something yourself','Logo, image, poster, app screen, website, shape, colour, type and effects tools. Each starts from an example or a blank page.','#/logo'],
+['Create','Make something yourself','Logo, image, poster, app screen, shape, colour, type and effects tools. Each starts from an example or a blank page.','#/logo'],
 ['Projects','Keep and present your work','Boards, saved items, and Client mode: a clean presentation view with the editing tools hidden.','#/saved']];
 const TERMS:[string,string][]=[
 ['Rule','A design principle with a reason, such as “keep line length to about 45–75 characters”. Rules have exceptions.'],
@@ -19,7 +19,6 @@ export const TOOLS:[string,string,string,string,string][]=[
 ['Poster & social','#/poster','Lay out posters, social posts and multi-slide carousels from layouts.','PNG per page','Client mode'],
 ['Whiteboard','#/board','Sticky notes, shapes and connectors on an infinite canvas for brainstorms, flows and sitemaps.','PNG, SVG, JSON, project file','Website, UI'],
 ['UI / UX builder','#/uibuilder','Edit real app screens, check states, contrast and annotations.','HTML, PNG, project file','Client mode'],
-['Website builder','#/website','Plan pages and sections and see a live preview.','ZIP of HTML pages, project file','Client mode'],
 ['Shape lab','#/shape','Draw on a grid and turn it into a 3D form.','GLB, SVG, PNG','Logo'],
 ['Colour lab','#/colour','Build a palette and check text contrast.','Colour values','Every design tool'],
 ['Typography','#/typography','Compare 124 open-licence fonts and try pairings with your text.','Font links and licences','Poster, Website'],

@@ -1,8 +1,8 @@
 import {GROUPS,MORE} from '../lib/nav';
 import Icon from '../components/Icons';import {LESSONS} from '../lib/lessons';
-const REL:Record<string,string[]>={'/logo':['proportion','contrast'],'/image':['thirds','contrast'],'/uibuilder':['hierarchy','targets','forms'],'/website':['grid','linelength','hierarchy'],'/poster':['hierarchy','grid','typescale'],'/effects':['motion'],'/colour':['contrast','colourblind']};
+const REL:Record<string,string[]>={'/logo':['proportion','contrast'],'/image':['thirds','contrast'],'/uibuilder':['hierarchy','targets','forms'],'/poster':['hierarchy','grid','typescale'],'/effects':['motion'],'/colour':['contrast','colourblind']};
 const lessonChips=(to:string)=>(REL[to]||[]).map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean).map(l=><a key={l!.id} className="chip" href={'#/learn/'+l!.id} style={{fontSize:12}}>Rule: {l!.title}</a>);
-const CREATE=GROUPS.find(g=>g.id==='create')!.items.filter(i=>i.to!=='/create');const STUDIOS=CREATE.filter(i=>['/logo','/image','/uibuilder','/website','/poster'].includes(i.to));const LABS=[...CREATE.filter(i=>!STUDIOS.includes(i)),...MORE];
+const CREATE=GROUPS.find(g=>g.id==='create')!.items.filter(i=>i.to!=='/create');const STUDIOS=CREATE.filter(i=>['/logo','/image','/uibuilder','/poster'].includes(i.to));const LABS=[...CREATE.filter(i=>!STUDIOS.includes(i)),...MORE];
 export default function CreateHub(){
  return <div className="wrap">
   <div className="kicker">Create</div><h1 className="h-page">Make <em>something.</em></h1>

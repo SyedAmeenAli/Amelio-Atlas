@@ -22,7 +22,6 @@ export const GROUPS:Group[]=[
   {to:'/trace',label:'Trace & Vector',icon:'logo',tip:'Import an image, fade it, trace over it and export clean vector artwork'},
   {to:'/image',label:'Image Studio',icon:'image',tip:'Edit, erase and export images'},
   {to:'/uibuilder',label:'UI / UX Studio',icon:'ui',tip:'Screens, components and prototypes'},
-  {to:'/website',label:'Website Studio',icon:'website',tip:'Pages, sections and previews'},
   {to:'/poster',label:'Poster Studio',icon:'poster',tip:'Posters and social layouts'},
   {to:'/shape',label:'Shape & Vector Lab',icon:'gallery',tip:'Draw on a grid or import a vector, then extrude to 3D'},
   {to:'/effects',label:'Effects & Motion Lab',icon:'cases',tip:'Live buttons, transitions, text and background effects'},
@@ -52,7 +51,7 @@ export const MORE:Item[]=[
 
 // Old or alternative paths. They redirect (the address bar is replaced) to the one canonical page; ids and query strings are kept.
 export const ALIASES:Record<string,string>={'/create/moodboard':'/moodboard','/create/trace':'/trace','/trace-vector':'/trace','/create/trace-vector':'/trace','/vector':'/trace','/moodboards':'/moodboard','/create/moodboards':'/moodboard','/gallery':'/discover','/references':'/discover','/inspiration':'/discover','/library':'/collections','/curated':'/boards','/studio':'/create','/more':'/create',
- '/create/logo':'/logo','/create/image':'/image','/create/ui-ux':'/uibuilder','/create/uiux':'/uibuilder','/ui':'/uibuilder','/uiux':'/uibuilder','/create/website':'/website','/create/poster':'/poster','/create/shapes':'/shape','/create/shape':'/shape','/create/effects':'/effects','/create/whiteboard':'/board','/whiteboard':'/board','/create/illusions':'/illusions',
+ '/create/logo':'/logo','/create/image':'/image','/create/ui-ux':'/uibuilder','/create/uiux':'/uibuilder','/ui':'/uibuilder','/uiux':'/uibuilder','/create/poster':'/poster','/create/shapes':'/shape','/create/shape':'/shape','/create/effects':'/effects','/create/whiteboard':'/board','/whiteboard':'/board','/create/illusions':'/illusions',
  '/encyclopedia':'/explore','/color':'/colour','/colour-theory':'/colour','/design-rules':'/rules','/case-studies':'/cases','/design-systems':'/systems','/type':'/typography'};
 export function canonical(path:string):string{
  for(const k of Object.keys(ALIASES).sort((a,b)=>b.length-a.length))if(path===k||path.startsWith(k+'/'))return ALIASES[k]+path.slice(k.length);

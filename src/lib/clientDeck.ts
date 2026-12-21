@@ -2,7 +2,6 @@ import {A} from './data';
 import {Block,Theme,VPS,CSS,vars,renderBlocks,pageHtml,comp,ACCENTS,x} from './uiKit';
 import {blankProps} from './siteKit';
 import {TPLS} from './uiTemplates';
-import {STARTERS,resolve,Site} from './siteTemplates';
 import {embedCss,rasterize} from './pack';
 import {ratio} from './colour';
 import {note,GLOSSARY} from './clientNotes';
@@ -18,7 +17,6 @@ export const slugsOf=(t:Theme)=>[t.fh,t.fb].map(n=>A.fonts.find((f:any)=>f.name=
 let cache:Src[]|null=null;
 export function sources():Src[]{if(cache)return cache;const out:Src[]=[];
  TPLS.forEach(t=>{const th:Theme={mode:t.dark?'dark':'light',acc:ACCENTS[0],r:10,dens:'comfortable',fh:'Bricolage Grotesque',fb:'Plus Jakarta Sans'};out.push({key:'screen:'+t.id,group:'Screens',title:t.name,vp:t.vp,theme:th,intro:PURPOSE[t.id]||t.note,blocks:t.build()})});
- STARTERS.forEach(s=>{const site:Site=s.build();site.pages.forEach(p=>out.push({key:`page:${s.id}:${p.slug}`,group:'Website: '+site.name,title:`${site.name}: ${p.name}`,vp:'d1280',theme:site.theme,intro:`This page’s job: ${p.goal.charAt(0).toLowerCase()+p.goal.slice(1)}.`,blocks:resolve(site,p),site:site.name,page:p.name}))});
  return cache=out}
 export const byKey=(k:string)=>sources().find(s=>s.key===k);
 const SKIP=new Set(['head','para','nav','footer','btn','side','crumbs','pager']);

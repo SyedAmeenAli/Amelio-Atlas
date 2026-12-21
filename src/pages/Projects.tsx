@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react';
 import {idbGet,idbDel} from '../lib/io';
 import Icon from '../components/Icons';
 // My Projects: lists what each studio has auto-saved in this browser (IndexedDB). Sizes are measured, not estimated.
-const KEYS:[string,string,string,string][]=[['logo-project','Logo Studio','/logo','logo'],['image-project','Image Studio','/image','image'],['uikit-project','UI / UX Studio','/uibuilder','ui'],['site-project','Website Studio','/website','website'],['poster-project','Poster Studio','/poster','poster'],['board-project','Whiteboard','/board','plus'],['shape-project','Shape Lab','/shape','gallery'],['client-deck','Client Mode deck','/client','client']];
+const KEYS:[string,string,string,string][]=[['logo-project','Logo Studio','/logo','logo'],['image-project','Image Studio','/image','image'],['uikit-project','UI / UX Studio','/uibuilder','ui'],['poster-project','Poster Studio','/poster','poster'],['board-project','Whiteboard','/board','plus'],['shape-project','Shape Lab','/shape','gallery'],['client-deck','Client Mode deck','/client','client']];
 const bytes=(v:any):number=>{try{if(v instanceof Blob)return v.size;if(typeof v==='string')return v.length;return JSON.stringify(v,(_,x)=>x instanceof Blob?'#'.repeat(Math.min(x.size,2e6)):x)?.length||0}catch{return 0}};
 const fmt=(n:number)=>n>1e6?(n/1e6).toFixed(1)+' MB':n>1e3?Math.round(n/1e3)+' KB':n+' B';
 export default function Projects(){
