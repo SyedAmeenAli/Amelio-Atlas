@@ -26,3 +26,6 @@ Reuses the tv-app shell (top bar, rail, panel, tabs, segmented controls, menus, 
 Uses tv-/uis-/uih-/ims- vocabulary plus pho-* (home) and pso-* (editor) in poster.css. Fonts: Archivo, DM Sans, IBM Plex Mono only for UI.
 
 Shape & Vector Lab reuses tv-/ims-/uih-/uis- shell classes and adds sv- (home) and sle- (editor) in shapelab.css; fonts are Archivo, DM Sans, IBM Plex Mono only.
+
+## Nine-page redesign
+`nine.css` adds the shared `n9-*` layer on top of tokens.css; nothing there hard-codes a colour except the Effects preview stage (`--stage`, deliberately light so demos stay legible in dark mode). Dialogs and toasts live in `lib/feedback.tsx`. Fonts: Archivo (display), DM Sans (body), IBM Plex Mono (labels). Focus ring uses `--focus`; every icon-only button has an `aria-label`; drawers and dialogs trap Tab and restore focus; motion is reduced under `prefers-reduced-motion`.

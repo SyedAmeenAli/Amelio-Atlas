@@ -81,60 +81,6 @@ const N1=D.length;
 D.push(...EXTRA_P4);
 const GROUPS=['',...Array.from(new Set(D.map(d=>d.group)))];
 export const EFFECTS_ALL=D;
-const EASE:[string,string][]=[['Ease out (expo-ish)','cubic-bezier(.2,.8,.2,1)'],['Ease in-out','cubic-bezier(.65,0,.35,1)'],['Linear','linear'],['Overshoot','cubic-bezier(.34,1.56,.64,1)'],['Ease in','cubic-bezier(.5,0,1,.5)'],['Material standard','cubic-bezier(.4,0,.2,1)']];
-const PKEY='atlas.fxpresets';type Preset={id:string;name:string;dur:number;ease:string;k:number;at:string};
-const loadP=():Preset[]=>{try{return JSON.parse(localStorage.getItem(PKEY)||'[]')}catch{return[]}};
-const META=new Map(D.map(d=>[d.id,metaFor(d)]));
-const VAL=(m:Meta,f:string):string[]=>f==='level'?[m.level]:f==='perf'?[m.perf]:(m as any)[f];
-export default function Effects(){
- const[dur,setDur]=useState(400);const[ease,setEase]=useState(EASE[0][1]);const[k,setK]=useState(50);const sysRm=matchMedia('(prefers-reduced-motion: reduce)').matches;const[rm,setRm]=useState(sysRm);
- const[g,setG]=useState('');const[q,setQ]=useState(()=>new URLSearchParams(location.hash.split('?')[1]||'').get('q')||'');const[sel,setSel]=useState<Record<string,string[]>>({});const[open,setOpen]=useState<D|null>(null);const[cmp,setCmp]=useState<string[]>([]);const[presets,setPresets]=useState<Preset[]>(loadP);const[note,setNote]=useState('');const[fo,setFo]=useState(true);
- useEffect(()=>{localStorage.setItem(PKEY,JSON.stringify(presets))},[presets]);
- useEffect(()=>{const f=()=>{const v=new URLSearchParams(location.hash.split('?')[1]||'').get('q');if(v!==null)setQ(v)};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);
- const p:P={dur,ease,k,rm};
- const match=(d:D,skip?:string)=>(!g||d.group===g)&&(d.name+' '+d.desc).toLowerCase().includes(q.toLowerCase())&&Object.entries(sel).every(([f,vs])=>f===skip||!vs.length||vs.some(v=>VAL(META.get(d.id)!,f).includes(v)));
- const L=D.filter(d=>match(d));
- const opts=(f:string)=>{const c=new Map<string,number>();D.filter(d=>match(d,f)).forEach(d=>VAL(META.get(d.id)!,f).forEach(v=>c.set(v,(c.get(v)||0)+1)));D.forEach(d=>VAL(META.get(d.id)!,f).forEach(v=>{if(!c.has(v))c.set(v,0)}));return[...c.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
- const tog=(f:string,v:string)=>setSel(s=>{const c=s[f]||[];return{...s,[f]:c.includes(v)?c.filter(x=>x!==v):[...c,v]}});
- const nsel=Object.values(sel).reduce((a,b)=>a+b.length,0);
- const QUICK:[string,string,string][]=[['Phone','device','Mobile phone'],['Website','device','Desktop website'],['Hover','trigger','Hover'],['Tap / click','trigger','Click / tap'],['Page transition','location','Page transition'],['Loading','location','Loading'],['Beginner','level','Beginner']];
- const savePreset=(d:D)=>{setPresets(x=>[{id:d.id,name:d.name,dur,ease,k,at:new Date().toLocaleString()},...x].slice(0,40));setNote(`Saved “${d.name}” with ${dur} ms, intensity ${k}. Presets stay in this browser.`)};
- const rel=(d:D)=>{const m=META.get(d.id)!;return D.filter(x=>x.id!==d.id).map(x=>{const y=META.get(x.id)!;const s=(x.group===d.group?2:0)+m.material.filter(v=>y.material.includes(v)&&v!=='Flat / graphic').length*2+m.trigger.filter(v=>y.trigger.includes(v)).length;return[x,s] as [D,number]}).filter(a=>a[1]>1).sort((a,b)=>b[1]-a[1]).slice(0,4).map(a=>a[0])};
- const demo=(d:D)=><div className="st" style={{['--stage' as any]:d.group==='Transitions'?'#fbf8f2':undefined,minHeight:d.tall?270:undefined}}>{d.r(p)}</div>;
- return <div className="wrap"><style>{XSTYLE+P4STYLE}</style><div className="kicker">Discover · Effects lab</div><h1 className="h-page">Live buttons, transitions, cards, navigation and more</h1>
-  <p className="lead">{D.length} working demos. Filter by where you will use them, open one to see how it works, tune it, and save the settings. Every demo runs here in your browser.</p>
-  <div className="card" style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(190px,1fr))',gap:12,margin:'16px 0'}} aria-label="Shared motion settings">
-   <label className="f">Duration {dur} ms<input type="range" min={100} max={2000} step={50} value={dur} onChange={e=>setDur(+e.target.value)}/><span className="hint" style={{textTransform:'none',font:'inherit'}}>How long one move takes.</span></label>
-   <label className="f">Easing<select className="in" value={ease} onChange={e=>setEase(e.target.value)}>{EASE.map(([n,v])=><option key={n} value={v}>{n}</option>)}</select><span className="hint" style={{textTransform:'none',font:'inherit'}}>How speed changes during the move.</span></label>
-   <label className="f">Intensity {k}<input type="range" min={0} max={100} value={k} onChange={e=>setK(+e.target.value)}/><span className="hint" style={{textTransform:'none',font:'inherit'}}>How strong the effect is.</span></label>
-   <label className="f">Reduced motion<button className="chip" aria-pressed={rm} onClick={()=>setRm(!rm)}>{rm?'On (system: '+(sysRm?'on':'off')+')':'Off'}</button><span className="hint" style={{textTransform:'none',font:'inherit'}}>Preview how it behaves for people who avoid motion.</span></label></div>
-  <div className="row" style={{marginBottom:10}}><input className="in" style={{maxWidth:280}} placeholder="Search effects…" aria-label="Search effects" value={q} onChange={e=>setQ(e.target.value)}/>{GROUPS.map(x=><button key={x} className={'chip'+(g===x?' on':'')} onClick={()=>setG(x)}>{x||'All'} {x?D.filter(d=>d.group===x).length:D.length}</button>)}</div>
-  <div className="row" style={{marginBottom:10}}><span className="hint">Quick filters:</span>{QUICK.map(([l,f,v])=><button key={l} className={'chip'+((sel[f]||[]).includes(v)?' on':'')} aria-pressed={(sel[f]||[]).includes(v)} onClick={()=>tog(f,v)}>{l}</button>)}
-   <button className="chip" aria-expanded={fo} onClick={()=>setFo(!fo)}>{fo?'Hide':'More'} filters{nsel?` (${nsel})`:''}</button>{nsel>0&&<button className="chip" onClick={()=>setSel({})}>Clear filters</button>}</div>
-  {fo&&<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(230px,1fr))',gap:10,marginBottom:12}}>{FACETS.map(([f,l])=><fieldset key={f} className="fgrp"><legend>{l}</legend><div className="row" style={{gap:6}}>{opts(f).map(([v,c])=><button key={v} className={'chip'+((sel[f]||[]).includes(v)?' on':'')} aria-pressed={(sel[f]||[]).includes(v)} disabled={c===0&&!(sel[f]||[]).includes(v)} style={{opacity:c===0?.4:1}} onClick={()=>tog(f,v)}>{v} <span style={{opacity:.65}}>{c}</span></button>)}</div></fieldset>)}</div>}
-  <p className="hint" role="status">Showing {L.length} of {D.length} effects. Tags are AMELIO’s own editorial labels (how the technique is normally used), not device test results.</p>
-  {cmp.length>0&&<section className="card" aria-label="Compare" style={{margin:'10px 0'}}><div className="row" style={{justifyContent:'space-between'}}><b>Compare (same settings)</b><button className="chip" onClick={()=>setCmp([])}>Close compare</button></div>
-   <div className="grid g2" style={{marginTop:8}}>{cmp.map(id=>{const d=D.find(x=>x.id===id)!;return <div key={id}><b>{d.name}</b>{demo(d)}</div>})}</div>{cmp.length<2&&<p className="hint">Pick one more effect with “Compare”.</p>}</section>}
-  {!L.length&&<div className="card"><p style={{margin:0}}>No effect matches these filters. <button className="chip" onClick={()=>{setSel({});setQ('');setG('')}}>Reset everything</button></p></div>}
-  <div className="grid" style={{gridTemplateColumns:'repeat(auto-fill,minmax(min(100%,330px),1fr))'}}>{L.map(d=>{const m=META.get(d.id)!;return <article key={d.id} className="demo">{demo(d)}
-   <div className="hd"><div className="row" style={{justifyContent:'space-between'}}><b>{d.name}</b><span className="tag badge-live">live</span></div><p>{d.desc}</p>
-    <div className="row" style={{gap:4,margin:'4px 0'}}>{[m.location[0],m.trigger[0],m.level,m.perf+' cost'].map(x=><span key={x} className="tag o">{x}</span>)}</div>
-    <div className="row" style={{gap:6,marginTop:6}}><button className="chip" onClick={()=>setOpen(d)}>Details</button><button className="chip" aria-pressed={cmp.includes(d.id)} onClick={()=>setCmp(c=>c.includes(d.id)?c.filter(x=>x!==d.id):[...c.slice(-1),d.id])}>Compare</button></div></div></article>})}</div>
-  {presets.length>0&&<section className="card" style={{marginTop:22}} aria-label="Saved presets"><div className="row" style={{justifyContent:'space-between'}}><h3>Saved presets</h3><button className="chip" onClick={()=>setPresets([])}>Clear all</button></div>
-   <ul style={{listStyle:'none',padding:0,margin:'8px 0 0',display:'grid',gap:6}}>{presets.map((s,i)=><li key={i} className="row" style={{justifyContent:'space-between'}}><span><b>{D.find(d=>d.id===s.id)?.name}</b> <span className="hint">{s.dur} ms · intensity {s.k} · {s.at}</span></span><span className="row" style={{gap:6}}><button className="chip" onClick={()=>{setDur(s.dur);setEase(s.ease);setK(s.k);setOpen(D.find(d=>d.id===s.id)||null)}}>Load</button><button className="chip" onClick={()=>setPresets(x=>x.filter((_,j)=>j!==i))}>Delete</button></span></li>)}</ul></section>}
-  <p className="note" style={{marginTop:18}}>The original set is {N1} demos (67 buttons, 43 transitions, 4 text effects) and Phase 4 added {D.length-N1} more across cards, navigation, footers, loaders, hairlines, materials, 3D and text; each has its own mechanic. The 3D demos are Canvas 2D, not WebGL. The spectral orb is original and the microphone is used only if you press its button and allow it. No “Venom button” is included because no verified reference for it was found. Named book transitions such as “Bending Images” and “Blue Scribble” remain documented only in the book (<a href="#/book/202">p.202</a>). This is a curated set of {D.length}, not a catalogue of thousands: counts are of working, distinct demos.</p>
-  {open&&(()=>{const d=open,m=META.get(d.id)!;return <aside className="drawer" role="dialog" aria-label={'Effect details: '+d.name}>
-   <div className="row" style={{justifyContent:'space-between'}}><h2>{d.name}</h2><button className="chip" autoFocus onClick={()=>setOpen(null)}>Close</button></div>
-   <p style={{marginTop:6}}>{d.desc}</p>{demo(d)}
-   <div className="row" style={{margin:'10px 0'}}><button className="btn" onClick={()=>savePreset(d)}>Save these settings</button><button className="chip" onClick={()=>navigator.clipboard?.writeText(d.code)}>Copy code</button><button className="chip" onClick={()=>{setCmp(c=>[...c.filter(x=>x!==d.id).slice(-1),d.id]);setOpen(null)}}>Compare</button><a className="chip" style={{textDecoration:'none'}} href={'#/search?q='+encodeURIComponent(d.name)}>Find in the book</a></div>
-   {note&&<p className="hint" role="status">{note}</p>}
-   <p className="hint">The sliders at the top of the page change this preview: now {dur} ms, intensity {k}.</p>
-   <h3 style={{marginTop:14}}>How it works</h3><pre className="code" style={{whiteSpace:'pre-wrap'}}>{d.code}</pre>
-   <h3 style={{marginTop:14}}>Use it for</h3><p style={{marginTop:4}}>{m.location.join(', ')}. Trigger: {m.trigger.join(', ')}. Works best on: {m.device.join(', ')}.</p>
-   <h3 style={{marginTop:14}}>Look and build</h3><p style={{marginTop:4}}>Look: {m.material.join(', ')}. Built with: {m.impl.join(', ')}. Difficulty: {m.level}.</p>
-   <h3 style={{marginTop:14}}>Accessibility</h3><ul style={{marginTop:4}}>{a11yNote(d,m).map((x,i)=><li key={i}>{x}</li>)}</ul>
-   <h3 style={{marginTop:14}}>Performance</h3><p style={{marginTop:4}}>{perfNote(m)}</p>
-   <h3 style={{marginTop:14}}>Source</h3><p style={{marginTop:4}}>Original AMELIO implementation written for this atlas; no third-party code is copied. The technique is a common web pattern. Licence: part of this project.</p>
-   {rel(d).length>0&&<><h3 style={{marginTop:14}}>Related effects</h3><div className="row">{rel(d).map(r=><button key={r.id} className="chip" onClick={()=>setOpen(r)}>{r.name}</button>)}</div></>}
-  </aside>})()}
- </div>}
+export const EFFECT_COUNTS={original:N0,extended:N1};
+export const EASE:[string,string][]=[['Ease out (expo-ish)','cubic-bezier(.2,.8,.2,1)'],['Ease in-out','cubic-bezier(.65,0,.35,1)'],['Linear','linear'],['Overshoot','cubic-bezier(.34,1.56,.64,1)'],['Ease in','cubic-bezier(.5,0,1,.5)'],['Material standard','cubic-bezier(.4,0,.2,1)']];
+export const FX_STYLE=XSTYLE+P4STYLE;

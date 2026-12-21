@@ -23,6 +23,7 @@ function flush(){try{localStorage.setItem(K,JSON.stringify({v:1,projects}));stat
 export function commit(){projects=[...projects];state='saving';emit();clearTimeout(timer);timer=window.setTimeout(flush,350)}
 export const retrySave=()=>{state='saving';emit();flush()};
 export function useTrace(){load();const[,n]=useState(0);useEffect(()=>{const f=()=>n(x=>x+1);subs.add(f);return()=>{subs.delete(f)}},[]);return{projects,state}}
+export const getAllProjects=()=>{load();return projects};
 export const getProject=(id?:string)=>{load();return projects.find(p=>p.id===id)};
 export const touch=(p:Project)=>{p.updated=Date.now();commit()};
 
@@ -32,6 +33,8 @@ export function createProject(o:{title?:string;w?:number;h?:number;kind?:Project
  projects=[p,...projects];commit();return p}
 const assetsOf=(p:Project)=>p.layers.flatMap(l=>l.ref?[l.ref.asset,l.ref.prev].filter(Boolean) as string[]:[]);
 export async function deleteProject(id:string){const p=getProject(id);if(!p)return;projects=projects.filter(x=>x.id!==id);commit();for(const a of assetsOf(p))if(!projects.some(o=>assetsOf(o).includes(a)))await idbDel('traceasset:'+a).catch(()=>{})}
+export function restoreProject(p:Project){load();if(projects.some(x=>x.id===p.id))return;projects=[norm(p),...projects];commit()}
+export const assetKeys=(p:Project)=>assetsOf(p);
 export function duplicateProject(id:string){const s=getProject(id);if(!s)return;const c:Project=JSON.parse(JSON.stringify(s));const lm=new Map<string,string>();c.id=uid('t');c.title=s.title+' copy';c.created=c.updated=Date.now();c.layers.forEach(l=>{const n=uid('l');lm.set(l.id,n);l.id=n});c.objs.forEach(o=>{o.id=uid('o');o.layer=lm.get(o.layer)!});projects=[c,...projects];commit();return c}
 /** Drop assets that no layer references any more (after removing or replacing a reference). */
 export async function pruneAssets(removed:string[]){for(const a of removed)if(a&&!projects.some(o=>assetsOf(o).includes(a)))await idbDel('traceasset:'+a).catch(()=>{})}

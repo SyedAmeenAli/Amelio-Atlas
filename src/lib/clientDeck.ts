@@ -6,7 +6,7 @@ import {embedCss,rasterize} from './pack';
 import {ratio} from './colour';
 import {note,GLOSSARY} from './clientNotes';
 export type Src={key:string;group:string;title:string;vp:string;theme:Theme;intro:string;blocks:Block[];site?:string;page?:string};
-export type Entry={key:string;title:string;purpose:string;why:string[];alts:[string,string][];ask:string;compare:boolean;tech:boolean;full:boolean};
+export type Entry={key:string;title:string;purpose:string;why:string[];alts:[string,string][];ask:string;compare:boolean;tech:boolean;full:boolean;/** private to the designer: never written to HTML, PDF, PNG or Markdown */priv?:string};
 export type Deck={client:string;project:string;by:string;date:string;acc:string;entries:Entry[];appendix:boolean};
 export type Meas={w:number;h:number;sections:{name:string;h:number}[];taps:number;small:number;minTap:number;fmin:number;fmax:number;texts:number;fails:{text:string;ratio:number;need:number}[]};
 export type Shot={url:string;w:number;h:number};

@@ -1,4 +1,5 @@
 import {useMemo,useState} from 'react';
+import {softDelete} from '../lib/projectsHub';
 import Art from '../components/Art';
 import {Modal} from '../components/MbDialogs';
 import MbEditor from '../components/MbEditor';
@@ -51,7 +52,7 @@ function Cover({b}:{b:Board}){
 function Card({b}:{b:Board}){
  const[ren,setRen]=useState(false);const[v,setV]=useState(b.title);const[cov,setCov]=useState(false);
  const n=b.items.filter(i=>i.type!=='section'&&i.type!=='label').length;
- const del=()=>{if(window.confirm('Delete “'+b.title+'” and everything on it ('+n+' item'+(n===1?'':'s')+')? This cannot be undone.'))deleteBoard(b.id)};
+ const del=()=>{void softDelete('Moodboard',b.id,b.title,n+' item'+(n===1?'':'s'))};
  return <article className="mb-card"><a className="cv" href={'#/moodboard/'+b.id} aria-label={'Open '+b.title}><Cover b={b}/></a>
   <div className="bd">{ren?<form className="mb-row" onSubmit={e=>{e.preventDefault();if(v.trim()){patchBoard(b.id,{title:v.trim()});setRen(false)}}}><input autoFocus value={v} onChange={e=>setV(e.target.value)} aria-label="New name"/><button className="mb-b sm" type="submit">Save</button><button className="mb-b sm" type="button" onClick={()=>setRen(false)}>Cancel</button></form>
    :<h3><a href={'#/moodboard/'+b.id}>{b.title}</a></h3>}

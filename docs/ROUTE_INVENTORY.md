@@ -49,3 +49,7 @@ Tested in the browser (scripted hash changes): 11 aliases resolve and show the r
 - `/poster` home, `/poster/<projectId>` editor (full-bleed shell). See docs/POSTER_STUDIO.md.
 
 - `#/shape` Shape & Vector Lab home; `#/shape/<id>` editor (Grid Builder / Vector Mode / 3D Studio tabs). Old `shape-project` save is listed as "Earlier saved shape". See SHAPE_LAB.md.
+
+## Nine-page redesign
+- `/effects` Effects Lab (`?q=`, `?cat=`, `?preset=<pid>`). `/templates` Studio Templates (`?studio=Poster|UI / UX|Logo|Whiteboard|Shape`, `?q=`, `?open=<key>`). There is no separate Whiteboard Templates route.
+- `/board/<id>` Whiteboard project. `/explore`, `/explore/<I..XII|Appendix-A..F>` Encyclopedia. `/resources?open=<id>`, `/glossary?term=<term>`, `/projects`, `/saved`, `/client`.

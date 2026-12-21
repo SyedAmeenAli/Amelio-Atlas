@@ -1,4 +1,5 @@
 import {useEffect,useMemo,useState} from 'react';
+import {confirmDialog} from '../lib/feedback';
 import {ANATOMY,REAL,DS_REVIEWED,FONTS,RATIOS,NEW,Sys,tokens,cssOf,jsonOf,fam,valid} from '../lib/dsystems';
 import {ratio,grade} from '../lib/colour';
 // Design Systems: learn what one is, study real public systems (links only), and build your own token set with live contrast checks.
@@ -41,7 +42,7 @@ function Build(){
  const out=fmt==='css'?cssOf(s):jsonOf(s);
  const add=()=>{const n={...NEW(),name:'System '+(list.length+1)};setList(l=>[...l,n]);setCur(n.id);setMsg('')};
  const dup=()=>{const n={...s,id:NEW().id,name:s.name+' copy',updated:Date.now()};setList(l=>[...l,n]);setCur(n.id)};
- const del=()=>{if(!confirm(`Delete “${s.name}”? This cannot be undone.`))return;const r=list.filter(x=>x.id!==s.id);const nl=r.length?r:[NEW()];setList(nl);setCur(nl[0].id)};
+ const del=()=>{void confirmDialog({title:`Delete “${s.name}”?`,body:'This design system is removed from this browser. It cannot be undone.',confirmLabel:'Delete',danger:true,onConfirm:()=>{const r=list.filter(x=>x.id!==s.id);const nl=r.length?r:[NEW()];setList(nl);setCur(nl[0].id)}})};
  const copy=async()=>{try{await navigator.clipboard.writeText(out);setMsg('Copied '+fmt.toUpperCase()+' to the clipboard.')}catch{setMsg('Copy was blocked by the browser. Select the text below and copy it yourself.')}};
  const dl=()=>{const b=new Blob([out],{type:fmt==='css'?'text/css':'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=s.name.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'-tokens.'+fmt;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);setMsg('Downloaded '+a.download+'.')};
  const vars:any={'--b-bg':c.bg,'--b-surface':c.surface,'--b-subtle':c.subtle,'--b-bd':c.border,'--b-fg':c.text,'--b-mut':c['text-muted'],'--b-brand':c.brand,'--b-brandh':c['brand-hover'],'--b-tint':c['brand-tint'],'--b-on':c['on-brand'],'--b-r':s.radius+'px','--b-rl':s.radius*2+'px','--b-s':s.space+'px','--b-h':fam(s.head),'--b-b':fam(s.body)};

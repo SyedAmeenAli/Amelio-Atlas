@@ -36,3 +36,11 @@
 Same doc model and export pipeline kept; new project store (IndexedDB per project), shared renderer, new layout matching the supplied mockups. Grouping, pen tool, rulers not built. Details: POSTER_STUDIO.md.
 
 22. Shape & Vector Lab is one project with three modes, not three tools. The 3D view extrudes the chosen source (grid or vector) so it always shows the drawn shape. Grid cells stay boolean; vectors use cubic nodes with paper.js Booleans. The old single-slot save is migrated on first edit, never deleted.
+
+## 23. Nine-page redesign decisions
+- One Templates catalogue built from each studio's real list; counts are computed (102), not the reference's illustrative 54. Whiteboard Templates is a filter, not a route.
+- Soft delete everywhere a user could lose work: Trash is IndexedDB, 30 days, full snapshot (assets included). Permanent deletion and Empty Trash always use an AMELIO dialog.
+- Star and archive are an overlay (`atlas.proj.flags`) so no studio record is modified.
+- Client Mode decks store references and notes, never copies of designs, so removing a slide cannot delete a project. Private notes are never exported (JSON deck file includes them and says so).
+- Resource status says only what the data records; no licence or quality claims.
+- Whiteboard moved from one saved board to many (`board-index`); the old save stays visible as "Earlier saved board".

@@ -32,6 +32,7 @@ function flush():boolean{try{localStorage.setItem(K,JSON.stringify({v:1,boards})
 export function commit(){boards=[...boards];state='saving';emit();clearTimeout(timer);timer=window.setTimeout(flush,350)}
 export const retrySave=()=>flush();
 export function useMB(){load();const[,n]=useState(0);useEffect(()=>{const f=()=>n(x=>x+1);subs.add(f);return()=>{subs.delete(f)}},[]);return{boards,state}}
+export const getAllBoards=()=>{load();return boards};
 export const getBoard=(id:string)=>{load();return boards.find(b=>b.id===id)};
 export function patchBoard(id:string,p:Partial<Board>,touch=true){const b=getBoard(id);if(!b)return;Object.assign(b,p);if(touch)b.updated=Date.now();commit()}
 export function createBoard(o:{title:string;type?:string;desc?:string;client?:string;template?:string}):Board{
@@ -39,6 +40,8 @@ export function createBoard(o:{title:string;type?:string;desc?:string;client?:st
  const t=TEMPLATES[o.template||'blank'];if(t)applyTemplate(b,t);boards.unshift(b);commit();return b}
 export function duplicateBoard(id:string){const s=getBoard(id);if(!s)return;const now=Date.now();const c:Board=JSON.parse(JSON.stringify(s));c.id=uid('b');c.title=s.title+' copy';c.created=c.updated=c.opened=now;c.archived=false;c.items.forEach(i=>{i.id=uid()});boards.unshift(c);commit();return c}
 export async function deleteBoard(id:string){const b=getBoard(id);if(!b)return;boards=boards.filter(x=>x.id!==id);commit();for(const a of assetIds(b))if(!boards.some(o=>assetIds(o).includes(a)))await idbDel('mbasset:'+a).catch(()=>{})}
+export const assetKeys=(b:Board)=>assetIds(b);
+export function restoreBoard(b:Board){load();if(boards.some(x=>x.id===b.id))return;boards=[migrate(b),...boards];commit()}
 const assetIds=(b:Board)=>b.items.map(i=>i.data?.asset).filter(Boolean) as string[];
 export const addItem=(bid:string,it:Partial<Item>&{type:Kind;data:any})=>{const b=getBoard(bid);if(!b)return;const z=Math.max(0,...b.items.map(i=>i.z))+1;const d=DEFSIZE[it.type];const n:Item={id:uid(),title:'',tags:[],note:'',at:Date.now(),x:0,y:0,w:d[0],h:d[1],z,...it} as Item;b.items.push(n);b.updated=Date.now();commit();return n};
 export const DEFSIZE:Record<Kind,[number,number]>={color:[180,200],palette:[360,230],font:[360,240],image:[320,240],text:[280,180],link:[320,200],file:[260,110],logo:[260,200],pattern:[240,240],section:[760,520],label:[260,56]};

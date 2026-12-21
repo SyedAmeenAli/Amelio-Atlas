@@ -1,5 +1,6 @@
 // Trace & Vector: start screen, project list and hand-off intake. The editor itself is in components/TraceEditor.
 import {lazy,Suspense,useEffect,useRef,useState} from 'react';
+import {softDelete} from '../lib/projectsHub';
 import {Project,PRESETS,adoptProject,createProject,deleteProject,duplicateProject,projectFromBlob,takeHandoff,useTrace} from '../lib/trace';
 import {Dlg} from '../components/TraceDlg';
 import '../trace.css';
@@ -37,7 +38,7 @@ function Start({projects,missing}:{projects:Project[];missing:boolean}){
     <button className="tv-card" onClick={()=>setSetup('blank')}><Sketch n={2}/><b>Draw from scratch</b><span>An empty artboard with Pen, shapes, grid and symmetry for logos and icons.</span></button>
    </div>
    <h2>Your projects</h2>
-   {!projects.length?<p className="tv-note">No projects yet. Projects are saved in this browser only.</p>:<ul className="tv-list">{projects.map(p=><li key={p.id}><a href={'#/trace/'+p.id}><b>{p.title}</b><span className="mono">{p.w} × {p.h} {p.units} · {p.layers.filter(l=>l.ref).length} reference · {p.objs.length} objects · edited {new Date(p.updated).toLocaleDateString()}</span></a><span className="tv-row"><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/trace/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{if(window.confirm('Delete “'+p.title+'” and its reference images? This cannot be undone.'))void deleteProject(p.id)}}>Delete</button></span></li>)}</ul>}
+   {!projects.length?<p className="tv-note">No projects yet. Projects are saved in this browser only.</p>:<ul className="tv-list">{projects.map(p=><li key={p.id}><a href={'#/trace/'+p.id}><b>{p.title}</b><span className="mono">{p.w} × {p.h} {p.units} · {p.layers.filter(l=>l.ref).length} reference · {p.objs.length} objects · edited {new Date(p.updated).toLocaleDateString()}</span></a><span className="tv-row"><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/trace/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{void softDelete('Trace',p.id,p.title)}}>Delete</button></span></li>)}</ul>}
    <p className="tv-row"><button className="tv-b sm" onClick={()=>projRef.current?.click()}>Open a project file…</button></p>
    <p className="tv-note">Trace artwork you own or have permission to adapt. Tracing a logo or image does not give you the right to use it. Images stay on this device; nothing is uploaded anywhere. Related: <a href="#/logo">Logo Studio</a>, <a href="#/moodboard">Moodboard</a>.</p>
   </div>

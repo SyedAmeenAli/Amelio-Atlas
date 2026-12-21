@@ -1,5 +1,6 @@
 // Logo Studio: Home (start, templates, recent projects) and the editor route. The editor is the Trace & Vector workspace in "logo" mode.
 import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
+import {softDelete} from '../lib/projectsHub';
 import {Obj,Project,addReference,createProject,deleteProject,duplicateProject,importRefFile,touch,useTrace} from '../lib/trace';
 import {CATS,Cat,TEMPLATES,Tpl,createLogo,tplById} from '../lib/logoTemplates';
 import {loadFont,objEl} from '../lib/traceSvg';
@@ -55,7 +56,7 @@ function Home({projects,missing}:{projects:Project[];missing:boolean}){
    {!logos.length&&!legacy?<p className="lgh-empty">Your logo projects will appear here. Start a new mark or import a reference.</p>:
     <ul className="lgh-grid proj">
      {logos.map(p=><li key={p.id} className="lgh-card"><a className="lgh-thumb" href={'#/logo/'+p.id} aria-label={'Open '+p.title}><Thumb p={p}/></a><div className="lgh-meta"><b>{p.title}</b><span className="mono">{p.w}×{p.h} · edited {new Date(p.updated).toLocaleDateString()}</span></div>
-      <div className="tv-row"><a className="tv-b sm" href={'#/logo/'+p.id}>Open</a><button className="tv-b sm" onClick={()=>setRen(p)}>Rename</button><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/logo/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{if(window.confirm('Delete “'+p.title+'” and its reference images? This cannot be undone.'))void deleteProject(p.id)}}>Delete</button></div></li>)}
+      <div className="tv-row"><a className="tv-b sm" href={'#/logo/'+p.id}>Open</a><button className="tv-b sm" onClick={()=>setRen(p)}>Rename</button><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/logo/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{void softDelete('Logo',p.id,p.title)}}>Delete</button></div></li>)}
      {legacy&&<li className="lgh-card"><a className="lgh-thumb legacy" href="#/logo/classic"><span>Earlier Logo Lab project</span></a><div className="lgh-meta"><b>Classic Logo Lab</b><span>Your project from the earlier editor is untouched. Open it there.</span></div><div className="tv-row"><a className="tv-b sm" href="#/logo/classic">Open classic editor</a></div></li>}
     </ul>}
    <p className="tv-note">Looking for the earlier editor with concept starters? <a href="#/logo/classic">Open classic Logo Lab</a>.</p>

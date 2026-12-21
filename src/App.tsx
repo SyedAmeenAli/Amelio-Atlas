@@ -6,13 +6,14 @@ import Icon from './components/Icons';
 import StartGate from './components/StartGate';import {LOGO,SHAPE,BOARD} from './lib/startConfigs';
 import EyedropperTray from './components/EyedropperTray';import HintLayer from './components/HintLayer';import Tour from './components/Tour';
 import Palette from './components/Palette';
-import Home from './pages/Home';import Masthead,{sectionOf} from './components/Masthead';import './editorial.css';import './tokens.css';import './shell.css';
+import Home from './pages/Home';import Masthead,{sectionOf} from './components/Masthead';import './editorial.css';import './tokens.css';import './shell.css';import './nine.css';import {FeedbackHost} from './lib/feedback';import {setIntent} from './lib/startIntent';
 const Book=lazy(()=>import('./pages/Book'));const Explore=lazy(()=>import('./pages/Explore'));const Tasks=lazy(()=>import('./pages/Tasks'));
-const Resources=lazy(()=>import('./pages/Resources'));const Effects=lazy(()=>import('./pages/Effects'));const Typography=lazy(()=>import('./pages/Typography'));
+const Resources=lazy(()=>import('./pages/Resources'));const Effects=lazy(()=>import('./pages/EffectsLab'));const Typography=lazy(()=>import('./pages/Typography'));
 const Colour=lazy(()=>import('./pages/Colour'));const Glossary=lazy(()=>import('./pages/Glossary'));
 const Saved=lazy(()=>import('./pages/Saved'));const LogoLab=lazy(()=>import('./pages/LogoLab'));const LogoHome=lazy(()=>import('./pages/LogoHome'));
 const Whiteboard=lazy(()=>import('./pages/Whiteboard'));const Learn=lazy(()=>import('./pages/Learn'));const Start=lazy(()=>import('./pages/Start'));const Discover=lazy(()=>import('./pages/Discover'));const Assets=lazy(()=>import('./pages/Assets'));const ClientMode=lazy(()=>import('./pages/ClientMode'));const IllusionLab=lazy(()=>import('./pages/IllusionLab'));const UIBuilder=lazy(()=>import('./pages/UIBuilder'));const UIHome=lazy(()=>import('./pages/UIHome'));const Poster=lazy(()=>import('./pages/Poster'));const PosterHome=lazy(()=>import('./pages/PosterHome'));const ShapeLab=lazy(()=>import('./pages/ShapeLab'));const ShapeHome=lazy(()=>import('./pages/ShapeHome'));const ImageStudio=lazy(()=>import('./pages/ImageStudio'));const SearchPage=lazy(()=>import('./pages/SearchPage'));
 const Collections=lazy(()=>import('./pages/Collections'));const Moodboard=lazy(()=>import('./pages/Moodboard'));const Trace=lazy(()=>import('./pages/Trace'));const Trends=lazy(()=>import('./pages/Trends'));const Boards=lazy(()=>import('./pages/Boards'));const Rules=lazy(()=>import('./pages/RuleHub'));const Cases=lazy(()=>import('./pages/CaseHub'));const Projects=lazy(()=>import('./pages/Projects'));const CreateHub=lazy(()=>import('./pages/CreateHub'));const DesignSystems=lazy(()=>import('./pages/DesignSystems'));const Templates=lazy(()=>import('./pages/Templates'));
+function BoardRoute({id}:{id:string}){useState(()=>{setIntent({kind:'recent',pid:id});return 0});return <StartGate key={'BOARD'+id} cfg={BOARD}><Whiteboard/></StartGate>}
 const GK='atlas.nav.groups',CK='atlas.nav.collapsed';
 const ld=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)||'')??d}catch{return d}};
 export default function App(){
@@ -36,7 +37,7 @@ export default function App(){
   case 'resources':view=<Resources q={q.get('q')||''}/>;break;case 'effects':view=<Effects/>;break;
   case 'typography':view=<Typography font={q.get('font')||undefined}/>;break;case 'colour':view=<Colour/>;break;
   case 'glossary':view=<Glossary q={q.get('q')||''}/>;break;case 'saved':view=<Saved/>;break;
-  case 'discover':view=<Discover/>;break;case 'start':view=<Start/>;break;case 'board':view=<StartGate key="BOARD" cfg={BOARD}><Whiteboard/></StartGate>;break;case 'learn':view=<Learn id={seg[1]}/>;break;case 'logo':view=seg[1]==='classic'?<StartGate key="LOGO" cfg={LOGO}><LogoLab/></StartGate>:<LogoHome id={seg[1]}/>;break;case 'shape':view=seg[1]?<ShapeLab id={seg[1]}/>:<ShapeHome/>;break;case 'image':view=<ImageStudio id={seg[1]}/>;break;case 'poster':view=seg[1]?<Poster id={seg[1]}/>:<PosterHome/>;break;case 'uibuilder':view=seg[1]?<UIBuilder id={seg[1]}/>:<UIHome/>;break;case 'illusions':view=<IllusionLab/>;break;case 'client':view=<ClientMode/>;break;case 'assets':view=<Assets/>;break;
+  case 'discover':view=<Discover/>;break;case 'start':view=<Start/>;break;case 'board':view=seg[1]?<BoardRoute id={seg[1]}/>:<StartGate key="BOARD" cfg={BOARD}><Whiteboard/></StartGate>;break;case 'learn':view=<Learn id={seg[1]}/>;break;case 'logo':view=seg[1]==='classic'?<StartGate key="LOGO" cfg={LOGO}><LogoLab/></StartGate>:<LogoHome id={seg[1]}/>;break;case 'shape':view=seg[1]?<ShapeLab id={seg[1]}/>:<ShapeHome/>;break;case 'image':view=<ImageStudio id={seg[1]}/>;break;case 'poster':view=seg[1]?<Poster id={seg[1]}/>:<PosterHome/>;break;case 'uibuilder':view=seg[1]?<UIBuilder id={seg[1]}/>:<UIHome/>;break;case 'illusions':view=<IllusionLab/>;break;case 'client':view=<ClientMode/>;break;case 'assets':view=<Assets/>;break;
   case 'collections':view=<Collections id={seg[1]}/>;break;case 'moodboard':view=<Moodboard id={seg[1]}/>;break;case 'trace':view=<Trace id={seg[1]}/>;break;case 'trends':view=<Trends id={seg[1]}/>;break;case 'boards':view=<Boards id={seg[1]}/>;break;case 'rules':view=<Rules id={seg[1]}/>;break;case 'cases':view=<Cases id={seg[1]}/>;break;case 'projects':view=<Projects/>;break;case 'create':view=<CreateHub/>;break;case 'systems':view=<DesignSystems/>;break;case 'templates':view=<Templates/>;break;
   default:view=<div className="wrap"><h1 className="h-page">Not found</h1><a className="btn" href="#/">Back home</a></div>
  }
@@ -66,5 +67,5 @@ export default function App(){
   {mini&&tip&&<div className="rtip" role="tooltip" style={{top:tip.y}}>{tip.t}</div>}
   {cmd&&<Palette onClose={()=>setCmd(false)}/>}
   {!logoPage&&!imagePage&&['logo','shape','image','poster','uibuilder','board','colour','typography','illusions'].includes(seg[0]||'')&&<EyedropperTray/>}
-  <HintLayer/><Tour/>
+  <HintLayer/><Tour/><FeedbackHost/>
  </>}

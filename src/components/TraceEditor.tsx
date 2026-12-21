@@ -1,5 +1,7 @@
 // Trace & Vector workspace: SVG canvas with pan/zoom, separate reference and vector layers, Pen / Pencil / Node / shape tools, properties, history and export.
 import React,{useCallback,useEffect,useRef,useState} from 'react';
+import {softDelete} from '../lib/projectsHub';
+import {confirmDialog} from '../lib/feedback';
 import {A} from '../lib/data';
 import {Nd,insertAt,nearest,node,pathBox,pathD} from '../lib/pathTool';
 import {simplify,toNodes} from '../lib/pencil';
@@ -69,7 +71,7 @@ export default function TraceEditor({id}:{id:string}){
  const targetLayer=():Layer=>{let l=layerOf(actL);if(l&&l.type==='vector'&&interactive(l))return l;l=[...p.layers].reverse().find(x=>x.type==='vector'&&interactive(x));if(l){setActL(l.id);return l}
   const n=p.layers.filter(x=>x.type==='vector').length+1;l={id:uid('l'),name:'Trace '+String(n).padStart(2,'0'),type:'vector',visible:true,locked:false,opacity:1};p.layers.push(l);setActL(l.id);say('Created a new layer “'+l.name+'” because the others are hidden or locked.');return l};
  const addLayer=()=>{snap('Add layer');const n=p.layers.filter(x=>x.type==='vector').length+1;const l:Layer={id:uid('l'),name:'Trace '+String(n).padStart(2,'0'),type:'vector',visible:true,locked:false,opacity:1};const i=p.layers.findIndex(x=>x.id===actL);p.layers.splice(i<0?p.layers.length:i+1,0,l);setActL(l.id);touch(p);kick()};
- const delLayer=(l:Layer)=>{const n=p.objs.filter(o=>o.layer===l.id).length;const msg=l.ref?'Remove “'+l.name+'” from this project? Your vector layers are not touched.':'Delete layer “'+l.name+'” and its '+n+' object'+(n===1?'':'s')+'? You can undo this.';if(!window.confirm(msg))return;snap('Delete layer');const assets=refAssets(l);p.layers=p.layers.filter(x=>x.id!==l.id);p.objs=p.objs.filter(o=>o.layer!==l.id);if(!p.layers.some(x=>x.type==='vector'))p.layers.push({id:uid('l'),name:'Trace 01',type:'vector',visible:true,locked:false,opacity:1});setSel(s=>s.filter(i=>p.objs.some(o=>o.id===i)));if(selRef===l.id)setSelRef(null);if(actL===l.id)setActL(p.layers.find(x=>x.type==='vector')!.id);touch(p);kick();say(l.ref?'Reference removed. Vector layers are unchanged.':'Layer deleted.');setTimeout(()=>{void pruneAssets(assets)},60000)};
+ const delLayer=(l:Layer)=>{const n=p.objs.filter(o=>o.layer===l.id).length;const msg=l.ref?'Remove “'+l.name+'” from this project? Your vector layers are not touched.':'Delete layer “'+l.name+'” and its '+n+' object'+(n===1?'':'s')+'? You can undo this.';void confirmDialog({title:l.ref?'Remove this reference?':'Delete this layer?',body:msg,confirmLabel:l.ref?'Remove':'Delete layer',danger:!l.ref,onConfirm:()=>{snap('Delete layer');const assets=refAssets(l);p.layers=p.layers.filter(x=>x.id!==l.id);p.objs=p.objs.filter(o=>o.layer!==l.id);if(!p.layers.some(x=>x.type==='vector'))p.layers.push({id:uid('l'),name:'Trace 01',type:'vector',visible:true,locked:false,opacity:1});setSel(s=>s.filter(i=>p.objs.some(o=>o.id===i)));if(selRef===l.id)setSelRef(null);if(actL===l.id)setActL(p.layers.find(x=>x.type==='vector')!.id);touch(p);kick();say(l.ref?'Reference removed. Vector layers are unchanged.':'Layer deleted.');setTimeout(()=>{void pruneAssets(assets)},60000)}})};
  const dupLayer=(l:Layer)=>{snap('Duplicate layer');const c:Layer=JSON.parse(JSON.stringify(l));c.id=uid('l');c.name=l.name+' copy';const i=p.layers.indexOf(l);p.layers.splice(i+1,0,c);if(!l.ref)p.objs.push(...p.objs.filter(o=>o.layer===l.id).map(o=>({...JSON.parse(JSON.stringify(o)),id:uid('o'),layer:c.id})));setActL(c.id);touch(p);kick()};
  const moveLayer=(l:Layer,d:number)=>{const i=p.layers.indexOf(l),j=i+d;if(j<0||j>=p.layers.length)return;snap('Reorder layers');[p.layers[i],p.layers[j]]=[p.layers[j],p.layers[i]];touch(p);kick()};
  const dropLayer=(a:string,b:string)=>{const i=p.layers.findIndex(x=>x.id===a),j=p.layers.findIndex(x=>x.id===b);if(i<0||j<0||i===j)return;snap('Reorder layers');const[m]=p.layers.splice(i,1);p.layers.splice(j,0,m);touch(p);kick()};
@@ -257,7 +259,7 @@ export default function TraceEditor({id}:{id:string}){
      <button role="menuitem" onClick={()=>{setMenu('');setDlg('keys')}}>Keyboard shortcuts</button>
      <button role="menuitem" onClick={()=>{setMenu('');p.tourDone=false;setTourOff(false);touch(p);kick()}}>Show walkthrough</button>
      <button role="menuitem" onClick={()=>{setMenu('');const c=duplicateProject(p.id);if(c)location.hash=home+'/'+c.id}}>Duplicate project</button>
-     <button role="menuitem" className="dng" onClick={async()=>{setMenu('');if(window.confirm('Delete “'+p.title+'”, its layers and reference images? This cannot be undone.')){await deleteProject(p.id);location.hash=home}}}>Delete project…</button>
+     <button role="menuitem" className="dng" onClick={async()=>{setMenu('');await softDelete(p.kind==='logo'?'Logo':'Trace',p.id,p.title);location.hash=home}}>Delete project…</button>
      <small>Projects are saved in this browser only.</small></div>}</div>
     <button className="tv-ib" aria-pressed={panel} aria-label={panel?'Hide inspector':'Show inspector'} title={panel?'Hide inspector':'Show inspector'} onClick={()=>setPanel(!panel)}><Ico n="panel"/></button>
    </div>

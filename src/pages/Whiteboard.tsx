@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useMemo,useRef,useState} from 'react';import {download,idbGet,idbSet,svgToPng} from '../lib/io';import {takeIntent,setIntent,setOrigin} from '../lib/startIntent';import {TPLS} from '../lib/uiTemplates';
+import {useCallback,useEffect,useMemo,useRef,useState} from 'react';import {download,idbGet,idbSet,svgToPng} from '../lib/io';import {takeIntent,setIntent,setOrigin} from '../lib/startIntent';import {createBoard,loadBoard,saveBoard,BOARD_TPL_NAMES} from '../lib/boardProjects';import {TPLS} from '../lib/uiTemplates';
 type K='sticky'|'text'|'rect'|'ellipse'|'diamond'|'pen'|'frame';
 export type O={id:number;k:K;x:number;y:number;w:number;h:number;t:string;c:string;pts?:[number,number][];scr?:string};
 export type Cn={id:number;a:number;b:number;t:string};
@@ -33,8 +33,10 @@ export default function Whiteboard(){
  const redo=()=>{if(hi.current<hist.current.length-1){hi.current++;setDoc(JSON.parse(hist.current[hi.current]));tick(n=>n+1)}};
  const nid=()=>++idc.current;
  const fit=useCallback((d?:Doc)=>{const b=bounds(d||docR.current);const r=box.current?.getBoundingClientRect();if(!r)return;if(!b){setView({x:r.width/2,y:r.height/2,z:1});return}const z=Math.min(1.2,Math.min((r.width-120)/(b.x1-b.x0||1),(r.height-120)/(b.y1-b.y0||1)));setView({z,x:r.width/2-((b.x0+b.x1)/2)*z,y:r.height/2-((b.y0+b.y1)/2)*z})},[]);
- const load=async()=>{const d=await idbGet<Doc>('board-project');if(d){idc.current=Math.max(100,...d.objs.map(o=>o.id),...d.conns.map(c=>c.id));hist.current=[JSON.stringify(d)];hi.current=0;setDoc(d);setTimeout(()=>fit(d),50);setMsg('Opened the saved board.')}};
- useEffect(()=>{const i=takeIntent();let d:Doc|null=null;if(i?.kind==='recent')load();else{d=TEMPLATES[i?.id||'blank']?.()||TEMPLATES.blank();idc.current=100;hist.current=[JSON.stringify(d)];hi.current=0;setDoc(d);setTimeout(()=>fit(d!),50)}},[]);
+ const pid=useRef<string|null>(null);const persist=async(title?:string)=>{const d=docR.current;if(!pid.current)pid.current=await createBoard(title||'Untitled board',d);else await saveBoard(pid.current,d)};
+ const load=async(id?:string)=>{const d=await loadBoard(id||'legacy');if(d){pid.current=id||'legacy';idc.current=Math.max(100,...d.objs.map(o=>o.id),...d.conns.map(c=>c.id));hist.current=[JSON.stringify(d)];hi.current=0;setDoc(d);setTimeout(()=>fit(d),50);setMsg('Opened the saved board.')}};
+ useEffect(()=>{const i=takeIntent();let d:Doc|null=null;if(i?.kind==='recent')load(i.pid);else{d=TEMPLATES[i?.id||'blank']?.()||TEMPLATES.blank();idc.current=100;hist.current=[JSON.stringify(d)];hi.current=0;setDoc(d);setTimeout(()=>fit(d!),50);if(i?.kind==='sample'&&i.id&&BOARD_TPL_NAMES[i.id])void persist(BOARD_TPL_NAMES[i.id])}},[]);
+ useEffect(()=>{const t=setTimeout(()=>{if(!pid.current&&!docR.current.objs.length)return;persist().then(()=>setMsg('Saved in this browser.')).catch(()=>setMsg('We couldn’t save this board. Your work is still here. Try Save again.'))},1400);return()=>clearTimeout(t)},[doc]);
  const w2=(e:{clientX:number;clientY:number}):[number,number]=>{const r=svg.current!.getBoundingClientRect();const v=viewR.current;return[(e.clientX-r.left-v.x)/v.z,(e.clientY-r.top-v.y)/v.z]};
  const find=(id:number)=>docR.current.objs.find(o=>o.id===id);
  // keyboard
@@ -83,8 +85,8 @@ export default function Whiteboard(){
  const S=sel.length===1?find(sel[0]):undefined;
  const ed=edit&&(edit.c?docR.current.conns.find(c=>c.id===edit.id):find(edit.id));
  const edBox=useMemo(()=>{if(!edit)return null;if(edit.c){const c=doc.conns.find(q=>q.id===edit.id);const a=c&&doc.objs.find(o=>o.id===c.a),b=c&&doc.objs.find(o=>o.id===c.b);if(!a||!b)return null;const mx=(a.x+a.w/2+b.x+b.w/2)/2,my=(a.y+a.h/2+b.y+b.h/2)/2;return{x:mx-50,y:my-14,w:100,h:28,fs:14}}const o=doc.objs.find(q=>q.id===edit.id);return o?{x:o.x,y:o.y,w:o.w,h:Math.max(o.h,30),fs:FS[o.k]}:null},[edit,doc]);
- const save=async()=>{await idbSet('board-project',docR.current);setMsg('Saved in this browser.')};
- const openScreen=async(o:O)=>{if(!o.scr)return;await idbSet('board-project',docR.current);setIntent({kind:'sample',id:o.scr});setOrigin({to:'/board',label:'whiteboard'});location.hash='/uibuilder'};
+ const save=async()=>{try{await persist();setMsg('Saved in this browser.')}catch{setMsg('We couldn’t save this board. Your work is still here. Try again.')}};
+ const openScreen=async(o:O)=>{if(!o.scr)return;await persist();setIntent({kind:'sample',id:o.scr});setOrigin({to:'/board',label:'whiteboard'});location.hash='/uibuilder'};
  const tname=(id?:string)=>TPLS.find(t=>t.id===id)?.name||id||'';
  const[addId,setAddId]=useState('login');
  const addScreen=()=>{const d=docR.current;const t=TPLS.find(q=>q.id===addId);if(!t)return;const src=sel.length===1?find(sel[0]):undefined;const r=box.current!.getBoundingClientRect();const v=viewR.current;const o:O={...mk(nid(),'rect',0,0,t.name,'#a5d8ff',150,70),scr:t.id};
@@ -146,6 +148,6 @@ export default function Whiteboard(){
      <label className="f">Open a JSON board<input type="file" accept="application/json,.json" onChange={e=>openJson(e.target.files?.[0])}/></label>{msg&&<p className="note" style={{margin:0}} role="status">{msg}</p>}</div>
     <div className="card" style={{display:'grid',gap:8}}><b>Screens</b><p className="note" style={{margin:0}}>Add a screen step. If one shape is selected, the new step is placed after it and connected.</p>
      <div className="row" style={{gap:6}}><select className="in" aria-label="Screen to add" value={addId} onChange={e=>setAddId(e.target.value)} style={{flex:1}}>{TPLS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select><button className="chip" onClick={addScreen}>Add</button></div>
-     {order.length>0&&<><b style={{fontSize:13}}>Screens in this flow</b><ol style={{margin:0,paddingLeft:18,fontSize:13,display:'grid',gap:4}}>{order.map(o=><li key={o.id}>{o.t||'Step'} → {tname(o.scr)} <button className="chip" style={{padding:'2px 8px'}} onClick={()=>openScreen(o)}>Open</button></li>)}</ol>{order.length>1&&<button className="chip" onClick={async()=>{await idbSet('board-project',docR.current);setIntent({kind:'sample',id:'flow:'+order.map(o=>o.scr).join(',')});setOrigin({to:'/board',label:'whiteboard'});location.hash='/uibuilder'}}>Build a clickable prototype from this flow</button>}</>}</div>
+     {order.length>0&&<><b style={{fontSize:13}}>Screens in this flow</b><ol style={{margin:0,paddingLeft:18,fontSize:13,display:'grid',gap:4}}>{order.map(o=><li key={o.id}>{o.t||'Step'} → {tname(o.scr)} <button className="chip" style={{padding:'2px 8px'}} onClick={()=>openScreen(o)}>Open</button></li>)}</ol>{order.length>1&&<button className="chip" onClick={async()=>{await persist();setIntent({kind:'sample',id:'flow:'+order.map(o=>o.scr).join(',')});setOrigin({to:'/board',label:'whiteboard'});location.hash='/uibuilder'}}>Build a clickable prototype from this flow</button>}</>}</div>
     <div data-adv className="card" style={{display:'grid',gap:8}}><b>Check my flow</b><p className="note" style={{margin:0}}>Finds boxes with no connector and decisions with fewer than two branches.</p><button className="chip" onClick={check}>Check</button>{chk&&<ul style={{margin:0,paddingLeft:18,fontSize:13}}>{chk.map((m,i)=><li key={i}>{m}</li>)}</ul>}</div>
    </div></div></div>}
