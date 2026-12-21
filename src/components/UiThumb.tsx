@@ -10,4 +10,4 @@ export default function UiThumb({blocks,comps=[],theme,al,vp,cw,ch,width,height,
  useEffect(()=>{if(on)return;const el=ref.current;if(!el)return;if(typeof IntersectionObserver==='undefined'){setOn(true);return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){setOn(true);io.disconnect()}},{rootMargin:'240px'});io.observe(el);return()=>io.disconnect()},[on]);
  const d=vpDims(vp,cw,ch);const k=width/d.w;const h=height??Math.round(d.h*k);
  const src=useMemo(()=>on?htmlFor(blocks,comps,theme,al):'',[on,blocks,comps,theme,al]);
- return <div ref={ref} className="uit" style={{width,height:h}} role="img" aria-label={label}>{on&&<iframe title="" tabIndex={-1} aria-hidden sandbox="allow-same-origin" srcDoc={src} style={{width:d.w,height:Math.max(d.h,Math.ceil(h/k)),transform:`scale(${k})`}}/>}</div>}
+ return <div ref={ref} className="uit" style={{width,height:h}} role="img" aria-label={label}>{on&&<iframe scrolling="no" title="" tabIndex={-1} aria-hidden sandbox="allow-same-origin" srcDoc={src} style={{width:d.w,height:Math.max(d.h,Math.ceil(h/k)),transform:`scale(${k})`}}/>}</div>}

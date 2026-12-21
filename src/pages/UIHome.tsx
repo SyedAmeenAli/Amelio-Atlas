@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useRef,useState} from 'react';
+import type React from 'react';import {useEffect,useMemo,useRef,useState} from 'react';
 import '../trace.css';import '../imagestudio.css';import '../uistudio.css';
 import {takeIntent} from '../lib/startIntent';
 import {COMPS,CATS,Block,Theme} from '../lib/uiKit';
@@ -49,19 +49,22 @@ export default function UIHome(){
  const dark:Theme={...defTheme,mode:'dark'};
  return <div className="tv-start ims-home uih">
   <section className="uih-hero" aria-label="UI / UX Studio">
-   <div className="uih-copy"><div className="kicker">CREATE / UI / UX STUDIO</div><h1 className="h-page">UI / UX Studio.</h1>
+   <div className="uih-glow" aria-hidden/>
+   <div className="uih-copy"><div className="kicker">CREATE / UI / UX STUDIO</div><h1 className="uih-h1"><span>UI / UX</span> <em>Studio.</em></h1>
     <p className="lead">Design, build and prototype complete product experiences. Create screens, connect flows, build reusable components and review your work across devices.</p>
-    <div className="uih-cta"><button className="tv-b pri big" onClick={()=>setDlg('new')}>+ New Project</button><button className="tv-b big" onClick={()=>setDlg('import')}>Import Design</button>{latest&&<button className="tv-b big" onClick={()=>open(latest.id)}>Continue “{latest.title.slice(0,22)}”</button>}</div></div>
+    <div className="uih-cta"><button className="tv-b pri big" onClick={()=>setDlg('new')}>+ New Project</button><button className="tv-b big" onClick={()=>setDlg('import')}><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg> Import Design</button>{latest&&<button className="tv-b big" onClick={()=>open(latest.id)}>Continue “{latest.title.slice(0,22)}”</button>}</div></div>
    <div className="uih-art" aria-hidden>
-    <svg className="uih-flow" viewBox="0 0 300 200" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="6" y="14" width="62" height="40" rx="8"/><rect x="118" y="80" width="62" height="40" rx="8"/><rect x="230" y="146" width="62" height="40" rx="8"/><path d="M68 34h20q10 0 10 10v26q0 10 20 10M180 100h18q12 0 12 12v22q0 12 20 12" strokeDasharray="4 5"/><path d="M104 108l-6 -5v10z M216 164l-6 -5v10z" fill="currentColor"/></svg>
-    <div className="uih-dev d1"><UiThumb lazy={false} blocks={heroBl.b} theme={dark} vp="d1280" width={400} height={250} label="Dashboard screen preview"/></div>
-    <div className="uih-dev d2 ph"><UiThumb lazy={false} blocks={heroBl.a} theme={defTheme} vp="iphone" width={150} height={310} label="Travel app screen preview"/></div>
-    <div className="uih-dev d3 ph"><UiThumb lazy={false} blocks={heroBl.c} theme={defTheme} vp="iphone" width={140} height={290} label="Checkout screen preview"/></div></div>
+    <div className="uih-dev ph d1"><UiThumb lazy={false} blocks={heroBl.c} theme={dark} vp="iphone" width={170} height={350} label="Checkout screen preview"/></div>
+    <div className="uih-dev ph d2"><UiThumb lazy={false} blocks={heroBl.a} theme={dark} vp="iphone" width={190} height={395} label="Travel app screen preview"/></div>
+    <div className="uih-dev ph d3"><UiThumb lazy={false} blocks={heroBl.b} theme={dark} vp="iphone" width={170} height={350} label="Dashboard screen preview"/></div></div>
   </section>
   <section className="uih-cards" aria-label="Workflow shortcuts">
-   {([['Design Screens','Build precise mobile, tablet and desktop interfaces.','M5 4h14v16H5zM9 8h6',()=>setDlg('new')],['Create Flows','Map user journeys, screen relationships and navigation.','M4 6h6v4H4zM14 14h6v4h-6zM10 8h2q2 0 2 2v4',()=>showTab('flows')],['Prototype','Connect interactions, transitions and states.','M8 5l11 7-11 7z',()=>latest?open(latest.id,{mode:'prototype'}):showTab('flows')],['Review & Iterate','Check responsive behaviour, accessibility and design details.','M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM9 12l2 2 4-4',()=>latest?open(latest.id,{mode:'inspect'}):showTab('templates')]] as [string,string,string,()=>void][]).map(([t,d,p,f])=>
-    <button key={t} className="uih-card" onClick={f}><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={p}/></svg><b>{t}</b><span>{d}</span></button>)}
+   {([['Design Screens','Build precise mobile, tablet and desktop interfaces.',()=>setDlg('new'),<svg key="a" viewBox="0 0 60 60" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="8" y="6" width="26" height="48" rx="5"/><rect x="26" y="14" width="26" height="40" rx="5" opacity=".6"/><path d="M14 16h14M14 22h9" strokeLinecap="round"/></svg>],['Create Flows','Map user journeys, screen relationships and navigation.',()=>showTab('flows'),<svg key="b" viewBox="0 0 60 60" fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="4" y="8" width="16" height="12" rx="3"/><rect x="40" y="22" width="16" height="12" rx="3"/><rect x="4" y="40" width="16" height="12" rx="3"/><path d="M20 14h8q6 0 6 6v8q0 6 6 6M20 46h12q8 0 8-8" strokeDasharray="3 3"/></svg>],['Prototype','Connect interactions, transitions and states.',()=>latest?open(latest.id,{mode:'prototype'}):showTab('flows'),<svg key="c" viewBox="0 0 60 60" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M20 12l26 18-26 18z" strokeLinejoin="round"/><path d="M4 30h8M48 14h8M48 46h8" strokeLinecap="round" opacity=".6"/></svg>],['Review & Iterate','Check responsive behaviour, accessibility and design details.',()=>latest?open(latest.id,{mode:'inspect'}):showTab('templates'),<svg key="d" viewBox="0 0 60 60" fill="none" stroke="currentColor" strokeWidth="1.5"><path d="M30 6l20 7v15c0 13-9 21-20 25C19 49 10 41 10 28V13z" strokeLinejoin="round"/><path d="M21 30l7 7 12-14" strokeLinecap="round" strokeLinejoin="round"/></svg>]] as [string,string,()=>void,React.ReactNode][]).map(([t,d,f,art])=>
+    <button key={t} className="uih-card" onClick={f}><span className="uih-ct"><b>{t}</b><span>{d}</span></span><span className="uih-cart" aria-hidden>{art}</span></button>)}
   </section>
+  <section className="uih-start" aria-labelledby="uih-st"><div className="uih-sh"><h2 id="uih-st">Start from a template</h2><button className="uih-va" onClick={()=>showTab('templates')}>View all →</button></div>
+   <div className="uih-sr"><button className="uih-blank" onClick={()=>create(blankPay('Untitled project','mobile'))}><span aria-hidden>+</span>Blank Screen</button>
+    {TPLS.filter(t=>t.vp==='iphone').slice(0,5).map(t=>{const d=vpDims(t.vp);return <button key={t.id} className="uih-stc" onClick={()=>create(tplPay(t.name,'mobile',[t.id]))} aria-label={'Use template '+t.name}><span className="uih-stp"><TplThumb id={t.id} w={150} h={190}/></span><b>{t.name}</b><small>Mobile · {d.w} × {d.h}</small></button>})}</div></section>
   <section ref={tabsRef} className="uih-tabs" aria-label="Projects and libraries">
    <div className="tv-tabs uih-tl" role="tablist">{TABS.map(([k,l])=><button key={k} role="tab" aria-selected={tab===k} className={tab===k?'on':''} onClick={()=>setTab(k)}>{l}</button>)}</div>
    {err&&<p className="tv-err" role="alert">{err}</p>}

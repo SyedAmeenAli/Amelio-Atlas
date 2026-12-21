@@ -4,7 +4,7 @@ import {zip,pdf} from '../lib/pack';
 import {ACCENTS} from '../lib/uiKit';
 import {Deck,Entry,Pack,Slide,sources,byKey,autoEntry,measure,shot,buildSlides,slideCssFull,slideImage,wrapDoc,deckHtml,handout,SLIDE_W,SLIDE_H} from '../lib/clientDeck';
 const today=()=>new Date().toISOString().slice(0,10);
-const START=['screen:landing','screen:dash','page:studio:index'];
+const START=['screen:landing','screen:dash'];
 const mkDeck=():Deck=>({client:'Client name',project:'Website and app design review',by:'',date:today(),acc:ACCENTS[0],appendix:true,entries:START.map(k=>autoEntry(byKey(k)!))});
 export default function ClientMode(){
  const[deck,setDeck]=useState<Deck>(mkDeck);const[cur,setCur]=useState(0);const[packs,setPacks]=useState<Record<string,Pack>>({});const[busy,setBusy]=useState('');const[msg,setMsg]=useState('');const[fmt,setFmt]=useState('html');const[css,setCss]=useState('');const[pres,setPres]=useState(false);const[q,setQ]=useState('');const colRef=useRef<HTMLDivElement>(null);const[cw,setCw]=useState(600);
