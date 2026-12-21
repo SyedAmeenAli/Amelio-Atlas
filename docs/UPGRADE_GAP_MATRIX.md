@@ -87,3 +87,5 @@ Status key: DONE this pass · PARTIAL · TODO.
 | Text line height, alignment, case, outline text, nested groups, Eraser, multi-artboard | Not built |
 
 | Image Studio | `/image`, `/image/<id>` | Rebuilt: project landing, workspace editor, Adjust/Select & Mask/Layers/History, erase/restore to alpha, text, eyedropper, PNG/JPEG/WebP export | Partial: no gradient, straighten, groups; crop handles, shapes and retouch added |
+
+| UI / UX Studio landing + editor (project model, screens, layers, prototype, flow map, inspect, exports, backup) | Built (block-based) | Free-form positioning, multi-select, groups, assets, overlays, Figma import not built |

@@ -18,3 +18,6 @@
 
 ## Image Studio
 Uses the shared `tv-*` editor classes plus `ims-*` (landing, dialogs) and `imx-*` (editor extras) in `src/imagestudio.css`; tokens only, Archivo / DM Sans / IBM Plex Mono, no Instrument Serif. Image pixels are never recoloured by the theme; the artboard background is a separate preview setting.
+
+## UI / UX Studio
+Reuses the tv-app shell (top bar, rail, panel, tabs, segmented controls, menus, dialogs) and tokens. Fonts: Archivo, DM Sans, IBM Plex Mono only. Editor styles are scoped under `.uis` in `src/uistudio.css`, including restyled legacy chip/card/note/field classes. Previews are live iframes, not stored images.

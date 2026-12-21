@@ -201,3 +201,17 @@ Real-mouse drags and keys unless marked scripted. 1024x768 Chromium; 375 px emul
 - Retouch: Heal on a bright speck in the photo (max red near it 151 to 81, the surrounding value). Clone from a set source point (target pixel 90,108,118 became 158,177,184, the source colour). Soften stroke recorded. History lists Heal, Clone and Soften strokes; reload and export kept them. No console errors. A first heal test failed because it was run on brush paint; heal and clone only repair photo pixels, by design.
 - Layout: the 11-tool rail first pushed the stage taller than the window; fixed by compacting it. 375 px: no page-level overflow and all eleven tools reachable in the scrolling strip.
 - Not tested: touch input for handles, ratio-lock edge handles beyond the corner case, long soften/heal strokes for speed on very large images.
+
+## UI / UX Studio (landing + editor)
+Run in the real app (localhost build), one embedded browser, scripted events plus some real clicks.
+- Home: hero with live device previews, four workflow cards, tabs (Recent, Templates, UI Kits, Components, Flows) with real data. New project dialog created a project from the Travel template and opened `/uibuilder/<id>`.
+- Blank-screen fix: opened a three-screen project, added a Checkout template screen (rendered 188 characters of content), then a blank screen (showed "This screen is empty" and the Add a component button; Layers said "No layers yet"). Clicking Add then a tile put blocks on it and the prompt disappeared. Switching back to screen 1 rendered its own blocks.
+- Layers: selected a layer, edited its text in the inspector (canvas updated), hid a layer (gone from canvas), moved a layer down, renamed by double-click. Autosave went Unsaved changes then Saved.
+- Prototype: linked a block to the Checkout screen with a slide transition; the interactions list showed it. Preview followed the link on click and played the slide class; header showed the new screen name. Flow map drew 3 screens, a labelled arrow, Start badge, dead-end note.
+- Persistence: reloaded; title, all 3 screens, their block counts and the link were intact.
+- Inspect: Checks listed "cannot be reached from the start screen" and "no empty/loading/error state"; Contrast checked 19 text items, none failing; Responsive rendered phone, tablet and desktop with a fits/overflows label; Measure and Annotated opened.
+- Exports: proto (3 screens, transitions, script), project JSON (v2, 3 frames, 1 link, start 1), HTML, PNG, PDF, tokens, CSS all produced files with sensible sizes.
+- Import: the exported JSON, fed to Import Design, opened as a new project with the same 3 screens. A broken file was rejected with the honest "supported / not supported" text.
+- Home actions: Duplicate, Rename and Delete (with confirmation) worked. The Flows tab created an Onboarding flow (3 linked screens) and opened it in the flow map.
+- 375 px: no page-level overflow. Bug found and fixed: the top-bar select class collided with the Preview device frame and clipped it.
+- Not tested: touch, other browsers, screen reader, very large projects, light theme sweep, drag-and-drop from Add by real mouse (click-to-add was tested), the quick-start list click targets.

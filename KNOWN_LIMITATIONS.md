@@ -221,3 +221,13 @@
 - Poster Studio is a link only. No image data is handed to Poster, Moodboard or Gallery from the editor.
 - WebP export needs a browser that encodes WebP; otherwise the export dialog falls back honestly. Tested only in one embedded Chromium browser with scripted and real-mouse input; no real touch, other browsers, screen reader or printer.
 - The masthead overflows the viewport by 2 px at exactly 1024 px width (existing, not part of the studio).
+
+## UI / UX Studio
+- It is a block-based editor, not a free-form canvas: blocks stack in order (or follow the screen's auto layout). There is no drag-positioning, resizing handles, rotation, multi-select or marquee, group/ungroup, rulers, guides, shape or pen tools, lock, nested layers or per-element token links. Drag-and-drop works for adding a component from Add and for reordering in Layers.
+- No image upload or asset library: components use built-in placeholder art. The "Assets" idea from the brief is not built.
+- Interactions are click/tap to go to a screen, with an instant, fade or slide transition. No overlays, hover or drag triggers, conditions or variables.
+- Import accepts only project JSON exported by this studio (and the earlier single-project format). Figma, HTML/CSS and image import are not supported and the dialog says so.
+- Export: HTML, CSS, design tokens JSON, PNG, PDF (a flattened image, text not selectable), a clickable HTML prototype and a project backup JSON. No SVG, no production code, no Figma export.
+- Projects live in this browser (IndexedDB) on this device. No sync, sharing or comments. Download a backup.
+- Checks (contrast, targets, alt text, labels, overflow) are automated guidance, not a compliance certificate.
+- Tested only in one embedded Chromium browser with scripted and real-mouse input; no real touch, other browsers or screen reader.

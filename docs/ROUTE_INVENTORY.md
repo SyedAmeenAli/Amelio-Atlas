@@ -18,6 +18,7 @@ Every route renders the same shell: masthead (Explore / Learn / Create / Archive
 | Create | `/logo` | Logo Studio | `/create/logo` |
 | Create | `/image` | Image Studio | `/create/image` |
 | Create | `/uibuilder` | UI / UX Studio | `/ui`, `/uiux`, `/create/ui-ux`, `/create/uiux` |
+| Create | `/uibuilder/<projectId>` | UI / UX Studio editor (one project; "not found" state if missing) | none |
 | Create | `/website` | Website Studio | `/create/website` |
 | Create | `/poster` | Poster Studio | `/create/poster` |
 | Create | `/shape` | Shape & Vector Lab | `/create/shape`, `/create/shapes` |
