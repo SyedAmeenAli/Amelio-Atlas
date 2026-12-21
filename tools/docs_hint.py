@@ -1,0 +1,8 @@
+R='C:/amelio_atlas/'
+def rw(p,f):
+    s=open(R+p,encoding='utf8').read();n=f(s);assert n!=s,p;open(R+p,'w',encoding='utf8').write(n)
+rw('docs/USABILITY_AUDIT.md',lambda s:s+"\n**Control hints (done, first version):** about 85 plain-language explanations (what it does, range/unit, a suggestion) appear from a small ? badge on labelled controls. Hover or focus shows it; click the badge to pin; Esc closes. Colour lab controls are not inside labels and have no hints; Client mode form fields have none.\n")
+rw('docs/USABILITY_TEST_REPORT.md',lambda s:s+"\n## Control hints\nChecked in the browser pane: badges render on Typography, Effects, Illusion, Specs; hover card shows name, explanation, range and tip; a real click pins it; Esc closes it (synthetic click events did not pin, a real click did). Labels with no matching hint are skipped silently: Colour lab (controls are not labels), most Client mode fields. Not checked: every tool tab, touch devices, screen readers beyond aria-describedby.\n")
+rw('KNOWN_LIMITATIONS.md',lambda s:s+"\n- Control hints: matched by label text, so a renamed label loses its hint; the generic Size hint is vague; Colour lab and Client mode have none; hints are English only.\n")
+rw('AMELIO_FEATURE_STATUS.md',lambda s:s.replace("| Plain-language control hints, home bubble text | Not implemented | docs/USABILITY_AUDIT.md 8, 10 |","| Plain-language control hints | Prototype | ~85 hints, label-matched |\n| Home bubble descriptions | Not implemented | docs/USABILITY_AUDIT.md 10 |"))
+rw('src/pages/Status.tsx',lambda s:s.replace("  ['Simple / Advanced","  ['Control hints (? badges)','Prototype','~85 hints; Colour lab and Client mode uncovered'],\n  ['Simple / Advanced",1))

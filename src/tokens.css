@@ -1,0 +1,35 @@
+/* AMELIO ATLAS: the one token file. Light = warm editorial paper. Dark = the same system on warm charcoal.
+   Every page, the masthead, the sidebar, the Gallery and the studios read these variables; nothing sets its own theme.
+   The older variable names (--bg, --fg, --mut, --bd, --card, --bone, --elev, --sans, --head ...) are kept as aliases so existing code follows the new tokens. */
+:root{
+ --page-bg:#F8F0E7;--surface:#FBF7F0;--surface-raised:#F2E9DE;--surface-muted:#EAE1D6;
+ --text-primary:#171513;--text-secondary:#37332E;--text-muted:#746C63;
+ --border:#BFB6AA;--border-strong:#81786D;
+ --accent:#F04E18;--accent-soft:#F6D0B7;--highlight:#FFD21E;--success:#286B52;--danger:#B53D2A;
+ --font-display:'Archivo',system-ui,sans-serif;--font-editorial:'Archivo',system-ui,sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;
+ --text-xs:12px;--text-sm:14px;--text-base:16px;--text-lg:20px;--text-xl:clamp(26px,3vw,38px);--text-2xl:clamp(36px,4.6vw,60px);--text-3xl:clamp(44px,6vw,92px);--text-display:clamp(52px,7vw,104px);
+ --line-height-tight:1.05;--line-height-body:1.55;--tracking-label:.14em;
+ --bg:var(--page-bg);--fg:var(--text-primary);--mut:var(--text-muted);--bd:var(--border);--card:var(--surface);--bone:var(--surface-raised);--elev:var(--surface);
+ --terra:#C23F12;--verm:var(--accent);--focus:#2448C8;
+ --serif:var(--font-editorial);--head:var(--font-editorial);--read:var(--font-body);--sans:var(--font-body);--disp:var(--font-display);--mono:var(--font-mono);
+ color-scheme:light}
+[data-theme=dark]{
+ --page-bg:#171513;--surface:#1F1D1A;--surface-raised:#27241F;--surface-muted:#2F2B26;
+ --text-primary:#F3EBDF;--text-secondary:#D8CFC1;--text-muted:#A39A8C;
+ --border:#3A3631;--border-strong:#5E574D;
+ --accent:#F25A26;--accent-soft:#4A2A1C;--highlight:#FFD21E;--success:#5DB08C;--danger:#E0705E;
+ --terra:#FF6B3D;--focus:#8FA8FF;color-scheme:dark}
+html,body{background:var(--page-bg);color:var(--text-primary)}
+body{font-family:var(--font-body);font-size:var(--text-base);line-height:var(--line-height-body)}
+/* Headings are Archivo (strong, upright) and the editorial title style uses Archivo too. Never italic. */
+h1,h2,h3,h4{font-style:normal}
+.h-page,h1,.ed-h1{font-family:var(--font-display);font-weight:800;letter-spacing:-.03em}
+.ed-h1.serif,.serif{font-family:var(--font-editorial);font-weight:800;letter-spacing:-.035em}
+h2,h3{font-family:var(--font-display);font-weight:700;letter-spacing:-.015em}
+em,i,cite,address,dfn{font-style:normal}
+.h-page em,h1 em,h2 em,.hero h1 em,.home h2 em{font-style:normal;color:var(--accent)}
+.kicker,.note,.hgrp,.rail h6,.ed-mono,.ed-eye{font-family:var(--font-mono)}
+button,input,select,textarea{font-family:var(--font-body)}
+.btn,.chip,.nl,.mh-nav a,.seg button{font-family:var(--font-display);font-weight:600}
+.mh a:focus-visible,.mh button:focus-visible,.hp a:focus-visible,.hp button:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}

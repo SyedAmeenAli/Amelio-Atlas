@@ -1,0 +1,8 @@
+R='C:/amelio_atlas/'
+def rw(p,f):
+    s=open(R+p,encoding='utf8').read();n=f(s);assert n!=s,p;open(R+p,'w',encoding='utf8').write(n)
+rw('docs/USABILITY_AUDIT.md',lambda s:s+"\n**Home page (done, first version):** each bubble now says what it does in plain words (for example “Make a logo”) and shows a one-sentence description on hover or keyboard focus; a dark label plate fixes unreadable text over page images; a “What do you want to do?” row links to six goals; a “Continue working” row appears only when a project is saved in this browser (Logo, Image, Poster, UI, Website). Touch screens do not show the hover sentence (the aria-label carries it).\n")
+rw('docs/USABILITY_TEST_REPORT.md',lambda s:s+"\n## Home\nChecked: 11 bubble labels and tooltips present; six goal cards; Continue working hidden with nothing saved and shown (“Open Logo lab”) after a placeholder logo project was written to IndexedDB and then removed; screenshot confirmed readable labels. Not checked: bubble hover tooltip by screenshot, wide-screen floating layout, touch.\n")
+rw('KNOWN_LIMITATIONS.md',lambda s:s+"\n- Home: Continue working lists tools with a saved project only; it links to the tool, and you then choose Open saved project. It does not open the project directly. No hover tooltip on touch screens.\n")
+rw('AMELIO_FEATURE_STATUS.md',lambda s:s.replace("| Home bubble descriptions | Not implemented | docs/USABILITY_AUDIT.md 10 |","| Home bubble descriptions, goals row, Continue working | Prototype | docs/USABILITY_AUDIT.md |"))
+rw('src/pages/Status.tsx',lambda s:s.replace("  ['Control hints","  ['Home: plain bubbles, goals, Continue working','Prototype','Continue links to the tool, not the project'],\n  ['Control hints",1))

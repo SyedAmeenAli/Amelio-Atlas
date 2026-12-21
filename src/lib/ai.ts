@@ -1,0 +1,47 @@
+import {A,loadPages,loadText,Page} from './data';
+import {PALS} from './posterData';
+import {search} from './search';
+export type Task='ask'|'explain'|'brief'|'concepts';
+export type Prov={id:string;label:string;configured:boolean;model:string;local:boolean};
+export type Status={reachable:boolean;active:string|null;providers:Prov[]};
+export type Passage={pdf:number;title:string;text:string};
+export type Result={id:number;task:Task;title:string;body:string;kind:'ai'|'procedural'|'search';provider?:string;model?:string;at:string};
+export async function getStatus():Promise<Status>{try{const r=await fetch('./api/ai/status',{cache:'no-store'});if(!r.ok||!(r.headers.get('content-type')||'').includes('json'))return{reachable:false,active:null,providers:[]};const j=await r.json();return{reachable:true,active:j.active,providers:j.providers}}catch{return{reachable:false,active:null,providers:[]}}}
+export async function runAi(task:Task,input:string,passages:Passage[],signal?:AbortSignal):Promise<{text:string;provider:string;model:string}>{
+ let r:Response;try{r=await fetch('./api/ai/text',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({task,input,passages}),signal})}catch(e:any){if(e.name==='AbortError')throw new Error('Cancelled.');throw new Error('Could not reach the AI server.')}
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.message||`The AI server returned HTTP ${r.status}.`);return j}
+// retrieval from the local book text (always available, no AI)
+export async function passagesFor(q:string,n=5):Promise<Passage[]>{const[hits,text,pages]=await Promise.all([search(q,40),loadText(),loadPages()]);const out:Passage[]=[];const seen=new Set<number>();
+ for(const h of hits){if(h.kind!=='Book page')continue;const m=h.href.match(/^\/book\/(\d+)/);if(!m)continue;const p=+m[1];if(seen.has(p))continue;seen.add(p);out.push({pdf:p,title:pages[p-1]?.title||h.title,text:(text[p]||'').replace(/\s+/g,' ').trim()});if(out.length>=n)break}return out}
+const snip=(t:string,q:string,w=240)=>{const l=t.toLowerCase();const k=q.toLowerCase().split(/\s+/).filter(x=>x.length>2).map(x=>l.indexOf(x)).filter(i=>i>=0).sort((a,b)=>a-b)[0]??0;return(k>60?'…':'')+t.slice(Math.max(0,k-60),k+w)+'…'};
+export const refs=(ps:Passage[],q:string)=>ps.map(p=>`- [p.${p.pdf}] ${p.title}: ${snip(p.text,q)}`).join('\n');
+// ---- deterministic local tools (no model involved)
+export async function localAsk(q:string):Promise<string>{const ps=await passagesFor(q,6);return ps.length?`These are the pages of the encyclopedia that best match “${q}”, ranked by text search. This is a search result, not a written answer.\n\n${refs(ps,q)}`:`No page text matched “${q}”. Try fewer or different words.`}
+export async function localExplain(pdf:number):Promise<string>{const[pages,text]=await Promise.all([loadPages(),loadText()]);const p=pages[pdf-1];if(!p)return'Page not found.';const t=(text[pdf]||'').replace(/\s+/g,' ').trim();
+ const terms=A.glossary.flatMap(g=>g.terms).filter(x=>x.term.length>3&&t.toLowerCase().includes(x.term.toLowerCase())).slice(0,6);
+ const rel=pages.filter((x:Page)=>x.section===p.section&&x.pdfPage!==pdf&&Math.abs(x.pdfPage-pdf)<=3).map((x:Page)=>`[p.${x.pdfPage}] ${x.title}`);
+ return `PDF page ${pdf}: ${p.title}\nPart: ${p.partName||'-'} · Section: ${p.section} · Printed folio ${p.printedFolio}\n\nWhat the page says (extracted text, first part):\n${t.slice(0,900)}${t.length>900?'…':''}\n\n${terms.length?'Terms on this page, from the glossary:\n'+terms.map(x=>`- ${x.term}: ${x.def_}`).join('\n')+'\n\n':''}${rel.length?'Nearby pages in the same section: '+rel.join(', '):''}\n\nThis is the page’s own text and glossary matches, not a plain-language explanation. Connect an AI provider for that.`}
+export type BriefIn={name:string;type:string;audience:string;goal:string;tone:string;constraints:string;deliverables:string};
+export const BRIEF_TYPES=['Website','Mobile app','Brand identity','Poster or social','Dashboard'];
+const DELIV:Record<string,string[]>={'Website':['Sitemap and page goals','Wireframes','Designed key pages','Responsive layouts','Handover specs'],'Mobile app':['User flows','Key screens in light and dark','Component states','Prototype','Handover specs'],'Brand identity':['Logo and variations','Colour and type system','Usage rules','Core applications'],'Poster or social':['Concept routes','Final artwork at required sizes','Export set'],'Dashboard':['Data priorities','Layout and components','Empty, loading and error states','Handover specs']};
+export async function localBrief(b:BriefIn):Promise<string>{const gaps:string[]=[];const f=(v:string,l:string)=>v.trim()||(gaps.push(l),'[not provided]');
+ const ps=await passagesFor(`${b.type} ${b.tone} ${b.goal}`,4);
+ return `# Design brief: ${b.name.trim()||'[project name]'}\n\n**Type:** ${b.type}\n\n## Goal\n${f(b.goal,'goal')}\n\n## Audience\n${f(b.audience,'audience')}\n\n## Tone\n${f(b.tone,'tone')}\n\n## Constraints\n${f(b.constraints,'constraints (budget, dates, platforms, brand rules)')}\n\n## Deliverables\n${(b.deliverables.trim()?b.deliverables.split('\n').filter(Boolean):DELIV[b.type]||[]).map(x=>'- '+x.trim()).join('\n')}\n\n## Open questions\n${gaps.length?gaps.map(g=>`- Missing: ${g}. Assumptions must be confirmed before design starts.`).join('\n'):'- None from the form. Confirm success measures and who approves.'}\n- What does success look like, and how will it be measured?\n- Who gives final approval?\n\n## Where to read more in the encyclopedia\n${ps.length?refs(ps,b.type+' '+b.tone):'- No matching pages found.'}\n\n(Template filled from your answers. Nothing here was written by a model.)`}
+// seeded concept directions drawn from the atlas palettes and fonts
+const MOODS:{k:string[];name:string;pal:string;cls:string[];layout:string;risk:string}[]=[
+ {k:['calm','quiet','trust','care','health','gentle','soft'],name:'Quiet clarity',pal:'Swiss cobalt',cls:['sans'],layout:'Generous margins, one idea per screen, a single strong call to action.',risk:'Can feel generic without one memorable detail.'},
+ {k:['bold','loud','energy','youth','festival','sport'],name:'Loud and graphic',pal:'Acid modernism',cls:['display','sans'],layout:'Oversized type cropped by the edge, hard colour blocks, tight grid.',risk:'Legibility and fatigue if used everywhere.'},
+ {k:['luxury','premium','elegant','fashion','refined'],name:'Quiet luxury',pal:'Mono archive',cls:['serif'],layout:'Large images, restrained type scale, lots of empty space.',risk:'Looks cold if photography is weak.'},
+ {k:['craft','warm','food','local','heritage','human'],name:'Warm and hand-made',pal:'Indian editorial',cls:['serif','display'],layout:'Layered paper-like cards, uneven rhythm, illustration-led.',risk:'Can slip into nostalgia that does not fit the audience.'},
+ {k:['tech','software','data','developer','saas','analytics'],name:'Precise and technical',pal:'Digital lavender',cls:['sans','mono'],layout:'Dense but ordered, monospace labels, clear data hierarchy.',risk:'Intimidating to non-specialists.'},
+ {k:['nature','green','garden','organic','eco','sustain'],name:'Botanical editorial',pal:'Botanical',cls:['serif','sans'],layout:'Editorial columns, natural photography, muted accents.',risk:'Sustainability claims need evidence to avoid looking like decoration.'},
+ {k:['cinema','night','music','event','drama'],name:'After-dark cinema',pal:'Sunset cinema',cls:['display','serif'],layout:'Full-bleed imagery, big titles, high contrast.',risk:'Contrast of small text on imagery.'},
+ {k:['modern','swiss','minimal','clean','corporate','finance'],name:'Swiss structure',pal:'AMELIO ivory',cls:['sans'],layout:'Strict grid, left-aligned type, a limited palette.',risk:'Can read as impersonal.'}];
+const hash=(s:string)=>{let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0};
+export async function localConcepts(input:string):Promise<string>{const l=input.toLowerCase();const sc=MOODS.map(m=>({m,s:m.k.filter(k=>l.includes(k)).length}));const seed=hash(input);
+ const ranked=[...sc].sort((a,b)=>b.s-a.s||((hash(a.m.name)^seed)%97)-((hash(b.m.name)^seed)%97));const pick=ranked.slice(0,3).map(x=>x.m);const matched=sc.filter(x=>x.s>0).length;
+ const fonts=A.fonts;let out=`Three directions for: ${input.trim().slice(0,160)}\n${matched?'Chosen by matching words in your description to mood keywords.':'No mood keywords matched your description, so these are a spread picked from it deterministically.'} This is a rule-based starter list, not a model’s ideas.\n`;
+ for(const m of pick){const pal=PALS[m.pal];const f=fonts.filter(x=>m.cls.some(c=>x.cls.toLowerCase().includes(c)));const h=f.length?f[(seed+hash(m.name))%f.length]:fonts[0];const b=fonts.filter(x=>x.cls.toLowerCase().includes('sans'));const bb=b.length?b[(seed>>3)%b.length]:fonts[0];
+  out+=`\n## ${m.name}\nColour: background ${pal.bg}, ink ${pal.ink}, accent ${pal.acc}, support ${pal.alt} (palette “${m.pal}”).\nType: ${h.name} for headings, ${bb.name} for text (both in the Typography lab, ${h.license}).\nLayout: ${m.layout}\nRisk: ${m.risk}\n`}
+ const ps=await passagesFor(input,3);if(ps.length)out+=`\nRelated pages:\n${refs(ps,input)}\n`;return out}
+let rid=1;export const mk=(task:Task,title:string,body:string,kind:Result['kind'],provider?:string,model?:string):Result=>({id:rid++,task,title,body,kind,provider,model,at:new Date().toLocaleTimeString()});

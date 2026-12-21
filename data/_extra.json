@@ -1,0 +1,1473 @@
+{
+"sites": [
+{
+"name": "Cosmos",
+"url": "cosmos.so",
+"cat": "Visual curation",
+"what": "Collect and organise images and references into boards.",
+"use": "Moodboards, reference libraries."
+},
+{
+"name": "Are.na",
+"url": "are.na",
+"cat": "Visual curation",
+"what": "Link blocks of images, text and links into channels.",
+"use": "Research collections and moodboards."
+},
+{
+"name": "Savee",
+"url": "savee.com",
+"cat": "Visual curation",
+"what": "Save and browse design imagery.",
+"use": "Reference gathering."
+},
+{
+"name": "Designspiration",
+"url": "designspiration.com",
+"cat": "Visual curation",
+"what": "Browse images and colour-searchable references.",
+"use": "Colour- and mood-led reference search."
+},
+{
+"name": "JellyKit",
+"url": "jellykit.site",
+"cat": "UI kit / assets",
+"what": "As supplied in the brief; capabilities not checked.",
+"use": "Check on site before use."
+},
+{
+"name": "Grained",
+"url": "not supplied",
+"cat": "Texture / grain",
+"what": "Name supplied in the brief without a URL.",
+"use": "Grain and texture treatments (unverified)."
+},
+{
+"name": "Mobbin",
+"url": "mobbin.com",
+"cat": "App UI library",
+"what": "Searchable library of real mobile and web app screens and flows.",
+"use": "Pattern research for screens and flows."
+},
+{
+"name": "Page Flows",
+"url": "pageflows.com",
+"cat": "Flow library",
+"what": "Recorded user flows from real products.",
+"use": "Study onboarding, checkout and settings flows."
+},
+{
+"name": "Refero",
+"url": "refero.design",
+"cat": "UI reference",
+"what": "Searchable web and app design references.",
+"use": "Layout and component research."
+},
+{
+"name": "SaaSFrame",
+"url": "not supplied",
+"cat": "SaaS landing pages",
+"what": "Name supplied in the brief without a URL.",
+"use": "SaaS page inspiration (unverified)."
+},
+{
+"name": "Awwwards",
+"url": "awwwards.com",
+"cat": "Website gallery",
+"what": "Curated gallery of award-winning websites.",
+"use": "Trend and craft reference."
+},
+{
+"name": "Siteinspire",
+"url": "siteinspire.com",
+"cat": "Website gallery",
+"what": "Curated gallery of well-designed websites.",
+"use": "Layout and typography reference."
+},
+{
+"name": "Lapa Ninja",
+"url": "lapa.ninja",
+"cat": "Landing-page gallery",
+"what": "Large collection of landing pages.",
+"use": "Landing-page patterns."
+},
+{
+"name": "Land-book",
+"url": "land-book.com",
+"cat": "Landing-page gallery",
+"what": "Gallery of landing pages by category.",
+"use": "Hero and section reference."
+},
+{
+"name": "Figma Community",
+"url": "figma.com/community",
+"cat": "Files and plugins",
+"what": "Shared Figma files, templates and plugins.",
+"use": "Starting files and components; check each file’s licence."
+},
+{
+"name": "UI8",
+"url": "ui8.net",
+"cat": "Marketplace",
+"what": "Marketplace of design products and kits.",
+"use": "Kits and templates; check each licence."
+},
+{
+"name": "Relume",
+"url": "relume.io",
+"cat": "Wireframe library",
+"what": "Component libraries and sitemap and wireframe tools.",
+"use": "Fast sitemap and wireframe drafts."
+},
+{
+"name": "Httpster",
+"url": "httpster.net",
+"cat": "Website gallery",
+"what": "Curated gallery of websites.",
+"use": "Website reference."
+},
+{
+"name": "Supahero",
+"url": "not supplied",
+"cat": "Hero sections",
+"what": "Name supplied in the brief without a URL.",
+"use": "Hero-section inspiration (unverified)."
+},
+{
+"name": "ScreensDesign",
+"url": "not supplied",
+"cat": "App screens",
+"what": "Name supplied in the brief without a URL.",
+"use": "App-screen reference (unverified)."
+},
+{
+"name": "Webestica CTA gallery",
+"url": "not supplied",
+"cat": "CTA reference",
+"what": "Call-to-action gallery referenced in the brief.",
+"use": "CTA pattern reference (unverified)."
+},
+{
+"name": "Component Gallery",
+"url": "component.gallery",
+"cat": "Component reference",
+"what": "Catalogue of UI components and how different design systems name them.",
+"use": "Compare component names and anatomy."
+},
+{
+"name": "Uiverse",
+"url": "uiverse.io",
+"cat": "Open UI elements",
+"what": "Community-made UI elements with copyable code.",
+"use": "Check each element’s licence."
+},
+{
+"name": "MapCN",
+"url": "not supplied",
+"cat": "Maps",
+"what": "Name supplied in the brief without a URL.",
+"use": "Map components (unverified)."
+},
+{
+"name": "Details.so Vault",
+"url": "not supplied",
+"cat": "Micro-interactions",
+"what": "Name supplied in the brief without a URL.",
+"use": "Detail and interaction reference (unverified)."
+},
+{
+"name": "Pryzm",
+"url": "not supplied",
+"cat": "Tool",
+"what": "Name supplied in the brief without a URL.",
+"use": "Unverified."
+},
+{
+"name": "ASCII Magic",
+"url": "not supplied",
+"cat": "Image effect",
+"what": "Name supplied in the brief without a URL.",
+"use": "Image-to-ASCII style effects (unverified)."
+},
+{
+"name": "Split Type",
+"url": "not supplied",
+"cat": "Text splitting",
+"what": "Name supplied in the brief without a URL.",
+"use": "Splitting text for animation (unverified)."
+},
+{
+"name": "Amir Mushich Form",
+"url": "not supplied",
+"cat": "Form design",
+"what": "Name supplied in the brief without a URL.",
+"use": "Form-design reference (unverified)."
+},
+{
+"name": "Shaper by UI8",
+"url": "not supplied",
+"cat": "Shape tool",
+"what": "Name supplied in the brief without a URL.",
+"use": "Unverified."
+},
+{
+"name": "Growen",
+"url": "not supplied",
+"cat": "Tool",
+"what": "Name supplied in the brief without a URL.",
+"use": "Unverified."
+},
+{
+"name": "Bencho",
+"url": "not supplied",
+"cat": "Tool",
+"what": "Name supplied in the brief without a URL.",
+"use": "Unverified."
+},
+{
+"name": "UI SFX",
+"url": "not supplied",
+"cat": "Interface sound",
+"what": "Name supplied in the brief without a URL.",
+"use": "Interface sound effects (unverified)."
+},
+{
+"name": "TypeUI",
+"url": "not supplied",
+"cat": "Type / UI",
+"what": "Name supplied in the brief without a URL.",
+"use": "Unverified."
+}
+],
+"tasks": [
+{
+"task": "Understand what design is",
+"folio": 1,
+"part": "I"
+},
+{
+"task": "Walk a brief to delivery",
+"folio": 5,
+"part": "I"
+},
+{
+"task": "Fix a weak visual hierarchy",
+"folio": 10,
+"part": "I"
+},
+{
+"task": "Build or check a grid",
+"folio": 17,
+"part": "I"
+},
+{
+"task": "Design a logo",
+"folio": 31,
+"part": "II"
+},
+{
+"task": "Draw and construct a logo",
+"folio": 32,
+"part": "II"
+},
+{
+"task": "Build a full brand identity",
+"folio": 50,
+"part": "II"
+},
+{
+"task": "Choose and pair fonts",
+"folio": 62,
+"part": "III"
+},
+{
+"task": "See 50 font pairings",
+"folio": 63,
+"part": "III"
+},
+{
+"task": "Set type size, spacing, line length",
+"folio": 59,
+"part": "III"
+},
+{
+"task": "Set Indian-script type",
+"folio": 70,
+"part": "III"
+},
+{
+"task": "Check a font licence",
+"folio": 69,
+"part": "III"
+},
+{
+"task": "Learn colour models (RGB, HEX, HSL)",
+"folio": 77,
+"part": "IV"
+},
+{
+"task": "Build a colour palette",
+"folio": 80,
+"part": "IV"
+},
+{
+"task": "Make gradients",
+"folio": 82,
+"part": "IV"
+},
+{
+"task": "Design patterns",
+"folio": 89,
+"part": "IV"
+},
+{
+"task": "Add grain and paper texture",
+"folio": 94,
+"part": "IV"
+},
+{
+"task": "Direct photography",
+"folio": 95,
+"part": "IV"
+},
+{
+"task": "Plan user research",
+"folio": 102,
+"part": "V"
+},
+{
+"task": "Run interviews",
+"folio": 103,
+"part": "V"
+},
+{
+"task": "Write personas",
+"folio": 106,
+"part": "V"
+},
+{
+"task": "Draw a journey map",
+"folio": 109,
+"part": "V"
+},
+{
+"task": "Build a sitemap",
+"folio": 112,
+"part": "V"
+},
+{
+"task": "Draw user flows",
+"folio": 113,
+"part": "V"
+},
+{
+"task": "Wireframe",
+"folio": 121,
+"part": "V"
+},
+{
+"task": "Prototype and test",
+"folio": 124,
+"part": "V"
+},
+{
+"task": "Set up Figma and components",
+"folio": 127,
+"part": "VI"
+},
+{
+"task": "Design buttons",
+"folio": 133,
+"part": "VI"
+},
+{
+"task": "Design forms and validation",
+"folio": 136,
+"part": "VI"
+},
+{
+"task": "Design navigation",
+"folio": 138,
+"part": "VI"
+},
+{
+"task": "Design cards and tables",
+"folio": 139,
+"part": "VI"
+},
+{
+"task": "Design a dashboard",
+"folio": 142,
+"part": "VI"
+},
+{
+"task": "Design empty, loading, error states",
+"folio": 145,
+"part": "VI"
+},
+{
+"task": "Adapt to phone, tablet, desktop",
+"folio": 148,
+"part": "VI"
+},
+{
+"task": "Check accessibility",
+"folio": 149,
+"part": "VI"
+},
+{
+"task": "Understand animation principles",
+"folio": 153,
+"part": "VII"
+},
+{
+"task": "Choose easing and timing",
+"folio": 154,
+"part": "VII"
+},
+{
+"task": "Animate page transitions",
+"folio": 165,
+"part": "VII"
+},
+{
+"task": "Design preloaders",
+"folio": 167,
+"part": "VII"
+},
+{
+"task": "Animate on scroll",
+"folio": 161,
+"part": "VII"
+},
+{
+"task": "Design a hero section",
+"folio": 180,
+"part": "VIII"
+},
+{
+"task": "Lay out a homepage",
+"folio": 179,
+"part": "VIII"
+},
+{
+"task": "Design a pricing page",
+"folio": 187,
+"part": "VIII"
+},
+{
+"task": "Add testimonials and trust",
+"folio": 188,
+"part": "VIII"
+},
+{
+"task": "Write CTAs and forms",
+"folio": 189,
+"part": "VIII"
+},
+{
+"task": "Speed up a site / Core Web Vitals",
+"folio": 192,
+"part": "VIII"
+},
+{
+"task": "Plan SEO structure",
+"folio": 193,
+"part": "VIII"
+},
+{
+"task": "Design a SaaS site",
+"folio": 194,
+"part": "VIII"
+},
+{
+"task": "Use glass, glow and blur",
+"folio": 206,
+"part": "IX"
+},
+{
+"task": "Pick the right visual effect",
+"folio": 224,
+"part": "IX"
+},
+{
+"task": "Start with 3D in the browser",
+"folio": 233,
+"part": "X"
+},
+{
+"task": "Learn Blender workflow",
+"folio": 231,
+"part": "X"
+},
+{
+"task": "Hand off to developers",
+"folio": 241,
+"part": "XI"
+},
+{
+"task": "Learn HTML and CSS as a designer",
+"folio": 242,
+"part": "XI"
+},
+{
+"task": "Use GSAP and Lenis",
+"folio": 244,
+"part": "XI"
+},
+{
+"task": "Work with AI agents and ComfyUI",
+"folio": 246,
+"part": "XI"
+},
+{
+"task": "Audit and QA a design",
+"folio": 248,
+"part": "XI"
+},
+{
+"task": "Price and pitch a project",
+"folio": 249,
+"part": "XI"
+},
+{
+"task": "Follow the master workflow",
+"folio": 250,
+"part": "XI"
+},
+{
+"task": "Design a poster",
+"folio": 254,
+"part": "XII"
+},
+{
+"task": "Plan an Instagram carousel",
+"folio": 262,
+"part": "XII"
+},
+{
+"task": "Choose corner radius",
+"folio": 267,
+"part": "XII"
+},
+{
+"task": "Decide minimal vs maximal",
+"folio": 270,
+"part": "XII"
+}
+],
+"glossary": [
+{
+"group": "Visual design",
+"terms": [
+{
+"term": "Headline",
+"def_": "Largest text, the first read"
+},
+{
+"term": "Deck / subhead",
+"def_": "Short line that explains the headline"
+},
+{
+"term": "Kicker / eyebrow",
+"def_": "Small label above a headline"
+},
+{
+"term": "Caption",
+"def_": "Text that explains an image"
+},
+{
+"term": "Folio",
+"def_": "Page number"
+},
+{
+"term": "Colophon",
+"def_": "Note on production, fonts and credits"
+},
+{
+"term": "Focal point",
+"def_": "Where the eye lands first"
+},
+{
+"term": "Hierarchy",
+"def_": "Order of importance made visible"
+},
+{
+"term": "Visual weight",
+"def_": "Pull of an element by size, colour, contrast"
+},
+{
+"term": "Balance",
+"def_": "Distribution of visual weight"
+},
+{
+"term": "Tension",
+"def_": "Deliberate imbalance that creates energy"
+},
+{
+"term": "Rhythm",
+"def_": "Repetition and variation that guide the eye"
+},
+{
+"term": "Pacing",
+"def_": "Rhythm over a sequence of pages or slides"
+},
+{
+"term": "Grid",
+"def_": "Structure of columns and rows for alignment"
+},
+{
+"term": "Column",
+"def_": "Vertical division of a grid"
+},
+{
+"term": "Module",
+"def_": "Cell where a row and column meet"
+},
+{
+"term": "Gutter",
+"def_": "Space between columns"
+},
+{
+"term": "Margin",
+"def_": "Space between content and the edge"
+},
+{
+"term": "Baseline grid",
+"def_": "Shared line on which text sits"
+},
+{
+"term": "Bleed",
+"def_": "Artwork extending beyond the trim"
+},
+{
+"term": "Trim",
+"def_": "Final cut edge of the page"
+},
+{
+"term": "Safe area",
+"def_": "Region where content is not cropped"
+},
+{
+"term": "Slug",
+"def_": "Area outside bleed for marks and notes"
+},
+{
+"term": "Crop",
+"def_": "Remove edges of an image"
+},
+{
+"term": "Silhouette",
+"def_": "Outline of a shape"
+},
+{
+"term": "Negative space",
+"def_": "Empty space around and between things"
+},
+{
+"term": "Figure–ground",
+"def_": "Relationship between subject and background"
+},
+{
+"term": "Framing",
+"def_": "Using edges or shapes to contain the subject"
+},
+{
+"term": "Contrast",
+"def_": "Difference between two elements"
+},
+{
+"term": "Saturation",
+"def_": "Intensity of a colour"
+},
+{
+"term": "Value",
+"def_": "Lightness or darkness"
+},
+{
+"term": "Tint",
+"def_": "Colour mixed with white"
+},
+{
+"term": "Shade",
+"def_": "Colour mixed with black"
+},
+{
+"term": "Tone",
+"def_": "Colour mixed with grey"
+},
+{
+"term": "Colour temperature",
+"def_": "Warm vs cool feel of a colour"
+},
+{
+"term": "Overprint",
+"def_": "Printing one ink on top of another"
+},
+{
+"term": "Trapping",
+"def_": "Small overlap to prevent gaps between inks"
+},
+{
+"term": "Registration",
+"def_": "Alignment of separate colour layers"
+},
+{
+"term": "Halftone",
+"def_": "Dots of varying size that simulate tone"
+},
+{
+"term": "Duotone",
+"def_": "Image rendered with two colours"
+},
+{
+"term": "Spot colour",
+"def_": "Premixed ink for one exact colour"
+},
+{
+"term": "Process colour",
+"def_": "CMYK inks combined to make colours"
+},
+{
+"term": "Raster",
+"def_": "Image made of pixels"
+},
+{
+"term": "Vector",
+"def_": "Shapes defined by maths; scales cleanly"
+},
+{
+"term": "Effective ppi",
+"def_": "Pixels per inch at final size"
+},
+{
+"term": "Output profile",
+"def_": "Colour setup for a device or press"
+},
+{
+"term": "Proof",
+"def_": "Test print before production"
+},
+{
+"term": "Moodboard",
+"def_": "Collage that sets direction"
+},
+{
+"term": "Brief",
+"def_": "Document defining goals and limits"
+},
+{
+"term": "Composition",
+"def_": "Arrangement of elements in a frame"
+}
+]
+},
+{
+"group": "Typography",
+"terms": [
+{
+"term": "Typeface",
+"def_": "A design of letters, e.g. Bricolage Grotesque"
+},
+{
+"term": "Font",
+"def_": "A specific file: weight and style"
+},
+{
+"term": "Serif",
+"def_": "Letters with small terminal strokes"
+},
+{
+"term": "Sans-serif",
+"def_": "Letters without serifs"
+},
+{
+"term": "Slab",
+"def_": "Serif with thick, block-like serifs"
+},
+{
+"term": "Monospace",
+"def_": "Every character has the same width"
+},
+{
+"term": "Display type",
+"def_": "Designed for large sizes"
+},
+{
+"term": "Cap height",
+"def_": "Height of capital letters"
+},
+{
+"term": "x-height",
+"def_": "Height of lowercase x"
+},
+{
+"term": "Ascender",
+"def_": "Lowercase stroke above x-height"
+},
+{
+"term": "Descender",
+"def_": "Lowercase stroke below the baseline"
+},
+{
+"term": "Baseline",
+"def_": "Line letters sit on"
+},
+{
+"term": "Tracking",
+"def_": "Overall spacing across a text range"
+},
+{
+"term": "Kerning",
+"def_": "Spacing between a specific pair"
+},
+{
+"term": "Leading",
+"def_": "Space between lines of text"
+},
+{
+"term": "Line length / measure",
+"def_": "Characters per line; 45–75 is comfortable"
+},
+{
+"term": "Rag",
+"def_": "Uneven edge of left-aligned text"
+},
+{
+"term": "Widow / orphan",
+"def_": "Stray line or word at paragraph edge"
+},
+{
+"term": "Ligature",
+"def_": "Joined letters, such as fi"
+},
+{
+"term": "Small caps",
+"def_": "Capitals sized like lowercase"
+},
+{
+"term": "Old-style figures",
+"def_": "Numerals with varying heights"
+},
+{
+"term": "Tabular figures",
+"def_": "Equal-width numerals for tables"
+},
+{
+"term": "Variable font",
+"def_": "One file with adjustable axes"
+},
+{
+"term": "Weight",
+"def_": "Stroke thickness"
+},
+{
+"term": "Width",
+"def_": "Horizontal extent of letters"
+},
+{
+"term": "Optical size",
+"def_": "Adjustment of detail for size"
+},
+{
+"term": "Type scale",
+"def_": "Set of sizes related by a ratio"
+},
+{
+"term": "Drop cap",
+"def_": "Enlarged first letter"
+},
+{
+"term": "Pull quote",
+"def_": "Excerpt set large for emphasis"
+},
+{
+"term": "Fallback font",
+"def_": "Backup if the first is unavailable"
+},
+{
+"term": "FOUT / FOIT",
+"def_": "Flash of unstyled / invisible text while fonts load"
+},
+{
+"term": "OFL",
+"def_": "SIL Open Font Licence for free fonts"
+},
+{
+"term": "Specimen",
+"def_": "Page showing a typeface in use"
+},
+{
+"term": "Glyph",
+"def_": "Single character shape"
+},
+{
+"term": "Diacritic",
+"def_": "Mark added to a letter, like é"
+},
+{
+"term": "Script",
+"def_": "Writing system, e.g. Devanagari"
+},
+{
+"term": "Ragged-right",
+"def_": "Left-aligned text with uneven right edge"
+},
+{
+"term": "Justified",
+"def_": "Text aligned to both edges"
+},
+{
+"term": "Hyphenation",
+"def_": "Splitting words at line ends"
+},
+{
+"term": "Lockup",
+"def_": "Fixed arrangement of logo and text"
+},
+{
+"term": "Wordmark",
+"def_": "Logo made only of lettering"
+}
+]
+},
+{
+"group": "UI and interaction",
+"terms": [
+{
+"term": "Component",
+"def_": "Reusable interface part"
+},
+{
+"term": "Token",
+"def_": "Named design value, e.g. radius.card"
+},
+{
+"term": "Design system",
+"def_": "Rules, tokens and components"
+},
+{
+"term": "State",
+"def_": "Condition: hover, focus, disabled, error"
+},
+{
+"term": "Hover",
+"def_": "Pointer is over an element"
+},
+{
+"term": "Focus",
+"def_": "Element is ready for keyboard input"
+},
+{
+"term": "Active / pressed",
+"def_": "Element while being clicked"
+},
+{
+"term": "Disabled",
+"def_": "Unavailable element"
+},
+{
+"term": "Empty state",
+"def_": "Screen with no data yet"
+},
+{
+"term": "Skeleton",
+"def_": "Placeholder shapes during loading"
+},
+{
+"term": "Affordance",
+"def_": "Cue showing how to use something"
+},
+{
+"term": "Feedback",
+"def_": "Response confirming an action"
+},
+{
+"term": "Target size",
+"def_": "Clickable area, 44 px is a common minimum"
+},
+{
+"term": "Breakpoint",
+"def_": "Width where layout changes"
+},
+{
+"term": "Responsive",
+"def_": "Layout adapts to the screen"
+},
+{
+"term": "Wireframe",
+"def_": "Low-fidelity layout"
+},
+{
+"term": "Prototype",
+"def_": "Interactive mock-up"
+},
+{
+"term": "User flow",
+"def_": "Path through a product"
+},
+{
+"term": "Information architecture",
+"def_": "Structure and labelling of content"
+},
+{
+"term": "Heuristic",
+"def_": "Rule of thumb for evaluating usability"
+},
+{
+"term": "WCAG",
+"def_": "Web Content Accessibility Guidelines"
+},
+{
+"term": "Contrast ratio",
+"def_": "Luminance ratio; 4.5:1 for normal text at AA"
+},
+{
+"term": "Alt text",
+"def_": "Text alternative for an image"
+},
+{
+"term": "Focus ring",
+"def_": "Visible outline on focus"
+},
+{
+"term": "Modal",
+"def_": "Overlay that blocks the page"
+},
+{
+"term": "Toast",
+"def_": "Brief non-blocking message"
+},
+{
+"term": "Tooltip",
+"def_": "Small hint on hover or focus"
+},
+{
+"term": "Persona",
+"def_": "Fictional user profile from research"
+},
+{
+"term": "Journey map",
+"def_": "Steps, feelings and pain points over time"
+},
+{
+"term": "A/B test",
+"def_": "Compare two versions with real users"
+}
+]
+},
+{
+"group": "Web, motion and 3D",
+"terms": [
+{
+"term": "HTML",
+"def_": "Structure of a web page"
+},
+{
+"term": "CSS",
+"def_": "Styles and layout of a page"
+},
+{
+"term": "Flexbox",
+"def_": "One-dimensional layout system"
+},
+{
+"term": "CSS Grid",
+"def_": "Two-dimensional layout system"
+},
+{
+"term": "Viewport",
+"def_": "Visible area of the browser"
+},
+{
+"term": "rem / em",
+"def_": "Relative font units"
+},
+{
+"term": "Media query",
+"def_": "CSS rule that applies at conditions"
+},
+{
+"term": "Core Web Vitals",
+"def_": "Google metrics: loading, interaction, stability"
+},
+{
+"term": "LCP",
+"def_": "Largest Contentful Paint: load speed"
+},
+{
+"term": "CLS",
+"def_": "Cumulative Layout Shift: visual stability"
+},
+{
+"term": "Lazy loading",
+"def_": "Load content when needed"
+},
+{
+"term": "SVG",
+"def_": "Scalable vector graphic"
+},
+{
+"term": "Canvas / WebGL",
+"def_": "Drawing APIs; WebGL does 3D on the GPU"
+},
+{
+"term": "Shader",
+"def_": "Program that runs on the GPU for visuals"
+},
+{
+"term": "Easing",
+"def_": "How speed changes over time"
+},
+{
+"term": "Keyframe",
+"def_": "Defined point of an animation"
+},
+{
+"term": "Duration",
+"def_": "Length of an animation"
+},
+{
+"term": "Stagger",
+"def_": "Offset start times for a group"
+},
+{
+"term": "Parallax",
+"def_": "Layers moving at different speeds"
+},
+{
+"term": "Reduced motion",
+"def_": "User setting to limit animation"
+},
+{
+"term": "FPS",
+"def_": "Frames per second"
+},
+{
+"term": "Mesh",
+"def_": "3D surface made of polygons"
+},
+{
+"term": "Texture / UV",
+"def_": "Image mapped onto a 3D surface"
+},
+{
+"term": "PBR",
+"def_": "Physically based rendering materials"
+},
+{
+"term": "Camera / FOV",
+"def_": "Viewpoint and field of view"
+},
+{
+"term": "Render",
+"def_": "Compute the final image from a 3D scene"
+},
+{
+"term": "glTF",
+"def_": "Common format for web 3D assets"
+},
+{
+"term": "Git",
+"def_": "Version control system"
+},
+{
+"term": "Repository",
+"def_": "Project folder tracked by Git"
+},
+{
+"term": "Handoff",
+"def_": "Giving specs and assets to developers"
+}
+]
+}
+],
+"repos": {
+"mrdoob/three.js": {
+"full": "mrdoob/three.js",
+"url": "https://github.com/mrdoob/three.js",
+"desc": "JavaScript 3D Library.",
+"lic": "MIT",
+"pushed": "2026-12-16",
+"lang": "JavaScript"
+},
+"blender/blender": {
+"full": "blender/blender",
+"url": "https://github.com/blender/blender",
+"desc": "Official mirror of Blender",
+"lic": "NOASSERTION",
+"pushed": "2026-12-16",
+"lang": "C++"
+},
+"Comfy-Org/ComfyUI": {
+"full": "Comfy-Org/ComfyUI",
+"url": "https://github.com/Comfy-Org/ComfyUI",
+"desc": "The most powerful and modular diffusion model GUI, api and backend with a graph/nodes interface. The fastest local inference engine in the world.",
+"lic": "GPL-3.0",
+"pushed": "2026-12-16",
+"lang": "Python"
+},
+"darkroomengineering/lenis": {
+"full": "darkroomengineering/lenis",
+"url": "https://github.com/darkroomengineering/lenis",
+"desc": "Smooth scroll as it should be",
+"lic": "MIT",
+"pushed": "2026-12-16",
+"lang": "TypeScript"
+},
+"acamposuribe/p5.brush": {
+"full": "acamposuribe/p5.brush",
+"url": "https://github.com/acamposuribe/p5.brush",
+"desc": "Unlock custom brushes, natural fill effects and intuitive hatching in p5.js",
+"lic": "MIT",
+"pushed": "2026-11-30",
+"lang": "JavaScript"
+},
+"excalidraw/excalidraw": {
+"full": "excalidraw/excalidraw",
+"url": "https://github.com/excalidraw/excalidraw",
+"desc": "Virtual whiteboard for sketching hand-drawn like diagrams",
+"lic": "MIT",
+"pushed": "2026-12-16",
+"lang": "TypeScript"
+},
+"meshy-dev/ThreeRT": {
+"full": "meshy-dev/ThreeRT",
+"url": "https://github.com/meshy-dev/ThreeRT",
+"desc": "The native runtime for three.js: three.js, down to the metal. 45Ã— smaller than Electron, on a Sony PS3, and path-traced at 60 fps on ray-tracing GPUs.",
+"lic": "MIT",
+"pushed": "2026-12-16",
+"lang": "Rust"
+},
+"?PixelFX": "HTTP Error 403: rate limit exceeded",
+"?Rossark Motion Skill": "HTTP Error 403: rate limit exceeded",
+"?Reanimate": "HTTP Error 403: rate limit exceeded",
+"?Sand3D": "HTTP Error 403: rate limit exceeded",
+"?Floorplan": "HTTP Error 403: rate limit exceeded",
+"?Anatomy": "HTTP Error 403: rate limit exceeded",
+"?image2threejs": "HTTP Error 403: rate limit exceeded",
+"?Bang Motion": "HTTP Error 403: rate limit exceeded",
+"?Vox Explainer": "HTTP Error 403: rate limit exceeded",
+"?Huashu Art Motion": "HTTP Error 403: rate limit exceeded",
+"?Claude Drawing Skill": "HTTP Error 403: rate limit exceeded",
+"?Anti-Algorithm Skill": "HTTP Error 403: rate limit exceeded"
+},
+"repos2": {
+"PixelFX": {
+"full": "patch-gg/pixelfx",
+"url": "https://github.com/patch-gg/pixelfx",
+"lic": "MIT",
+"desc": "Procedural pixel-art effects, each a small piece of code, plus a Claude Code skill.",
+"note": "",
+"lang": ""
+},
+"Rossark Motion Skill": {
+"full": "rossark0/rossark-motion-skill",
+"url": "https://github.com/rossark0/rossark-motion-skill",
+"lic": "MIT",
+"desc": "A Claude Code skill that turns an SVG into an animation.",
+"note": "",
+"lang": ""
+},
+"Reanimate": {
+"full": "NiazMorshed2007/reanimate",
+"url": "https://github.com/NiazMorshed2007/reanimate",
+"lic": "MIT",
+"desc": "A Claude Code skill that reverse-engineers an animation frame by frame.",
+"note": "Name is ambiguous: reanimate/reanimate (Unlicense) is an unrelated Haskell animation library. Confirm which one the brief meant.",
+"lang": ""
+},
+"Sand3D": {
+"full": "Sandflow-ai/sand3d",
+"url": "https://github.com/Sandflow-ai/sand3d",
+"lic": "Apache-2.0",
+"desc": "3D modelling in Python, built for LLMs.",
+"note": "",
+"lang": ""
+},
+"Floorplan": {
+"full": "haydenschmitty/floorplan",
+"url": "https://github.com/haydenschmitty/floorplan",
+"lic": "MIT",
+"desc": "An interactive plain-English map of how a codebase fits together.",
+"note": "Name is ambiguous: wy51ai/floorplan-3d is a different project. Confirm which one the brief meant.",
+"lang": ""
+},
+"Anatomy": {
+"full": "wheresryan22/anatomy",
+"url": "https://github.com/wheresryan22/anatomy",
+"lic": "MIT",
+"desc": "An agent skill for detailed, interactive isometric illustrations of real-world machines.",
+"note": "Name is ambiguous; this was the closest match for a design-skill context.",
+"lang": ""
+},
+"image2threejs": {
+"full": "hannesro/image2threejs",
+"url": "https://github.com/hannesro/image2threejs",
+"lic": "not stated",
+"desc": "A simple HTML page that turns an image into a three.js mesh with orbit control.",
+"note": "Several repos share this name (for example SumeetHedral/image2threejs). Licence not stated on the first.",
+"lang": ""
+},
+"Bang Motion": {
+"full": "bangtutorial/bang-motion",
+"url": "https://github.com/bangtutorial/bang-motion",
+"lic": "MIT",
+"desc": "An agent skill for browser motion graphics.",
+"note": "",
+"lang": ""
+},
+"Vox Explainer": {
+"full": "CK42BB/vox-explainer-skill",
+"url": "https://github.com/CK42BB/vox-explainer-skill",
+"lic": "MIT",
+"desc": "A Claude Code skill that turns a topic into a Vox-style explainer video.",
+"note": "Other Vox-style repos exist (for example Alisa0808/vox-director).",
+"lang": ""
+},
+"Huashu Art Motion": {
+"full": "alchaincyf/huashu-art-motion",
+"url": "https://github.com/alchaincyf/huashu-art-motion",
+"lic": "MIT",
+"desc": "An art-animation skill with many art styles (the repository description is in Chinese).",
+"note": "",
+"lang": ""
+},
+"Claude Drawing Skill": {
+"full": "cloveric/claude-drawing-skill",
+"url": "https://github.com/cloveric/claude-drawing-skill",
+"lic": "MIT",
+"desc": "A Claude Code skill for procedural illustration in many styles.",
+"note": "",
+"lang": ""
+},
+"Anti-Algorithm Skill": null
+},
+"fontclass": {
+"sans": [
+"red-hat-display",
+"plus-jakarta-sans",
+"sora",
+"lexend",
+"urbanist",
+"figtree",
+"epilogue",
+"bricolage-grotesque",
+"unbounded",
+"big-shoulders-display",
+"archivo-black",
+"libre-franklin",
+"public-sans",
+"schibsted-grotesk",
+"hanken-grotesk",
+"onest",
+"geist",
+"fira-sans",
+"archivo",
+"barlow",
+"barlow-condensed",
+"dm-sans",
+"inter",
+"jost",
+"karla",
+"lato",
+"league-spartan",
+"manrope",
+"montserrat",
+"nunito-sans",
+"open-sans",
+"outfit",
+"poppins",
+"roboto-flex",
+"rubik",
+"source-sans-3",
+"space-grotesk",
+"syne",
+"work-sans",
+"ibm-plex-sans",
+"oswald",
+"anton",
+"bebas-neue"
+],
+"serif": [
+"ibm-plex-serif",
+"alfa-slab-one",
+"young-serif",
+"gloock",
+"marcellus",
+"bellefair",
+"rozha-one",
+"yeseva-one",
+"vollkorn",
+"alegreya",
+"limelight",
+"baskervville",
+"bitter",
+"bodoni-moda",
+"cardo",
+"cormorant-garamond",
+"crimson-pro",
+"dm-serif-display",
+"domine",
+"eb-garamond",
+"fraunces",
+"instrument-serif",
+"libre-baskerville",
+"libre-caslon-text",
+"lora",
+"merriweather",
+"newsreader",
+"playfair-display",
+"pt-serif",
+"roboto-slab",
+"source-serif-4",
+"spectral",
+"zilla-slab",
+"arvo",
+"abril-fatface"
+],
+"mono": [
+"geist-mono",
+"fira-code",
+"dm-mono",
+"azeret-mono",
+"ibm-plex-mono",
+"jetbrains-mono",
+"martian-mono",
+"space-mono"
+],
+"script / hand": [
+"allura",
+"caveat",
+"covered-by-your-grace",
+"dancing-script",
+"gochi-hand",
+"great-vibes",
+"homemade-apple",
+"kalam",
+"la-belle-aurore",
+"lobster",
+"mrs-saint-delafield",
+"nanum-pen-script",
+"pacifico",
+"permanent-marker",
+"pinyon-script",
+"reenie-beanie",
+"rock-salt",
+"sacramento",
+"shadows-into-light",
+"yellowtail",
+"bungee"
+],
+"display / pixel": [
+"monoton",
+"righteous",
+"rubik-mono-one",
+"major-mono-display",
+"press-start-2p",
+"silkscreen",
+"vt323"
+],
+"non-Latin": []
+}
+}

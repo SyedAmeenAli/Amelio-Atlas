@@ -1,0 +1,10 @@
+import {useEffect,useState} from 'react';import {col,loadPages,Page,thumb} from '../lib/data';
+const ORDER=['Front matter','Appendix E','Part I','Part II','Part III','Part IV','Part V','Part VI','Part VII','Part VIII','Part IX','Part X','Part XI','Part XII','Appendix F','Appendices','Appendix A','Appendix B','Appendix C','Appendix D','End matter'];
+export default function Explore({part}:{part?:string}){
+ const[pages,setPages]=useState<Page[]>([]);useEffect(()=>{loadPages().then(setPages)},[]);
+ const sec=part?(ORDER.includes('Part '+part)?'Part '+part:part.replace('-',' ')):undefined;
+ if(sec){const L=pages.filter(p=>p.section===sec);return <div className="wrap"><a className="note" href="#/explore">← All sections</a>
+  <div className="kicker" style={{marginTop:10}}>{sec}</div><h1 className="h-page" style={{color:col(sec)}}>{L[0]?.partName||sec}</h1><p className="lead">{L.length} physical PDF pages. Printed folios and physical page numbers are shown separately.</p>
+  <div className="pgrid" style={{marginTop:20}}>{L.map(p=><a key={p.pdfPage} className="pcard" href={`#/book/${p.pdfPage}`}><img src={thumb(p.pdfPage)} alt={`Page: ${p.title}`} loading="lazy"/><b>{p.title}</b><small>PDF {p.pdfPage} · folio {p.printedFolio}</small></a>)}</div></div>}
+ return <div className="wrap"><div className="kicker">Explore</div><h1 className="h-page">Every section of the book</h1><p className="lead">Eleven parts, Part XII, five appendices and the client playbook. Counts are physical PDF pages, which include part openers and interludes.</p>
+  <div className="partrow" style={{marginTop:20}}>{ORDER.map(s=>{const L=pages.filter(p=>p.section===s);if(!L.length)return null;const href=s.startsWith('Part ')?'/explore/'+s.replace('Part ',''):'/explore/'+s.replace(' ','-');return <a key={s} className="part" href={'#'+href} style={{['--tc' as any]:col(s)}}><img src={thumb(L[Math.min(1,L.length-1)].pdfPage)} alt="" loading="lazy"/><h3>{s}{L[0].partName?': '+L[0].partName:''}</h3><p>{L.length} pages · PDF {L[0].pdfPage}–{L[L.length-1].pdfPage}</p></a>})}</div></div>}

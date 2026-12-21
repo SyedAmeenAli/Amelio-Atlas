@@ -1,0 +1,5 @@
+p='C:/amelio_atlas/src/lib/search.ts';s=open(p,encoding='utf8').read()
+L=[('hierarchy','Visual hierarchy','what to look at first size weight emphasis'),('contrast','Contrast and readable colour','wcag contrast ratio accessible text colour 4.5'),('linelength','Line length and line height','measure characters per line leading readable paragraph'),('grid','Grids and margins','columns gutter margin alignment swiss grid layout'),('proximity','Space and grouping','proximity gestalt spacing form groups whitespace'),('typescale','Type scale','modular scale font sizes ratio headings'),('targets','Button and touch target size','tap target 44 px fitts law mobile buttons')]
+add="['/learn','Design lessons','lessons hierarchy contrast line length grid spacing proximity type scale button size touch target learn rules'],"+"".join("['/learn/%s','Lesson: %s','%s']," % x for x in L)
+a="const TOOLS:[string,string,string][]=["
+assert s.count(a)==1;s=s.replace(a,a+add,1);open(p,'w',encoding='utf8').write(s)

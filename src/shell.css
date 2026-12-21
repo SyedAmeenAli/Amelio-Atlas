@@ -1,0 +1,17 @@
+/* One application shell for every route: masthead, then sidebar + content. Home and the Gallery use it too. */
+.shell{min-height:calc(100vh - var(--mh,76px))}
+.main{min-width:0}
+/* The Gallery fills the area beside the sidebar and never scrolls the page. */
+main.gal{height:calc(100vh - var(--mh,76px));overflow:hidden;position:relative}
+main.gal>.pg{height:100%}
+body:has(main.gal){overflow:hidden}
+/* Sidebar: readable, closeable, contextual. Groups other than the current one start folded. */
+.rail{font-family:var(--font-body)}
+.rail .gh{font-family:var(--font-mono)}
+.rail a.nl{font-family:var(--font-display);font-weight:500}
+.rail a.nl[aria-current=page]{font-weight:700}
+/* Home inside the shell: it reads the global tokens, so it has no extra frame. */
+.main>#main>.pg>.hp{min-height:0}
+.main .hp .hp-foot{max-width:none}
+@media(min-width:1001px){.mini .rail{width:68px}}
+@media(min-width:1001px){.rail-h .brand{display:none}.rail-h{justify-content:flex-end;min-height:0}}

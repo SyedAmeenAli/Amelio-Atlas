@@ -1,0 +1,3 @@
+import {useEffect,useState} from 'react';import {getStore} from './data';
+export function useStore(){const[s,set]=useState(getStore());useEffect(()=>{const f=()=>set(getStore());window.addEventListener('atlas-store',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('atlas-store',f);window.removeEventListener('storage',f)}},[]);return s}
+export function useHash(){const[h,set]=useState(location.hash.slice(1)||'/');useEffect(()=>{const f=()=>{set(location.hash.slice(1)||'/');window.scrollTo(0,0)};window.addEventListener('hashchange',f);return()=>window.removeEventListener('hashchange',f)},[]);return h}

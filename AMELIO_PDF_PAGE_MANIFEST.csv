@@ -1,0 +1,406 @@
+pdfPage,printedFolio,folioSource,section,partName,kind,title,words
+1,cover,sequence (front matter),Front matter,,cover,AMELIO — The design encyclopedia,56
+2,i2,sequence (front matter),Front matter,,content,Inside cover,117
+3,i3,sequence (front matter),Front matter,,content,About,238
+4,i4,sequence (front matter),Front matter,,content,Contents,203
+5,i5,sequence (front matter),Front matter,,content,The rest of the book,102
+6,if1,printed,Front matter,,content,Task finder,375
+7,if2,printed,Front matter,,content,Task finder,367
+8,i1,printed,Front matter,,content,A–Z index · T–C Every page in,431
+9,i2,printed,Front matter,,content,A–Z index · D–T Every page in,429
+10,i3,printed,Front matter,,content,A–Z index · I–P Every page in,442
+11,i4,printed,Front matter,,content,A–Z index · P–V Every page in,430
+12,i5,printed,Front matter,,content,A–Z index · V–W Every page in,171
+13,i13,sequence (front matter),Front matter,,appendix-divider,"Appendix E divider — Sizes, rules and how it looks",135
+14,E1,printed,Appendix E,Client playbook: 16 spec sheets,content,Design that moves,296
+15,E2,printed,Appendix E,Client playbook: 16 spec sheets,content,"Hero sizes on phone, tablet and",265
+16,E3,printed,Appendix E,Client playbook: 16 spec sheets,content,Hero colour recipes with real,291
+17,E4,printed,Appendix E,Client playbook: 16 spec sheets,content,Make it plainly.,247
+18,E5,printed,Appendix E,Client playbook: 16 spec sheets,content,Dashboard anatomy: light analytics,320
+19,E6,printed,Appendix E,Client playbook: 16 spec sheets,content,Dashboard anatomy: dark finance,225
+20,E7,printed,Appendix E,Client playbook: 16 spec sheets,content,Mobile screens: sizes and safe areas,259
+21,E8,printed,Appendix E,Client playbook: 16 spec sheets,content,How images look: twelve treatments,152
+22,E9,printed,Appendix E,Client playbook: 16 spec sheets,content,Image sizes and aspect ratios,214
+23,E10,printed,Appendix E,Client playbook: 16 spec sheets,content,"Buttons, inputs and cards: exact",202
+24,E11,printed,Appendix E,Client playbook: 16 spec sheets,content,"Navigation specs: desktop, mega",237
+25,E12,printed,Appendix E,Client playbook: 16 spec sheets,content,Grid and spacing system,179
+26,E13,printed,Appendix E,Client playbook: 16 spec sheets,content,"Colour roles for interfaces, light and",249
+27,E14,printed,Appendix E,Client playbook: 16 spec sheets,content,Motion specs: durations and easing,272
+28,E15,printed,Appendix E,Client playbook: 16 spec sheets,content,How to read a web page: a client,338
+29,E16,printed,Appendix E,Client playbook: 16 spec sheets,content,Presentation board,213
+30,divider,structural,Part I,Foundations of Design,part-divider,Foundations of Design — part opener,60
+31,001,printed,Part I,Foundations of Design,content,What Is Design?,257
+32,002,printed,Part I,Foundations of Design,content,"Design, Art,",199
+33,003,printed,Part I,Foundations of Design,content,The Design Problem,253
+34,004,printed,Part I,Foundations of Design,content,Design Thinking,214
+35,005,printed,Part I,Foundations of Design,content,The Design Process from Brief to Delivery,220
+36,006,printed,Part I,Foundations of Design,content,Visual Communication,211
+37,007,printed,Part I,Foundations of Design,content,"UI, UX, CX and Product Design",221
+38,008,printed,Part I,Foundations of Design,content,"Graphic, Visual, Communication and Interaction Design",176
+39,009,printed,Part I,Foundations of Design,content,The Human Perception System,210
+40,010,printed,Part I,Foundations of Design,content,Visual,183
+41,011,printed,Part I,Foundations of Design,content,Balance and Visual Weight,210
+42,012,printed,Part I,Foundations of Design,content,Contrast and Emphasis,203
+43,013,printed,Part I,Foundations of Design,content,Alignment and Proximity,180
+44,014,printed,Part I,Foundations of Design,content,"Repetition, Rhythm and",173
+45,015,printed,Part I,Foundations of Design,content,Whitespace and Negative Space,189
+46,016,printed,Part I,Foundations of Design,content,Scale c…,180
+47,017,printed,Part I,Foundations of Design,content,Grid Systems,201
+48,018,printed,Part I,Foundations of Design,content,Gestalt,166
+49,019,printed,Part I,Foundations of Design,content,"Shape, Form, Line and Geometry",200
+50,020,printed,Part I,Foundations of Design,content,Designing with Information,184
+51,021,printed,Part I,Foundations of Design,content,Fitts’s Law,218
+52,022,printed,Part I,Foundations of Design,content,Hick–Hyman Law and Choice,173
+53,023,printed,Part I,Foundations of Design,content,Jakob’s Law and Familiarity,190
+54,024,printed,Part I,Foundations of Design,content,"Cognitive Load, Miller’s Law and Chunking",171
+55,025,printed,Part I,Foundations of Design,content,UX Psychology and Ethical,204
+56,divider,structural,Part II,"Brand, Identity and Logo Design",part-divider,"Brand, Identity and Logo Design — part opener",67
+57,026,printed,Part II,"Brand, Identity and Logo Design",content,What Is a,182
+58,027,printed,Part II,"Brand, Identity and Logo Design",content,Brand Strategy and Positioning,210
+59,028,printed,Part II,"Brand, Identity and Logo Design",content,Audience and Market Research,179
+60,029,printed,Part II,"Brand, Identity and Logo Design",content,Brand Personality and Voice,198
+61,030,printed,Part II,"Brand, Identity and Logo Design",content,Brand Naming and Verbal Identity,191
+62,031,printed,Part II,"Brand, Identity and Logo Design",content,Logo Design Fundamentals,181
+63,032,printed,Part II,"Brand, Identity and Logo Design",content,Logo Anatomy and Construction,192
+64,033,printed,Part II,"Brand, Identity and Logo Design",content,Wordmarks and Lettermarks,192
+65,034,printed,Part II,"Brand, Identity and Logo Design",content,"Symbols, Marks",185
+66,035,printed,Part II,"Brand, Identity and Logo Design",content,Negative Space and Optical Illusions in Logos,202
+67,036,printed,Part II,"Brand, Identity and Logo Design",content,Logo geometry,208
+68,037,printed,Part II,"Brand, Identity and Logo Design",content,Optical Correction and Small-Size Testing,185
+69,038,printed,Part II,"Brand, Identity and Logo Design",content,Logo Variations and Responsive,151
+70,039,printed,Part II,"Brand, Identity and Logo Design",content,Logo Misuse and Redesign Analysis,184
+71,040,printed,Part II,"Brand, Identity and Logo Design",content,Brand Colour Systems,169
+72,041,printed,Part II,"Brand, Identity and Logo Design",content,Hamburgefonstiv,179
+73,042,printed,Part II,"Brand, Identity and Logo Design",content,Brand Graphic,158
+74,043,printed,Part II,"Brand, Identity and Logo Design",content,Brand Photography and Art Direction,168
+75,044,printed,Part II,"Brand, Identity and Logo Design",content,Identity Applications,151
+76,045,printed,Part II,"Brand, Identity and Logo Design",content,Restraint,171
+77,046,printed,Part II,"Brand, Identity and Logo Design",content,Contemporary Indian Visual,152
+78,047,printed,Part II,"Brand, Identity and Logo Design",content,Cultural and Heritage-Informed Branding,146
+79,048,printed,Part II,"Brand, Identity and Logo Design",content,Brand Guidelines: Anatomy of a Real,183
+80,049,printed,Part II,"Brand, Identity and Logo Design",content,Complete Brand Audit and,170
+81,050,printed,Part II,"Brand, Identity and Logo Design",content,Brand Identity,154
+82,divider,structural,Part III,Typography Encyclopedia,part-divider,Typography Encyclopedia — part opener,73
+83,051,printed,Part III,Typography Encyclopedia,content,What is typography?,355
+84,052,printed,Part III,Typography Encyclopedia,content,"Typeface, font, family",247
+85,053,inferred,Part III,Typography Encyclopedia,content,Anatomy of a letter,212
+86,054,printed,Part III,Typography Encyclopedia,content,Classification,237
+87,055,printed,Part III,Typography Encyclopedia,content,Serif typography,277
+88,056,printed,Part III,Typography Encyclopedia,content,Rag,242
+89,057,printed,Part III,Typography Encyclopedia,content,Headline,261
+90,058,printed,Part III,Typography Encyclopedia,content,Rag,275
+91,059,printed,Part III,Typography Encyclopedia,content,"Kerning, tracking, leading",218
+92,060,printed,Part III,Typography Encyclopedia,content,"Measure, rag and texture",530
+93,061,printed,Part III,Typography Encyclopedia,content,Typographic hierarchy,320
+94,062,printed,Part III,Typography Encyclopedia,content,Font pairing principles,356
+95,063,printed,Part III,Typography Encyclopedia,content,50 font pairings · I,870
+96,064,printed,Part III,Typography Encyclopedia,content,50 font pairings · II,865
+97,065,printed,Part III,Typography Encyclopedia,content,Magazine systems,326
+98,066,inferred,Part III,Typography Encyclopedia,content,Scale is the first and cheapest tool of typographic,129
+99,067,printed,Part III,Typography Encyclopedia,content,Variable fonts and responsive type,254
+100,068,printed,Part III,Typography Encyclopedia,content,Type for UI and data,287
+101,069,printed,Part III,Typography Encyclopedia,content,Licensing and workflow,397
+102,070,printed,Part III,Typography Encyclopedia,content,क्ष,219
+103,071,printed,Part III,Typography Encyclopedia,content,বাংলা,168
+104,072,printed,Part III,Typography Encyclopedia,content,ಕನ್ನಡ,169
+105,073,printed,Part III,Typography Encyclopedia,content,ـ بـ,212
+106,074,printed,Part III,Typography Encyclopedia,content,User-supplied typeface index,222
+107,075,printed,Part III,Typography Encyclopedia,content,Typography workbook,159
+108,S1,printed,Part III,Typography Encyclopedia,interlude,"One word, four scripts (interlude S1)",212
+109,divider,structural,Part IV,"Colour, Composition and Graphic Design",part-divider,"Colour, Composition and Graphic Design — part opener",57
+110,076,printed,Part IV,"Colour, Composition and Graphic Design",content,Colour Theory from Zero,158
+111,077,printed,Part IV,"Colour, Composition and Graphic Design",content,"Colour Models: RGB, HEX, HSL",180
+112,078,printed,Part IV,"Colour, Composition and Graphic Design",content,Colour Harmony,145
+113,079,printed,Part IV,"Colour, Composition and Graphic Design",content,Colour Psychology and,156
+114,080,inferred,Part IV,"Colour, Composition and Graphic Design",content,Reading a palette from a photograph,201
+115,081,printed,Part IV,"Colour, Composition and Graphic Design",content,Colour in Brand and,188
+116,082,printed,Part IV,"Colour, Composition and Graphic Design",content,Gradient,152
+117,083,printed,Part IV,"Colour, Composition and Graphic Design",content,Gradient Meshes and Advanced,174
+118,084,printed,Part IV,"Colour, Composition and Graphic Design",content,Composition Systems,144
+119,085,printed,Part IV,"Colour, Composition and Graphic Design",content,Editorial Layout and Page,152
+120,086,printed,Part IV,"Colour, Composition and Graphic Design",content,Swiss International,159
+121,087,printed,Part IV,"Colour, Composition and Graphic Design",content,Editorial Brutalism,160
+122,088,printed,Part IV,"Colour, Composition and Graphic Design",content,"Minimalism, Maximalism and Visual",152
+123,089,printed,Part IV,"Colour, Composition and Graphic Design",content,Pattern Design,151
+124,090,printed,Part IV,"Colour, Composition and Graphic Design",content,Module,158
+125,091,printed,Part IV,"Colour, Composition and Graphic Design",content,Indian Textile and Cultural Pattern,169
+126,092,printed,Part IV,"Colour, Composition and Graphic Design",content,Botanical and Engraving Patterns,147
+127,093,printed,Part IV,"Colour, Composition and Graphic Design",content,"Halftone, Dithering and Risograph-",155
+128,094,printed,Part IV,"Colour, Composition and Graphic Design",content,"Grain, Noise and Paper",140
+129,095,printed,Part IV,"Colour, Composition and Graphic Design",content,Photography for,149
+130,096,printed,Part IV,"Colour, Composition and Graphic Design",content,Art Direction and Image Research,154
+131,097,printed,Part IV,"Colour, Composition and Graphic Design",content,"Collage, Cut-Outs and",153
+132,098,printed,Part IV,"Colour, Composition and Graphic Design",content,Poster and,159
+133,099,printed,Part IV,"Colour, Composition and Graphic Design",content,Visual Critique: Good vs Poor,146
+134,100,printed,Part IV,"Colour, Composition and Graphic Design",content,Graphic Design Practical Workbook,142
+135,divider,structural,Part V,"UX Research, Information Architecture and User Flows",part-divider,"UX Research, Information Architecture and User Flows — part opener",54
+136,101,printed,Part V,"UX Research, Information Architecture and User Flows",content,What UX Design Is and Is Not,178
+137,102,printed,Part V,"UX Research, Information Architecture and User Flows",content,Research Planning,171
+138,103,printed,Part V,"UX Research, Information Architecture and User Flows",content,User Interviews and Observation,163
+139,104,printed,Part V,"UX Research, Information Architecture and User Flows",content,Surveys and Quantitative,162
+140,105,printed,Part V,"UX Research, Information Architecture and User Flows",content,Competitor,133
+141,106,printed,Part V,"UX Research, Information Architecture and User Flows",content,Personas and Proto-Personas,170
+142,107,printed,Part V,"UX Research, Information Architecture and User Flows",content,Jobs to Be Done,182
+143,108,printed,Part V,"UX Research, Information Architecture and User Flows",content,Empathy Maps and User Needs,145
+144,109,printed,Part V,"UX Research, Information Architecture and User Flows",content,Customer Journey Maps,142
+145,110,printed,Part V,"UX Research, Information Architecture and User Flows",content,Task Analysis,157
+146,111,printed,Part V,"UX Research, Information Architecture and User Flows",content,Information Architecture,155
+147,112,printed,Part V,"UX Research, Information Architecture and User Flows",content,Sitemaps and Navigation,158
+148,113,printed,Part V,"UX Research, Information Architecture and User Flows",content,User Flows vs,174
+149,114,printed,Part V,"UX Research, Information Architecture and User Flows",content,Flowchart Notation and Decision,171
+150,115,printed,Part V,"UX Research, Information Architecture and User Flows",content,One-time code flow,291
+151,116,printed,Part V,"UX Research, Information Architecture and User Flows",content,Browse,155
+152,117,printed,Part V,"UX Research, Information Architecture and User Flows",content,Real-Estate Discovery Flow,117
+153,118,printed,Part V,"UX Research, Information Architecture and User Flows",content,Booking and Reservation Flow,148
+154,119,printed,Part V,"UX Research, Information Architecture and User Flows",content,Dashboard and Enterprise Workflow,152
+155,120,printed,Part V,"UX Research, Information Architecture and User Flows",content,"Error, Empty and Recovery",170
+156,121,printed,Part V,"UX Research, Information Architecture and User Flows",content,Wireframing,150
+157,122,printed,Part V,"UX Research, Information Architecture and User Flows",content,Paper and Low-Fidelity Wireframes,152
+158,123,printed,Part V,"UX Research, Information Architecture and User Flows",content,Responsive Wireframes,135
+159,124,printed,Part V,"UX Research, Information Architecture and User Flows",content,Prototyping and Usability Testing,144
+160,125,printed,Part V,"UX Research, Information Architecture and User Flows",content,UX Research and Flow,135
+161,divider,structural,Part VI,"UI Design Systems, Components and Screen Atlas",part-divider,"UI Design Systems, Components and Screen Atlas — part opener",54
+162,126,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,UI Design Fundamentals,159
+163,127,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Figma Workspace and File Organisation,161
+164,128,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Frames, Constraints and",142
+165,129,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Auto Layout,149
+166,130,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Components, Variants and",152
+167,131,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Design Tokens and Variables,155
+168,132,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Spacing, Grids and Responsive",157
+169,133,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Buttons and Button,133
+170,134,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,50+ Button Patterns: Static,149
+171,135,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,50+ Button Patterns: Animated Forms,142
+172,136,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Inputs and Form Controls,151
+173,137,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Validation,138
+174,138,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Navigation Systems,141
+175,139,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Cards, Lists and Tables",134
+176,140,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Modals, Drawers, Popovers and",148
+177,141,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Search, Filters and Sorting",123
+178,142,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Dashboard Design,140
+179,143,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Data Visualisation Basics,144
+180,144,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Notifications, Toasts and",147
+181,145,printed,Part V,"UX Research, Information Architecture and User Flows",content,Empty and filled,303
+182,146,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Loading and Skeleton Design,159
+183,147,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Error, Offline and Recovery States",136
+184,148,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,"Mobile, Tablet and Desktop",127
+185,149,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,Accessibility and UI Quality,137
+186,150,printed,Part VI,"UI Design Systems, Components and Screen Atlas",content,UI Component and Screen-State,137
+187,divider,structural,Part VII,"Interaction, Motion and Transitions",part-divider,"Interaction, Motion and Transitions — part opener",52
+188,151,printed,Part VII,"Interaction, Motion and Transitions",content,What Is Interaction Design?,149
+189,152,printed,Part VII,"Interaction, Motion and Transitions",content,What Is Motion Design in Interfaces?,157
+190,153,printed,Part VII,"Interaction, Motion and Transitions",content,The 12 Principles,150
+191,154,printed,Part VII,"Interaction, Motion and Transitions",content,"Timing, Duration and Delay",151
+192,155,inferred,Part VII,"Interaction, Motion and Transitions",content,Easing,271
+193,156,printed,Part VII,"Interaction, Motion and Transitions",content,Stagger and Choreography,140
+194,157,printed,Part VII,"Interaction, Motion and Transitions",content,"Anticipation,",131
+195,158,printed,Part VII,"Interaction, Motion and Transitions",content,"Squash, Stretch, Rubber Band and Fling",134
+196,159,printed,Part VII,"Interaction, Motion and Transitions",content,Morphing and Shared-Element Transitions,148
+197,160,printed,Part VII,"Interaction, Motion and Transitions",content,Origin Awareness and Interruptible Motion,144
+198,161,printed,Part VII,"Interaction, Motion and Transitions",content,"Scroll Snap, Scroll-",132
+199,162,printed,Part VII,"Interaction, Motion and Transitions",content,"Doherty Threshold, Labour Illusion and Perceived",173
+200,163,printed,Part VII,"Interaction, Motion and Transitions",content,Rolling Numbers and Data Motion,123
+201,164,printed,Part VII,"Interaction, Motion and Transitions",content,Eleven Reference Buttons: Analysis,146
+202,165,printed,Part VII,"Interaction, Motion and Transitions",content,Page Transitions:,149
+203,166,printed,Part VII,"Interaction, Motion and Transitions",content,"Page Transitions: Fade/Sweep, Color Stack, Diagonal",135
+204,167,printed,Part VII,"Interaction, Motion and Transitions",content,Curtain lift,247
+205,168,printed,Part VII,"Interaction, Motion and Transitions",content,"Preloaders: Gradient Sweep, Spinning Cube,",159
+206,169,printed,Part VII,"Interaction, Motion and Transitions",content,Gradient Reveal and,131
+207,170,printed,Part VII,"Interaction, Motion and Transitions",content,"Text, Logo and Image Reveals",151
+208,171,printed,Part VII,"Interaction, Motion and Transitions",content,Navigation and Footer Motion,138
+209,172,printed,Part VII,"Interaction, Motion and Transitions",content,Cursor and Pointer Interactions,149
+210,173,printed,Part VII,"Interaction, Motion and Transitions",content,Touch Gestures,128
+211,174,printed,Part VII,"Interaction, Motion and Transitions",content,Motion Performance and Accessibility,142
+212,175,printed,Part VII,"Interaction, Motion and Transitions",content,Motion Storyboard Workbook,144
+213,divider,structural,Part VIII,"Website Design, Business and Product Architecture",part-divider,"Website Design, Business and Product Architecture — part opener",60
+214,176,printed,Part VIII,"Website Design, Business and Product Architecture",content,Websites vs Web Apps vs,162
+215,177,printed,Part VIII,"Website Design, Business and Product Architecture",content,Website,137
+216,178,inferred,Part VIII,"Website Design, Business and Product Architecture",content,Site structure,261
+217,179,printed,Part VIII,"Website Design, Business and Product Architecture",content,Reading a real website,285
+218,180,printed,Part VIII,"Website Design, Business and Product Architecture",content,The Seven Supplied Hero Compositions,132
+219,181,printed,Part VIII,"Website Design, Business and Product Architecture",content,More Hero Variations,126
+220,182,printed,Part VIII,"Website Design, Business and Product Architecture",content,Navigation and Mega Menus,127
+221,183,printed,Part VIII,"Website Design, Business and Product Architecture",content,"About, Story and Team Sections",138
+222,184,printed,Part VIII,"Website Design, Business and Product Architecture",content,Services and Feature Sections,125
+223,185,printed,Part VIII,"Website Design, Business and Product Architecture",content,Product and E-,144
+224,186,printed,Part VIII,"Website Design, Business and Product Architecture",content,Portfolio and Case-Study Websites,140
+225,187,printed,Part VIII,"Website Design, Business and Product Architecture",content,Pricing Pages and Subscription Architecture,142
+226,188,printed,Part VIII,"Website Design, Business and Product Architecture",content,"Testimonials, Proof and Trust Systems",127
+227,189,printed,Part VIII,"Website Design, Business and Product Architecture",content,"CTA, Forms and Lead",130
+228,190,printed,Part VIII,"Website Design, Business and Product Architecture",content,"FAQ, Contact and Footer",139
+229,191,printed,Part VIII,"Website Design, Business and Product Architecture",content,Responsive Website Design,141
+230,192,printed,Part VIII,"Website Design, Business and Product Architecture",content,Website Performance and Core,155
+231,193,printed,Part VIII,"Website Design, Business and Product Architecture",content,"SEO, Content",147
+232,194,printed,Part VIII,"Website Design, Business and Product Architecture",content,SaaS Website and Product,144
+233,195,printed,Part VIII,"Website Design, Business and Product Architecture",content,Fintech Website and Application Architecture,127
+234,196,printed,Part VIII,"Website Design, Business and Product Architecture",content,Real-Estate Website and Property Discovery,125
+235,197,printed,Part VIII,"Website Design, Business and Product Architecture",content,"Hospitality, Restaurant and Booking",120
+236,198,printed,Part VIII,"Website Design, Business and Product Architecture",content,"Manufacturing, ERP and Enterprise",132
+237,199,printed,Part VIII,"Website Design, Business and Product Architecture",content,Interactive Business Experiences,133
+238,200,printed,Part VIII,"Website Design, Business and Product Architecture",content,Website Planning Workbook,136
+239,hero-lab-1,printed (hero lab label),Part VIII,"Website Design, Business and Product Architecture",plate,"Hero sections: empty, then filled (1 of 4)",163
+240,hero-lab-2,printed (hero lab label),Part VIII,"Website Design, Business and Product Architecture",plate,"Hero sections: empty, then filled (2 of 4)",166
+241,hero-lab-3,printed (hero lab label),Part VIII,"Website Design, Business and Product Architecture",plate,"Hero sections: empty, then filled (3 of 4)",160
+242,hero-lab-4,printed (hero lab label),Part VIII,"Website Design, Business and Product Architecture",plate,"Hero sections: empty, then filled (4 of 4)",151
+243,divider,structural,Part IX,"Creative Effects, Materials and Visual Experimentation",part-divider,"Creative Effects, Materials and Visual Experimentation — part opener",70
+244,201,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,What Is a Visual Effect in Design?,166
+245,202,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Gradient Systems,128
+246,203,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Gradient Reveal,141
+247,204,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Grain, Noise and Film Texture",137
+248,205,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Paper, Print and Material Texture",123
+249,206,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Glassmorphism,146
+250,207,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Blur, Depth and Atmospheric Layers",134
+251,208,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Light, Glow and Reflection",140
+252,209,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Liquid Distortion and Fluid Forms,148
+253,210,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Particles, Trails and",134
+254,211,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Image Distortion and Accordion Layouts,135
+255,212,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,ASCII and Pixel-Art Effects,156
+256,213,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Halftone, Dithering and Mosaic Effects",129
+257,214,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Chromatic Aberration,",137
+258,215,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Duotone, Cut-Out and Collage",134
+259,216,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Particle Portrait and Image-to-Form Experiments,146
+260,217,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Parallax and Multi-Plane Depth,128
+261,218,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Exploded Views,139
+262,219,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Before/After and Comparison Storytelling,131
+263,220,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Poster, Editorial and Campaign Effects",126
+264,221,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,"Luxury, Minimal and Brutalist Visual Systems",120
+265,222,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Experimental,124
+266,223,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Generative and Procedural Graphics,125
+267,224,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Visual Effect Selection Matrix,143
+268,225,printed,Part IX,"Creative Effects, Materials and Visual Experimentation",content,Effects Workbook,143
+269,divider,structural,Part X,"3D, Spatial, WebGL and Immersive Design",part-divider,"3D, Spatial, WebGL and Immersive Design — part opener",57
+270,226,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,3D for Graphic and Product Designers,145
+271,227,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,"Geometry,",131
+272,228,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,"Materials, Textures and UVs",135
+273,229,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,"Lighting, Shadows and Reflections",148
+274,230,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,"Camera, Lens and Perspective",148
+275,231,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,Blender,155
+276,232,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,Spline and Interactive 3D,147
+277,233,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,Three.js and WebGL Fundamentals,142
+278,234,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,WebGPU and Real-Time Rendering,146
+279,235,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,ThreeRT and,138
+280,236,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,Shaper and Procedural Form Tools,137
+281,237,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,Image-to-3D and Depth-Based Experiences,146
+282,238,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,"Interactive Room, Real-Estate and",148
+283,239,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,3D Web,135
+284,240,printed,Part X,"3D, Spatial, WebGL and Immersive Design",content,3D Project Workbook,140
+285,divider,structural,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",part-divider,"Design Engineering, Tools, Professional Practice and Case Studies — part opener",60
+286,241,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,Design-to-Development Handoff,148
+287,242,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,HTML and CSS for Designers,160
+288,243,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,JavaScript and Interaction,128
+289,244,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,"GSAP, Lenis and Motion Libraries",152
+290,245,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,Design Systems as Code: Design.md,159
+291,246,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,"Claude Code, AI Agents and",164
+292,247,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,ComfyUI and,138
+293,248,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,"Quality Assurance, Design Audits and Anti-",145
+294,249,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,"Portfolio, Proposals, Pricing and Client Presentation",135
+295,250,printed,Part XI,"Design Engineering, Tools, Professional Practice and Case Studies",content,The Professional Designer’s Master Workflow,141
+296,divider,structural,Part XII,"Poster, social, shape and glossary",part-divider,"Poster, social, shape and glossary — part opener",69
+297,252,printed,Part XII,"Poster, social, shape and glossary",content,50%,263
+298,253,printed,Part XII,"Poster, social, shape and glossary",content,Type,285
+299,254,printed,Part XII,"Poster, social, shape and glossary",content,Raster,277
+300,255,printed,Part XII,"Poster, social, shape and glossary",content,Open Studio,293
+301,256,printed,Part XII,"Poster, social, shape and glossary",content,THE NEW STUDIO,275
+302,257,printed,Part XII,"Poster, social, shape and glossary",content,LOUD,194
+303,258,printed,Part XII,"Poster, social, shape and glossary",content,READ,564
+304,259,printed,Part XII,"Poster, social, shape and glossary",content,"Poster production: distance, bleed",295
+305,260,printed,Part XII,"Poster, social, shape and glossary",content,Social formats: what to design and,306
+306,261,printed,Part XII,"Poster, social, shape and glossary",content,4.5 : 1,284
+307,262,printed,Part XII,"Poster, social, shape and glossary",content,What is,377
+308,263,printed,Part XII,"Poster, social, shape and glossary",content,"Carousel strategies: four patterns,",217
+309,264,printed,Part XII,"Poster, social, shape and glossary",content,2 days,220
+310,265,printed,Part XII,"Poster, social, shape and glossary",content,Up to 50%,316
+311,266,printed,Part XII,"Poster, social, shape and glossary",content,"Corner geometry: ten shapes, what",260
+312,267,printed,Part XII,"Poster, social, shape and glossary",content,"Shape language, corners and",239
+313,268,printed,Part XII,"Poster, social, shape and glossary",content,Shape by product context: six,230
+314,269,printed,Part XII,"Poster, social, shape and glossary",content,COFFEE,291
+315,270,printed,Part XII,"Poster, social, shape and glossary",content,Choosing minimal or maximal: ten-,230
+316,interlude,none (Part XII interlude),Part XII,"Poster, social, shape and glossary",interlude,Interlude: moiré,32
+317,272,printed (in caption),Part XII,"Poster, social, shape and glossary",interlude,Interlude: café wall,42
+318,273,printed,Part XII,"Poster, social, shape and glossary",content,Glossary of design and technical,400
+319,274,printed,Part XII,"Poster, social, shape and glossary",content,Glossary of design and technical,379
+320,275,printed,Part XII,"Poster, social, shape and glossary",content,Glossary of design and technical,370
+321,F1,printed,Appendix F,Poster catalogue and research library,content,Visual character of each chapter,306
+322,F2,printed,Appendix F,Poster catalogue and research library,content,Poster catalogue 1 of 4:,354
+323,F3,printed,Appendix F,Poster catalogue and research library,content,Poster catalogue 2 of 4: promotion,307
+324,F4,printed,Appendix F,Poster catalogue and research library,content,Poster catalogue 3 of 4: culture and,290
+325,F5,printed,Appendix F,Poster catalogue and research library,content,Poster catalogue 4 of 4:,281
+326,F6,printed,Appendix F,Poster catalogue and research library,content,Visual research library · 1/4,659
+327,F7,printed,Appendix F,Poster catalogue and research library,content,Visual research library · 2/4,573
+328,F8,printed,Appendix F,Poster catalogue and research library,content,Visual research library · 3/4,547
+329,F9,printed,Appendix F,Poster catalogue and research library,content,Visual research library · 4/4,499
+330,F10,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 1/9,579
+331,F11,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 2/9,542
+332,F12,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 3/9,486
+333,F13,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 4/9,546
+334,F14,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 5/9,553
+335,F15,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 6/9,658
+336,F16,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 7/9,617
+337,F17,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 8/9,522
+338,F18,printed,Appendix F,Poster catalogue and research library,content,Source analysis records · 9/9,304
+339,divider,none,Appendices,,appendix-divider,Appendices A–D divider,54
+340,A1,printed,Appendix A,Website and inspiration directory,content,Website and inspiration directory,392
+341,A2,printed,Appendix A,Website and inspiration directory,content,Website and inspiration directory,394
+342,A3,printed,Appendix A,Website and inspiration directory,content,Website and inspiration directory,373
+343,A4,printed,Appendix A,Website and inspiration directory,content,Website and inspiration directory,430
+344,A5,printed,Appendix A,Website and inspiration directory,content,Website and inspiration directory,454
+345,A6,printed,Appendix A,Website and inspiration directory,content,Website and inspiration directory,307
+346,B1,printed,Appendix B,Font and foundry directory,content,Font and foundry directory,294
+347,B2,printed,Appendix B,Font and foundry directory,content,Font and foundry directory,294
+348,B3,printed,Appendix B,Font and foundry directory,content,Font and foundry directory,294
+349,B4,printed,Appendix B,Font and foundry directory,content,Font and foundry directory,302
+350,B5,printed,Appendix B,Font and foundry directory,content,Font and foundry directory,348
+351,B6,printed,Appendix B,Font and foundry directory,content,Font and foundry directory,212
+352,B10,printed,Appendix B,Font and foundry directory,content,Type wall,128
+353,B11,printed,Appendix B,Font and foundry directory,content,Type wall,128
+354,B12,printed,Appendix B,Font and foundry directory,content,Type wall,127
+355,B13,printed,Appendix B,Font and foundry directory,content,Type wall,130
+356,B14,printed,Appendix B,Font and foundry directory,content,Type wall,142
+357,B15,printed,Appendix B,Font and foundry directory,content,Type wall,171
+358,B16,printed,Appendix B,Font and foundry directory,content,Type wall,73
+359,C1,printed,Appendix C,GitHub and open-source directory,content,GitHub and open-source directory,261
+360,C2,printed,Appendix C,GitHub and open-source directory,content,GitHub and open-source directory,263
+361,C3,printed,Appendix C,GitHub and open-source directory,content,GitHub and open-source directory,244
+362,C4,printed,Appendix C,GitHub and open-source directory,content,GitHub and open-source directory,194
+363,C5,printed,Appendix C,GitHub and open-source directory,content,Open-source licences in sixty seconds,112
+364,D01,printed,Appendix D,Practical templates,content,Design brief,259
+365,D02,printed,Appendix D,Practical templates,content,Brand strategy canvas,265
+366,D03,printed,Appendix D,Practical templates,content,Competitor audit,245
+367,D04,printed,Appendix D,Practical templates,content,Moodboard,260
+368,D05,printed,Appendix D,Practical templates,content,Logo exploration,268
+369,D06,printed,Appendix D,Practical templates,content,Logo construction grid,261
+370,D07,printed,Appendix D,Practical templates,content,Brand guideline page,249
+371,D08,printed,Appendix D,Practical templates,content,Typography hierarchy,246
+372,D09,printed,Appendix D,Practical templates,content,Font specimen,241
+373,D10,printed,Appendix D,Practical templates,content,Font pairing matrix,237
+374,D11,printed,Appendix D,Practical templates,content,Colour system,233
+375,D12,printed,Appendix D,Practical templates,content,Pattern design sheet,243
+376,D13,printed,Appendix D,Practical templates,content,Website sitemap,244
+377,D14,printed,Appendix D,Practical templates,content,Website page inventory,242
+378,D15,printed,Appendix D,Practical templates,content,Hero section wireframe,254
+379,D16,printed,Appendix D,Practical templates,content,Website section wireframe,240
+380,D17,printed,Appendix D,Practical templates,content,Mobile app screen wireframe,242
+381,D18,printed,Appendix D,Practical templates,content,User persona,240
+382,D19,printed,Appendix D,Practical templates,content,Empathy map,241
+383,D20,printed,Appendix D,Practical templates,content,User journey map,246
+384,D21,printed,Appendix D,Practical templates,content,User flow,234
+385,D22,printed,Appendix D,Practical templates,content,Task flow,243
+386,D23,printed,Appendix D,Practical templates,content,Screen-state matrix,235
+387,D24,printed,Appendix D,Practical templates,content,Component inventory,240
+388,D25,printed,Appendix D,Practical templates,content,Design token sheet,240
+389,D26,printed,Appendix D,Practical templates,content,UI audit,235
+390,D27,printed,Appendix D,Practical templates,content,Accessibility audit,244
+391,D28,printed,Appendix D,Practical templates,content,Motion storyboard,248
+392,D29,printed,Appendix D,Practical templates,content,Page-transition storyboard,240
+393,D30,printed,Appendix D,Practical templates,content,Preloader storyboard,245
+394,D31,printed,Appendix D,Practical templates,content,Interaction specification,239
+395,D32,printed,Appendix D,Practical templates,content,3D scene plan,240
+396,D33,printed,Appendix D,Practical templates,content,Lighting plan,235
+397,D34,printed,Appendix D,Practical templates,content,Creative direction sheet,238
+398,D35,printed,Appendix D,Practical templates,content,Image shot list,249
+399,D36,printed,Appendix D,Practical templates,content,Design QA checklist,239
+400,D37,printed,Appendix D,Practical templates,content,Developer handoff,235
+401,D38,printed,Appendix D,Practical templates,content,Client proposal,250
+402,D39,printed,Appendix D,Practical templates,content,Case-study structure,242
+403,D40,printed,Appendix D,Practical templates,content,Project retrospective,239
+404,credits,none,End matter,,credits,Credits and colophon,418
+405,back,none,End matter,,back-cover,Back cover,127

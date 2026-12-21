@@ -1,0 +1,20 @@
+# Design system audit
+
+## Before
+- Home forced its own light paper tokens; Gallery had a private 280 px sidebar; both skipped the shared shell.
+- Default theme was "system", so Home looked light while other routes looked dark.
+- Many font families were declared and used: Geist, Inter, Bricolage, Plus Jakarta, Newsreader, Caveat (cursive) and others. Several rules used italic serif.
+- Archivo was bundled only as Archivo Black.
+- Logo Studio starter cards used generated green gradients.
+
+## After
+- `src/tokens.css` is the only token source: `--page-bg --surface --surface-raised --surface-muted --text-* --border* --accent --accent-soft --highlight --success --danger`, light and dark. Legacy variable names are aliases of these.
+- Default theme is Light, persisted in `atlas.theme`; Auto is used only when chosen. A pre-paint script avoids a flash.
+- Four families: Archivo (display, upright), Instrument Serif (editorial, upright), DM Sans (body), IBM Plex Mono (labels). A computed-style scan of 16 routes in both themes found only these four on visible text.
+- `em`, `i`, `cite` are not italic. No cursive.
+- Legacy `@font-face` declarations remain only because the Poster and Logo studios offer them as user-selectable design fonts, not as UI chrome.
+- Flat brand tiles (`#FB8B98 #FCCD40 #FC6416 #F3EADF`) replace gradients in studio start screens.
+- Home panels keep dark ink in both themes (contrast checked).
+
+## Image Studio
+Uses the shared `tv-*` editor classes plus `ims-*` (landing, dialogs) and `imx-*` (editor extras) in `src/imagestudio.css`; tokens only, Archivo / DM Sans / IBM Plex Mono, no Instrument Serif. Image pixels are never recoloured by the theme; the artboard background is a separate preview setting.

@@ -1,0 +1,6 @@
+p='src/pages/CreateHub.tsx';s=open(p,encoding='utf8').read()
+s=s.replace("import Icon from '../components/Icons';","import Icon from '../components/Icons';import {LESSONS} from '../lib/lessons';\nconst REL:Record<string,string[]>={'/logo':['proportion','contrast'],'/image':['thirds','contrast'],'/uibuilder':['hierarchy','targets','forms'],'/website':['grid','linelength','hierarchy'],'/poster':['hierarchy','grid','typescale'],'/effects':['motion'],'/colour':['contrast','colourblind']};\nconst lessonChips=(to:string)=>(REL[to]||[]).map(id=>LESSONS.find(l=>l.id===id)).filter(Boolean).map(l=><span key={l!.id} className=\"chip\" role=\"link\" tabIndex={0} onClick={e=>{e.preventDefault();e.stopPropagation();location.hash='/learn/'+l!.id}} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();location.hash='/learn/'+l!.id}}} style={{fontSize:12}}>Rule: {l!.title}</span>);",1)
+a="<p>{s.tip}.</p><span className=\"go\">Open →</span></a>)}</div>\n  <h2 style={{margin:'36px 0 12px'}}>Labs"
+assert s.count(a)==1
+s=s.replace(a,"<p>{s.tip}.</p><div className=\"row\" style={{gap:6,marginBottom:8}}>{lessonChips(s.to)}</div><span className=\"go\">Open →</span></a>)}</div>\n  <h2 style={{margin:'36px 0 12px'}}>Labs")
+open(p,'w',encoding='utf8').write(s)
