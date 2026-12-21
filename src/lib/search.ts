@@ -44,10 +44,12 @@ async function mine(q:string):Promise<(Hit&{snippet:string})[]>{
   Object.entries(boardsOf()).forEach(([nm,l])=>l.forEach(r=>sv.push({id:'ref'+nm+r.id,title:r.title||'Reference',sub:`${r.creator||'Unknown creator'} · in ${nm}`,href:'/collections/'+encodeURIComponent(nm),type:'reference'})));
   sv.filter(x=>all(x.title+' '+x.sub+' saved '+(TYPE_LABEL as any)[x.type])).slice(0,15).forEach(x=>out.push({id:'sv'+x.id,kind:'Saved',title:x.title,sub:`${(TYPE_LABEL as any)[x.type]} · ${x.sub}`,href:x.href,snippet:''}))}catch{}
  return out}
-export async function search(q:string,limit=40):Promise<(Hit&{snippet:string})[]>{
- if(!q.trim())return [];const {ms,docs}=await buildIndex();const own=await mine(q);
+export async function search(q:string,limit=40){return (await searchWithTotal(q,limit)).hits}
+export async function searchWithTotal(q:string,limit=40):Promise<{hits:(Hit&{snippet:string})[];total:number}>{
+ if(!q.trim())return {hits:[],total:0};const {ms,docs}=await buildIndex();const own=await mine(q);
  const raw=q.trim();const words=raw.split(/\s+/).filter(Boolean);let res=words.length>1?ms.search(raw,{combineWith:'AND'}):[];if(res.length<8){const seen=new Set(res.map(r=>r.id));res=[...res,...ms.search(expand(raw),{fuzzy:t=>t.length>4?0.15:false}).filter(r=>!seen.has(r.id))]}
  // exact folio / pdf page
  const m=raw.match(/^(?:pdf\s*)?(\d{1,3})$/i);
- return [...own,...res.slice(0,limit).map(r=>{const d=docs.get(r.id)!;const ex=d.excerpt||'';const w=raw.toLowerCase().split(/\s+/)[0];const at=ex.toLowerCase().indexOf(w);const snippet=at>=0?(at>60?'…':'')+ex.slice(Math.max(0,at-60),at+140):ex.slice(0,140);return {...d,snippet}})];
+ const hits=[...own,...res.slice(0,limit).map(r=>{const d=docs.get(r.id)!;const ex=d.excerpt||'';const w=raw.toLowerCase().split(/\s+/)[0];const at=ex.toLowerCase().indexOf(w);const snippet=at>=0?(at>60?'…':'')+ex.slice(Math.max(0,at-60),at+140):ex.slice(0,140);return {...d,snippet}})];
+ return {hits,total:own.length+res.length};
 }

@@ -23,7 +23,7 @@ function Thumb({it}:{it:HItem}){
  useEffect(()=>{let on=true;(async()=>{
   try{
    if(it.studio==='Poster'){const d=await loadPoster(it.id);if(d&&on)setV(<PosterPage page={d.pages[0]} W={d.w} H={d.h} label={'Preview of '+it.title}/>)}
-   else if(it.studio==='UI / UX'){const p=await loadPay(it.id);const f=p?.frames?.[0];if(f&&on){const d=vpDims(f.vp);const k=Math.min(260/d.w,170/d.h);setV(<div className="pj-ui"><UiThumb blocks={f.blocks} theme={p.theme} vp={f.vp} width={Math.round(d.w*k)} label={'Preview of '+it.title} lazy={false}/></div>)}}
+   else if(it.studio==='UI / UX'){const p=await loadPay(it.id);const f=p?.frames?.[0];if(f&&on){const d=vpDims(f.vp,f.cw,f.ch);const k=Math.min(260/d.w,170/d.h);setV(<div className="pj-ui"><UiThumb blocks={f.blocks} comps={p.comps||[]} al={f.al} cw={f.cw} ch={f.ch} theme={p.theme} vp={f.vp} width={Math.round(d.w*k)} label={'Preview of '+it.title} lazy={false}/></div>)}}
    else if(it.studio==='Shape'){const d=await loadShape(it.id);if(d&&on)setV(<ShapePreview doc={d} px={200} label={'Preview of '+it.title}/>)}
    else if(it.studio==='Whiteboard'){const d=await loadBoard(it.id);if(d&&on)setV(<BoardPreview doc={d} label={'Preview of '+it.title}/>)}
    else if(it.studio==='Logo'||it.studio==='Trace'){const p=getProject(it.id);if(p&&on){const vis=new Set(p.layers.filter(l=>l.type==='vector'&&l.visible).map(l=>l.id));const o=p.objs.filter(x=>vis.has(x.layer));if(o.length)setV(<Art objs={o} w={p.w} h={p.h} pad={.06} bg="#F8F0E7"/>)}}

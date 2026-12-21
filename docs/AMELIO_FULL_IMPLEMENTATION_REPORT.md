@@ -349,18 +349,18 @@ Measured with the CDP harness against `vite preview` on localhost, so numbers ar
 
 | Priority | Issue | Affected page | User impact | Required fix | Status |
 |---|---|---|---|---|---|
-| P1 | No test suite, lint or accessibility tooling in the repo | all | regressions go unnoticed | add unit tests for stores (trash, saved import, hub), a Playwright smoke suite, an axe check | Open |
+| P1 | No test suite, lint or accessibility tooling in the repo | all | regressions go unnoticed | add unit tests for stores (trash, saved import, hub), a Playwright smoke suite, an axe check | **Partly addressed**: repeatable scripts now in `tools/report/` (`fixes`, `features`, `features2`, `widths`, `routes`, `evidence`); no unit tests, lint or axe yet |
 | P1 | Never tested against real pre-existing user data | Projects, Saved, Client | data-risk unknown | run the build against an exported copy of a real profile and diff the records | Open |
-| P2 | Blank thumbnail for UI/UX projects; none for Saved templates | My Projects, Saved | looks broken | render the first screen / template preview for these types | Open |
-| P2 | Info cards lack inner padding | Encyclopedia, Resources, Glossary | text touches border | add padding to the aside card class | Open |
-| P2 | Search header count is the 120-result cap | Search | misleading count | return total hits separately from the displayed slice | Open |
-| P2 | Effects, Resources, Glossary detail behaviour and Client Mode exports not re-verified | those pages | unknown defects | scripted tests for drawers, notes, exports (and private-note exclusion) | Open |
+| P2 | Blank thumbnail for UI/UX projects; none for Saved templates (root cause also blanked every UI/UX preview on Templates) | My Projects, Saved, Templates | looks broken | load the `.uit` preview style globally; pass components to the thumbnail; add Saved template previews | **Fixed, verified in headless Chrome** |
+| P2 | Info cards lack inner padding | Encyclopedia, Resources, Glossary | text touches border | add padding to the aside card class | **Fixed (computed padding 14px 16px on all three)** |
+| P2 | Search header count is the 120-result cap | Search | misleading count | return total hits separately from the displayed slice | **Fixed** ("Showing 120 of 576 results"; verified for 4 queries) |
+| P2 | Effects, Resources, Glossary detail behaviour and Client Mode exports not re-verified | those pages | unknown defects | scripted tests for drawers, notes, exports (and private-note exclusion) | **Partly verified** (see section 13); Effects drawer and preset re-apply still not verified |
 | P2 | Real touch, Safari, Firefox, screen reader untested | all | unknown defects | device and browser pass | Open |
-| P3 | Resources "distinct addresses" figure inconsistent (108 / 109 / DOM 101) | Resources | minor trust issue | recompute and document the rule | Open |
-| P3 | Duplicate effect names ("Outline to fill", "Cube turn") | Effects | confusing labels | rename one of each pair | Open |
-| P3 | Old `/specs`, `/assistant`, `/status` show Not found | routing | broken old bookmarks | optional redirect to Start or Home | Open |
-| P3 | Masthead overflows ~18 px at 1009 px (earlier session's finding; my overflow checks at 1440/768/375 found none) | shell | cosmetic | not re-tested by me | Unverified |
-| P3 | Single 1.3 MB main chunk | all | slower first load on real networks | route-level code splitting | Open |
+| P3 | Resources "distinct addresses" figure inconsistent (108 / 109 / DOM 101) | Resources | minor trust issue | recompute and document the rule | **Fixed**: count now normalises scheme, `www.`, trailing slash and case; page shows 97. The earlier 108/109 figures were not reproducible and should be considered wrong |
+| P3 | Duplicate effect names ("Outline to fill", "Cube turn") | Effects | confusing labels | rename one of each pair | **Fixed** (renamed "Thin stroke to fill" and "Cube hinge"); header now reads 165 demos with all names unique |
+| P3 | Old `/specs`, `/assistant`, `/status` show Not found | routing | broken old bookmarks | optional redirect to Start or Home | **Fixed**: redirect to `/explore`, `/search`, `/start`; routes script: 37 aliases, 0 bad |
+| P3 | Masthead overflows at 1009 px | shell | cosmetic | collapse the masthead meta text below 1100 px | **Reproduced (16 px) then fixed**; 9 pages x 6 widths (820, 900, 1009, 1100, 1280, 1440) = 54 checks, 0 px overflow |
+| P3 | Single 1.3 MB main chunk | all | slower first load on real networks | route-level code splitting | **Partly fixed**: three.js no longer in the main chunk (main `index-*.js` 1,328 KB to 798 KB). `pdf.worker` 1.2 MB is still large (loaded only by the Book reader) |
 
 **Not built (brief items, not defects):** Effects reduced-motion filter; project import; global search coverage of Client deck results was implemented but not tested; cloud sync and backups were never in scope.
 
@@ -392,3 +392,34 @@ Use this build for testing and review. Do not release it as finished until items
 8. Fix the search result count so it reports total matches, not the 120 cap.
 9. Re-verify Effects drawer/compare/presets, Resources notes and Glossary panel, then reconcile the Resources "distinct addresses" number.
 10. Decide whether to build the reduced-motion filter and project import, or remove them from the brief.
+
+---
+
+## 13. Defect-fix round (2026-12-22, after this report was first issued)
+
+All fixes were made in app code only where a real defect existed, rebuilt (`npx tsc --noEmit` clean, `npx vite build` built) and re-tested in headless Chrome against the built site (`tools/report/fixes.mjs`, `widths.mjs`, `routes.mjs`, `features2.mjs`). The 63 screenshots in `docs/screenshots/final/` were regenerated after the fixes (`node tools/report/evidence.mjs`: 0 console errors, 0 failed requests, 0 HTTP >= 400).
+
+| Defect | Fix (files) | Evidence |
+|---|---|---|
+| UI/UX project thumbnail blank | `src/pages/Projects.tsx` passes `comps`, `al`, `cw`, `ch` to `UiThumb`; `src/nine.css` now carries the `.uit` preview rules | Project card shows the rendered Onboarding screen (`docs/screenshots/fixed-projects.png`) |
+| Same root cause, not in the first report: every UI/UX template preview on `/templates` was blank | `.uit` rules lived only in `src/uistudio.css`, which loads with the UI/UX Studio pages; the iframe scaled from its centre and sat outside its box | Reproduced in the in-app browser (iframe offset 139 px), fixed by the shared rule |
+| Saved template cards had no thumbnail | `src/pages/Saved.tsx` renders the template preview (`Prev` exported from `src/pages/Templates.tsx`) | `docs/screenshots/fixed-saved.png` |
+| Info cards without padding | `src/nine.css` `.rs-how, .gl-how, .en-stat` | Computed padding `14px 16px` on all three pages |
+| Search count was the cap | `src/lib/search.ts` new `searchWithTotal`; `src/pages/SearchPage.tsx` | "a": Showing 122 of 1069; "design": 120 of 576; "poster": 120 of 125; nonsense word: 0 results |
+| Resources distinct-address count | `src/pages/Resources.tsx` normalised count | Page shows 97 |
+| Duplicate effect names | `src/pages/effectsExtra.tsx` | 165 demos, all names unique |
+| Removed pages gave Not found | `src/lib/nav.ts` ALIASES | 37 aliases, 0 bad |
+| Masthead overflow at 1009 px | `src/masthead.css` breakpoint 1000 to 1100 | 54 width checks, 0 px overflow |
+| three.js in main bundle | new `src/lib/shapeOutline.ts` (pure outline code); `shape3d.ts` re-exports it; `shapeProjects.ts` imports the pure file | `vite build`: main chunk 798 KB (was 1,328 KB) |
+
+### Previously unverified, now tested (headless Chrome, scripted)
+- Effects: search "shimmer" narrows to 1 of 165; the Filters panel opens with facet counts; choosing "Mobile phone" shows 115 of 165. **Working and verified.** The detail drawer, compare and re-applying a saved preset: still **Not verified**.
+- Resources: Details opens a dialog; typing a note and leaving the field saves it (`atlas.resnotes` = `{"gh-115":"report test note"}`) and it is restored after a reload. **Working and verified.** (The note saves on blur, not on each keystroke.)
+- Glossary: selecting a term opens a panel with definition, Copy, Save, Book page and related terms. **Working and verified** (panel text only; copy and related links not clicked).
+- Templates: the Preview opens a dialog with the template. **Working and verified** for one Poster template.
+- Client Mode exports, with a private note `SECRETPRIVATE777` typed into the deck: HTML (1.2 MB) and Markdown do not contain it; JSON does (documented behaviour); PDF is a valid `%PDF-1.4` file (1.3 MB) and PNG is a ZIP (1.4 MB). The PDF and PNG are flattened images, so a text search of them proves little; the private text is not drawn on slides by design. **Working and verified** for file generation and for HTML/MD private-note exclusion. I did not open the PDF or the ZIP contents visually.
+
+### Still not verified or not built
+- Not built: the Effects reduced-motion filter; single-project import. These are feature gaps, not defects, and were left alone.
+- Not verified: real touch, Safari, Firefox, screen reader, automated accessibility scan, a real browser restart, safety on the user's real stored data, Effects drawer/compare/preset re-apply, Client deck search results, collapsed-sidebar active highlight, 30-day Trash purge.
+- The numbers in sections 8 and 10 (build output size, FCP) were measured before this fix round; the main chunk size is the only one re-measured.

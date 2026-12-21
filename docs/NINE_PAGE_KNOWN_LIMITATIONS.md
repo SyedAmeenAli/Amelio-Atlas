@@ -10,3 +10,5 @@
 - Global search (command palette) was not extended to Templates, Projects or Saved.
 - The masthead overflows horizontally by about 18 px at a 1009 px viewport (existing, not changed).
 - Two effects share a display name ("Outline to fill", "Cube turn").
+
+> Update 2026-12-22: global search now covers Templates, Projects and Saved items (commit c13e626); earlier statements that it does not are out of date.

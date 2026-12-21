@@ -1,7 +1,7 @@
 // Shape & Vector Lab projects: document model, persistence, SVG builders, vector primitives and grid-to-vector conversion.
 import {idbGet,idbSet,idbDel} from './io';
 import {Nd,node,pathD} from './pathTool';
-import {outlines} from './shape3d';
+import {outlines} from './shapeOutline';
 import {G,blank,Sym,PatOpt,PAT_DEF,TEMPLATES,Tpl,dims,count} from './shapePresets';
 export type Mode='grid'|'vector'|'3d';
 export type VS={id:number;name:string;nodes?:Nd[];closed:boolean;d?:string;tx:number;ty:number;fill:string;stroke:string;sw:number;op:number;hide?:boolean;lock?:boolean};

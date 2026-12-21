@@ -47,7 +47,7 @@ export const MORE:Item[]=[
  {to:'/board',label:'Whiteboard',icon:'plus',tip:'Sticky notes, flows and sitemaps on an infinite canvas'}];
 
 // Old or alternative paths. They redirect (the address bar is replaced) to the one canonical page; ids and query strings are kept.
-export const ALIASES:Record<string,string>={'/create/moodboard':'/moodboard','/create/trace':'/trace','/trace-vector':'/trace','/create/trace-vector':'/trace','/vector':'/trace','/moodboards':'/moodboard','/create/moodboards':'/moodboard','/gallery':'/discover','/references':'/discover','/inspiration':'/discover','/library':'/collections','/curated':'/boards','/studio':'/create','/more':'/create',
+export const ALIASES:Record<string,string>={'/specs':'/explore','/assistant':'/search','/status':'/start','/create/moodboard':'/moodboard','/create/trace':'/trace','/trace-vector':'/trace','/create/trace-vector':'/trace','/vector':'/trace','/moodboards':'/moodboard','/create/moodboards':'/moodboard','/gallery':'/discover','/references':'/discover','/inspiration':'/discover','/library':'/collections','/curated':'/boards','/studio':'/create','/more':'/create',
  '/create/logo':'/logo','/create/image':'/image','/create/ui-ux':'/uibuilder','/create/uiux':'/uibuilder','/ui':'/uibuilder','/uiux':'/uibuilder','/create/poster':'/poster','/create/shapes':'/shape','/create/shape':'/shape','/create/effects':'/effects','/create/whiteboard':'/board','/whiteboard':'/board','/create/illusions':'/illusions',
  '/encyclopedia':'/explore','/color':'/colour','/colour-theory':'/colour','/design-rules':'/rules','/case-studies':'/cases','/design-systems':'/systems','/type':'/typography'};
 export function canonical(path:string):string{

@@ -18,7 +18,7 @@ import Icon from '../components/Icons';
 // Studio Templates: ONE catalogue (lib/templateCatalog.ts) for every studio. The Whiteboard view is only a filter state of this page (?studio=Whiteboard).
 const pdocs=new Map<string,ReturnType<typeof makeDoc>>();
 const posterDoc=(id:string)=>{let d=pdocs.get(id);if(!d){const e=CATALOG.find(x=>x.id===id)!;d=makeDoc(e,defPreset(e),e.pal);pdocs.set(id,d)}return d};
-function Prev({t,big}:{t:TRec;big?:boolean}){
+export function Prev({t,big}:{t:TRec;big?:boolean}){
  const label=`Preview of the ${t.name} template`;
  if(t.studio==='Poster'){const d=posterDoc(t.id);return <PosterPage page={d.pages[0]} W={d.w} H={d.h} label={label}/>}
  if(t.studio==='UI / UX'){const u=TPLS.find(x=>x.id===t.id)!;const d=vpDims(u.vp);const k=Math.min((big?420:300)/d.w,(big?520:250)/d.h);return <div className="tp-ui"><UiThumb blocks={u.build()} theme={{...defTheme,mode:u.dark?'dark':'light'}} vp={u.vp} width={Math.round(d.w*k)} label={label} lazy={false}/></div>}

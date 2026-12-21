@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
 import {A,getStore,setStore,thumb} from '../lib/data';
+import {byKey} from '../lib/templateCatalog';import {Prev} from './Templates';import {Lazy} from '../components/Previews';
 import {SItem,SType,TYPE_LABEL,TYPE_TABS,FX,TF,GF,RN,BK,boardsOf,loadPresets,newPid,removeSaved,restoreSaved,resNotes,termFavs,tplFavs,useSaved,FxPreset} from '../lib/savedLib';
 import {daysLeft,emptyTrash,takeTrash,useTrash} from '../lib/trash';
 import {confirmDialog,toast} from '../lib/feedback';
@@ -61,6 +62,7 @@ export default function Saved(){
   if(i.type==='palette')return <div className="sv-sw" role="group" aria-label="Colours: click to copy">{i.raw.colors.map((c:string)=><button key={c} style={{background:c}} aria-label={'Copy '+c} title={'Copy '+c} onClick={()=>copy(c)}><span>{c}</span></button>)}</div>;
   if(i.type==='pair')return <Pair h={i.raw.h} b={i.raw.b}/>;
   if(i.type==='reference')return i.raw.ref.thumb?<a className="sv-th" href={'#'+i.open}><img src={i.raw.ref.thumb} alt={i.title} loading="lazy"/></a>:null;
+  if(i.type==='template'){const t=byKey(i.raw.key);return t?<a className="sv-th sv-tp" href={'#'+i.open} aria-label={'Preview of the '+t.name+' template'}><Lazy h={150} className="tp-lz">{()=><Prev t={t}/>}</Lazy></a>:null}
   if(i.type==='term')return <p className="sv-def">{i.sub}</p>;return null};
  return <div className="wrap n9 sv">
   <header className="n9-head"><div><p className="n9-eye">Work / Saved</p><h1 className="n9-h1">Everything you <em>kept.</em></h1>

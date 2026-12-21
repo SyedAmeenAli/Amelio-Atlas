@@ -28,7 +28,7 @@ export default function Resources({q:q0}:{q:string}){
  const hit=(r:Resource)=>!q.trim()||(r.name+' '+r.description+' '+r.category+' '+r.study+' '+hostOf(r.url)).toLowerCase().includes(q.trim().toLowerCase());
  const L=useMemo(()=>{const l=all.filter(r=>hit(r)&&(!type||r.type===type)&&(!cat||r.category===cat)&&(!st||status(r).label===st)&&(!saved||store.resBookmarks.includes(r.id)));
   return [...l].sort((a,b)=>sort==='type'?a.type.localeCompare(b.type)||a.name.localeCompare(b.name):a.name.localeCompare(b.name))},[q,type,cat,st,saved,sort,store.resBookmarks]);// eslint-disable-line
- const nUrl=new Set(all.map(r=>r.url).filter(Boolean)).size;
+ const nUrl=new Set(all.map(r=>(r.url||'').trim().replace(/^https?:\/\/(www\.)?/i,'').replace(/[\/#?]+$/,'').toLowerCase()).filter(Boolean)).size;
  const copy=async(r:Resource)=>{try{await navigator.clipboard.writeText(r.url);toast({msg:'Link copied'})}catch{toast({msg:'Copy was blocked by the browser. Select the link in the panel and copy it by hand.',kind:'error'})}};
  const clear=()=>{setQ('');setType('');setCat('');setSt('');setSaved(false)};const filtered=!!(q||type||cat||st||saved);
  const notes=useMemo(()=>resNotes(),[tick,open]);// eslint-disable-line

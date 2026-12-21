@@ -4,7 +4,7 @@
    "route": "/discover",
    "hash": "#/discover",
    "h1": "",
-   "len": 459,
+   "len": 446,
    "notFound": false,
    "errors": []
   },
@@ -140,7 +140,7 @@
    "route": "/effects",
    "hash": "#/effects",
    "h1": "Motion, behaviour and detail.",
-   "len": 25897,
+   "len": 25883,
    "notFound": false,
    "errors": []
   },
@@ -172,7 +172,7 @@
    "route": "/resources",
    "hash": "#/resources",
    "h1": "Sources worth studying.",
-   "len": 26967,
+   "len": 26966,
    "notFound": false,
    "errors": []
   },
@@ -242,6 +242,24 @@
   }
  ],
  "aliases": [
+  {
+   "from": "/specs",
+   "expected": "/explore",
+   "landed": "#/explore",
+   "ok": true
+  },
+  {
+   "from": "/assistant",
+   "expected": "/search",
+   "landed": "#/search",
+   "ok": true
+  },
+  {
+   "from": "/status",
+   "expected": "/start",
+   "landed": "#/start",
+   "ok": true
+  },
   {
    "from": "/create/moodboard",
    "expected": "/moodboard",

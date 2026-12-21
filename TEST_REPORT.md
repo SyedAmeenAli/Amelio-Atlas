@@ -232,3 +232,6 @@ Full detail: `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md`. Screenshots and raw me
 | Global search | scripted | Template, Project and Saved result types appear; first query 568 ms, later 11 to 15 ms |
 | Lint, unit tests | none exist in the repository | not run |
 Not run: real touch, Safari, Firefox, screen reader, automated accessibility scan, real browser restart, tests against real pre-existing user data, Client Mode exports.
+
+## After the defect-fix round (2026-12-22)
+See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 13: most listed defects fixed and re-tested; unit tests, reduced-motion filter, single-project import, touch/other browsers/screen reader and real-data checks remain open.

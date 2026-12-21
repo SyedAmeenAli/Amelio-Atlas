@@ -9,3 +9,6 @@ See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 11 for the prioritised l
 - Resources "distinct addresses" figure is inconsistent (page 108, earlier doc 109, DOM check 101).
 - Not verified: Client Mode exports, Effects drawer/compare/preset re-apply, Resources notes, Glossary panel, real touch, other browsers, screen readers, data safety on real existing projects.
 - Data lives only in this browser; no sync or backup.
+
+## After the defect-fix round (2026-12-22)
+See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 13: most listed defects fixed and re-tested; unit tests, reduced-motion filter, single-project import, touch/other browsers/screen reader and real-data checks remain open.

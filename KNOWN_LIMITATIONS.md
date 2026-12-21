@@ -241,3 +241,6 @@ See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 11 for the prioritised l
 - Resources "distinct addresses" figure is inconsistent (page 108, earlier doc 109, DOM check 101).
 - Not verified: Client Mode exports, Effects drawer/compare/preset re-apply, Resources notes, Glossary panel, real touch, other browsers, screen readers, data safety on real existing projects.
 - Data lives only in this browser; no sync or backup.
+
+## After the defect-fix round (2026-12-22)
+Fixed: blank UI/UX previews (Projects, Templates), missing Saved template previews, unpadded info cards, search showing the cap as a count, Resources address count, duplicate effect names, removed pages now redirect, masthead overflow at 1009 px, three.js out of the main bundle. Still open: no unit tests, lint or accessibility tooling; reduced-motion filter and single-project import not built; Effects drawer/compare/preset re-apply, real touch, other browsers, screen readers and real-data migration not verified. See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 13.

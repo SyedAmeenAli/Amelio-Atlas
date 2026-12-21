@@ -250,3 +250,9 @@ select.n9-in{padding-right:30px}
 .cm-pk{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}.cm-pk button{all:unset;cursor:pointer;display:grid;gap:4px;padding:8px;box-sizing:border-box}.cm-pk button:hover:not(:disabled){border-color:var(--accent)}.cm-pk button:disabled{opacity:.5;cursor:default}.cm-pk button:focus-visible{outline:2px solid var(--focus)}.cm-pk b{font-size:13px;line-height:1.25}.cm-pk small{color:var(--text-muted)}.cm-pt{height:110px;display:grid;place-items:center;overflow:hidden;background:var(--surface-muted);border-radius:6px}
 @media (max-width:1250px){.cm-grid{grid-template-columns:1fr}}
 .cm-grid>*{min-width:0}@media (max-width:1250px){.cm-grid{grid-template-columns:minmax(0,1fr)}}.cm-decks{min-width:0;max-width:100%}.cm-sl .cm-pick span:last-child{overflow-wrap:anywhere}
+.sv-tp{height:170px;padding:8px}.sv-tp .tp-lz{height:100%}
+/* info cards beside page headers had no inner padding */
+.rs-how,.gl-how,.en-stat{padding:14px 16px;max-width:360px}
+
+/* UiThumb preview frame: shared here because uistudio.css only loads with the UI / UX Studio page */
+.uit{position:relative;overflow:hidden;background:#fff;flex:none;border-radius:4px;pointer-events:none}.uit iframe{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0;background:#fff}
