@@ -50,3 +50,6 @@ See docs/PHASE_LOG.md (UI builder frames and prototype). All checks were scripte
 
 ## UI builder components
 See docs/PHASE_LOG.md (UI builder components and variants). Scripted clicks in one embedded browser only.
+
+## Poster Studio test (scripted, in-app browser)
+See docs/POSTER_STUDIO.md for the tested list and limits.

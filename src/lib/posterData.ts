@@ -23,10 +23,22 @@ export const PRESETS:Preset[]=[
 {id:'pin',group:'Pinterest',name:'Standard Pin 2:3',w:1000,h:1500,status:'reported',src:'https://help.pinterest.com/en/article/review-pin-specs',note:'Pinterest recommends 2:3 at 1000×1500. Pins taller than 2:3 might be cut off in feeds. PNG or JPEG.'},
 {id:'yt',group:'YouTube',name:'Video thumbnail 16:9',w:1280,h:720,status:'conflict',src:'https://support.google.com/youtube/answer/72431',note:'YouTube Help asks for 16:9, minimum width 640 px, JPG/GIF/PNG, and suggests 3840×2160. Google Ads specs give 1280×720 with a 2 MB cap (the mobile-upload limit), so 1280×720 is used here.'},
 {id:'tt',group:'TikTok',name:'Vertical frame 9:16',w:1080,h:1920,status:'reported',src:'https://ads.tiktok.com/resources/help/article/tiktok-auction-in-feed-ads',note:'This is a VIDEO ad spec: 9:16, minimum 540×960, 1080×1920 recommended. TikTok\'s safe zone changes with caption length and ad format, so none is drawn here. A static-image spec for TikTok was not verified.'},
+{id:'web-hero',group:'Web',name:'Web hero banner (generic 16:5)',w:1920,h:600,status:'custom',note:'A generic wide banner. This is a common ratio, not an official platform specification. Check the size your site or ad network asks for.'},
+{id:'web-wide',group:'Web',name:'Wide header (generic 3:1)',w:1500,h:500,status:'custom',note:'A generic 3:1 header. Not an official platform specification; change the size if your platform needs another.'},
 paper('a6','A6',105,148),paper('a5','A5',148,210),paper('a4','A4',210,297),paper('a3','A3',297,420),paper('a2','A2',420,594),paper('a1','A1',594,841),
 inch('letter','US Letter',8.5,11),inch('tabloid','Tabloid',11,17),inch('p1824','Poster 18×24',18,24),inch('p2436','Poster 24×36',24,36),
 ];
-export const GROUPS=['Instagram','Facebook','LinkedIn','X','Pinterest','YouTube','TikTok','Print'];
+export const GROUPS=['Instagram','Facebook','LinkedIn','X','Pinterest','YouTube','TikTok','Web','Print'];
+export const VERIFIED='2026-12-19';
+export type FormatId='poster'|'social'|'carousel'|'story'|'flyer'|'banner'|'custom';
+export const FORMATS:{id:FormatId;name:string;sub:string;def:string;presets:string[]}[]=[
+{id:'poster',name:'Poster',sub:'Print ready (A3, A2, A1)',def:'a3',presets:['a3','a2','a1','a4','p1824','p2436']},
+{id:'social',name:'Social Post',sub:'Instagram, Facebook, LinkedIn',def:'ig-45',presets:['ig-45','ig-11','ig-191','fb-45','fb-11','li-land','li-sq','li-45','x-11','x-45','x-169','pin']},
+{id:'carousel',name:'Carousel',sub:'Multi-page stories and posts',def:'ig-45',presets:['ig-45','ig-11','li-45','li-sq','fb-45']},
+{id:'story',name:'Story',sub:'Vertical (9:16)',def:'ig-story',presets:['ig-story','tt']},
+{id:'flyer',name:'Flyer',sub:'Events, offers, announcements',def:'a5',presets:['a5','a4','a6','letter']},
+{id:'banner',name:'Banner',sub:'Web and ad campaigns',def:'web-hero',presets:['web-hero','web-wide','li-land','x-169','yt']},
+{id:'custom',name:'Custom Canvas',sub:'Any size in pixels',def:'custom',presets:[]}];
 export const PALS:Record<string,{bg:string;ink:string;acc:string;alt:string}>={
 'AMELIO ivory':{bg:'#F3EEE5',ink:'#191817',acc:'#B94E35',alt:'#E8DECF'},
 'Swiss cobalt':{bg:'#E9F1F4',ink:'#182A4A',acc:'#2448C8',alt:'#B8D3E5'},

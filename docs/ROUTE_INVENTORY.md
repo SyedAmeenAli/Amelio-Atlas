@@ -44,3 +44,6 @@ Tested in the browser (scripted hash changes): 11 aliases resolve and show the r
 | Create | `/logo/classic` | The earlier Logo Lab, unchanged, so projects saved there still open | Reached from the Home page. Its own "Trace & Vector" button remains. |
 
 | Create | `/image/<id>` | Image Studio editor (full-height workspace, one saved project per id) | none |
+
+## Poster Studio (rebuild)
+- `/poster` home, `/poster/<projectId>` editor (full-bleed shell). See docs/POSTER_STUDIO.md.

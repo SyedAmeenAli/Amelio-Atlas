@@ -21,3 +21,6 @@ Uses the shared `tv-*` editor classes plus `ims-*` (landing, dialogs) and `imx-*
 
 ## UI / UX Studio
 Reuses the tv-app shell (top bar, rail, panel, tabs, segmented controls, menus, dialogs) and tokens. Fonts: Archivo, DM Sans, IBM Plex Mono only. Editor styles are scoped under `.uis` in `src/uistudio.css`, including restyled legacy chip/card/note/field classes. Previews are live iframes, not stored images.
+
+## Poster Studio
+Uses tv-/uis-/uih-/ims- vocabulary plus pho-* (home) and pso-* (editor) in poster.css. Fonts: Archivo, DM Sans, IBM Plex Mono only for UI.

@@ -1,9 +1,9 @@
 import {PALS} from './posterData';
-export type Kind='text'|'rect'|'ellipse'|'image';
-export type O={id:number;k:Kind;name:string;x:number;y:number;w:number;h:number;rot:number;fill:string;stroke:string;sw:number;op:number;r:number;t:string;font:string;fs:number;fw:number;ls:number;lh:number;al:'left'|'center'|'right';up:boolean;src:string;fit:'cover'|'contain';gray:number;lock:boolean};
+export type Kind='text'|'rect'|'ellipse'|'image'|'poly';
+export type O={id:number;k:Kind;name:string;x:number;y:number;w:number;h:number;rot:number;fill:string;stroke:string;sw:number;op:number;r:number;t:string;font:string;fs:number;fw:number;ls:number;lh:number;al:'left'|'center'|'right';up:boolean;src:string;fit:'cover'|'contain';gray:number;lock:boolean;hide?:boolean;sh?:number;bl?:number;sty?:string;n?:number;star?:boolean};
 export type Bg={c1:string;c2:string;grad:boolean;ang:number};
 export type Ref={src:string;op:number;show:boolean;lock:boolean;x:number;y:number;w:number;h:number};
-export type Page={id:number;bg:Bg;objs:O[];ref?:Ref;role?:string};
+export type Page={id:number;bg:Bg;objs:O[];ref?:Ref;role?:string;name?:string};
 export type Pal=typeof PALS[string];
 let uid=1;export const nid=()=>uid++;export const bumpUid=(n:number)=>{uid=Math.max(uid,n+1)};
 export const mk=(k:Kind,p:Partial<O>={}):O=>({id:nid(),k,name:k,x:0,y:0,w:200,h:200,rot:0,fill:'#191817',stroke:'none',sw:0,op:1,r:0,t:'Text',font:'bricolage-grotesque',fs:48,fw:700,ls:0,lh:1.1,al:'left',up:false,src:'',fit:'cover',gray:0,lock:false,...p});
