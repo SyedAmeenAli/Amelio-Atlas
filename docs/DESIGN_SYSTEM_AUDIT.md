@@ -24,3 +24,5 @@ Reuses the tv-app shell (top bar, rail, panel, tabs, segmented controls, menus, 
 
 ## Poster Studio
 Uses tv-/uis-/uih-/ims- vocabulary plus pho-* (home) and pso-* (editor) in poster.css. Fonts: Archivo, DM Sans, IBM Plex Mono only for UI.
+
+Shape & Vector Lab reuses tv-/ims-/uih-/uis- shell classes and adds sv- (home) and sle- (editor) in shapelab.css; fonts are Archivo, DM Sans, IBM Plex Mono only.

@@ -24,7 +24,7 @@ export function buildIndex(){return idx??(idx=Promise.all([loadPages(),loadText(
  CBOARDS.forEach(b=>docs.push({id:'board'+b.id,kind:'Curated board',title:b.title,sub:b.theme+' · '+b.pages.length+' pages',href:'/boards/'+b.id,excerpt:b.blurb}));
  const ms=new MiniSearch<Hit>({fields:['title','sub','excerpt','folio'],storeFields:['kind','title','sub','href','thumb','folio','pdf'],searchOptions:{boostDocument:(id:string)=>id.startsWith('tool')?2.5:id.startsWith('fx')?1.4:1,boost:{title:4,folio:3,sub:1.2},prefix:true,fuzzy:0.2,combineWith:'OR'}});
  ms.addAll(docs);return {ms,docs:new Map(docs.map(d=>[d.id,d]))}}))}
-const PK:[string,string,string][]=[['logo-project','Logo Studio','/logo'],['image-project','Image Studio','/image'],['uikit-project','UI / UX Studio','/uibuilder'],['poster-project','Poster Studio','/poster'],['board-project','Whiteboard','/board'],['shape-project','Shape Lab','/shape'],['client-deck','Client Mode deck','/client']];
+const PK:[string,string,string][]=[['logo-project','Logo Studio','/logo'],['image-project','Image Studio','/image'],['uikit-project','UI / UX Studio','/uibuilder'],['poster-project','Poster Studio','/poster'],['board-project','Whiteboard','/board'],['shape-project','Shape Lab','/shape'],['shape-index','Shape Lab','/shape'],['client-deck','Client Mode deck','/client']];
 // Your own saved work (collections and studio projects). Read live each time, so it is never stale.
 async function mine(q:string):Promise<(Hit&{snippet:string})[]>{
  const w=q.toLowerCase().split(/\s+/).filter(Boolean);const out:(Hit&{snippet:string})[]=[];

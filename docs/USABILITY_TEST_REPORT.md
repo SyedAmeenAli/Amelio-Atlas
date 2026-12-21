@@ -53,3 +53,6 @@ See docs/PHASE_LOG.md (UI builder components and variants). Scripted clicks in o
 
 ## Poster Studio test (scripted, in-app browser)
 See docs/POSTER_STUDIO.md for the tested list and limits.
+
+## Shape & Vector Lab rebuild
+Scripted browser checks are listed in SHAPE_LAB.md. Not tested: real touch, other browsers, screen readers.

@@ -18,7 +18,7 @@ export type Prepared={groups:Group[];w:number;h:number;scale:number;nodes:number
 export function prepare(shapes:FlatShape[],box:[number,number,number,number],fit=16):Prepared|null{
  const groups:Group[]=[];const w=box[2]-box[0],h=box[3]-box[1];if(!(w>0&&h>0))return null;const sc=fit/Math.max(w,h);const cx=(box[0]+box[2])/2,cy=(box[1]+box[3])/2;
  let nodes=0,count=0;
- for(const s of shapes){const m=(l:Pt[]):Pt[]=>{nodes+=l.length;return l.map(([x,y])=>[(x-cx)*sc,(y-cy)*sc] as Pt)};
+ for(const s of shapes){const m=(l:Pt[]):Pt[]=>{const q=l.map(([x,y])=>[(x-cx)*sc,(y-cy)*sc] as Pt).filter((p,i,a)=>i===0||Math.hypot(p[0]-a[i-1][0],p[1]-a[i-1][1])>1e-4);while(q.length>1&&Math.hypot(q[0][0]-q[q.length-1][0],q[0][1]-q[q.length-1][1])<=1e-4)q.pop();nodes+=q.length;return q};
   const loops=groupLoops(s.loops).map(lp=>({outer:m(lp.outer),holes:lp.holes.map(m)}));if(loops.length){groups.push({loops,fill:s.fill});count+=loops.length}}
  return groups.length?{groups,w:w*sc,h:h*sc,scale:sc,nodes,count,colours:new Set(groups.map(g=>g.fill)).size}:null}
 export type VOpt=Opt&{layer:number;useColour:boolean};

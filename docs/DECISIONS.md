@@ -34,3 +34,5 @@
 
 ## 21. Poster Studio rebuilt as multi-project home + editor
 Same doc model and export pipeline kept; new project store (IndexedDB per project), shared renderer, new layout matching the supplied mockups. Grouping, pen tool, rulers not built. Details: POSTER_STUDIO.md.
+
+22. Shape & Vector Lab is one project with three modes, not three tools. The 3D view extrudes the chosen source (grid or vector) so it always shows the drawn shape. Grid cells stay boolean; vectors use cubic nodes with paper.js Booleans. The old single-slot save is migrated on first edit, never deleted.
