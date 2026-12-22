@@ -1,0 +1,35 @@
+/* The shelf, "Send to" and "From my work". Shared by every studio. Tokens only, so light and dark both work. */
+.sh-menu{position:fixed;z-index:410;width:304px;max-height:calc(100vh - 16px);overflow:auto;background:var(--surface);color:var(--text-primary);border:1px solid var(--border-strong);border-radius:14px;padding:6px;box-shadow:0 18px 48px rgba(0,0,0,.2);animation:sh-in .16s cubic-bezier(.2,.8,.2,1)}
+@keyframes sh-in{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.sh-dim{display:none}
+.sh-mi{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;padding:7px 10px;border:0;border-radius:9px;background:transparent;color:inherit;text-align:left;cursor:pointer;font-family:var(--font-body)}
+.sh-mi>svg{flex:none;color:var(--text-muted)}.sh-mi>svg:last-child:not(:first-child){margin-left:auto;transform:rotate(-90deg)}
+.sh-mi span{min-width:0;display:block}.sh-mi b{display:block;font:600 14.5px/1.3 var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-mi small{display:block;font:400 12.5px/1.35 var(--font-body);color:var(--text-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-mi:hover,.sh-mi:focus-visible{background:var(--surface-raised)}.sh-mi:focus-visible,.sh-card:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}.sh-mi:disabled{opacity:.55;cursor:default}
+.sh-mi.new{border-bottom:1px solid var(--border);border-radius:9px 9px 0 0;margin-bottom:4px}.sh-mi.new svg{color:var(--accent)}
+.sh-lb{margin:0;padding:7px 10px 5px;font:400 12.5px/1.4 var(--font-body);color:var(--text-muted)}
+.sh-mh{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}.sh-mh b{font:700 15px var(--font-display)}.sh-mh .n9-icon svg{transform:rotate(90deg)}
+.sh-st,.sh-er{margin:4px 4px 2px;padding:9px 10px;border-radius:9px;font:400 13px/1.45 var(--font-body);background:var(--surface-raised);color:var(--text-secondary)}.sh-er{border-left:3px solid var(--danger);color:var(--text-primary)}
+.sh-ld{display:grid;gap:6px;padding:6px 10px}.sh-ld i{display:block;height:34px;border-radius:8px}
+.sh-bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 12px}.sh-dr .n9-sec{margin:20px 0 0;padding:0;border:0}.sh-dr .n9-chips{margin:0 0 12px}.sh-dr h3.n9-mono{margin:0 0 10px;font-size:12.5px}
+.sh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.sh-grid.big{grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.sh-card,.sh-item{display:flex;flex-direction:column;gap:2px;min-width:0;padding:8px;border:1px solid var(--border);border-radius:12px;background:var(--surface);color:var(--text-primary);text-align:left;font-family:var(--font-body)}
+.sh-card{cursor:pointer;transition:border-color .15s,transform .15s}.sh-card:hover:not(:disabled){border-color:var(--text-primary);transform:translateY(-2px)}.sh-card:disabled{opacity:.6;cursor:default}
+.sh-card b,.sh-item b{font:600 14px/1.35 var(--font-body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sh-card small,.sh-item small{font:400 12.5px/1.4 var(--font-body);color:var(--text-muted)}
+.sh-th{display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;height:112px;margin-bottom:6px;border-radius:7px;overflow:hidden;background:#fff;color:#685F57}.big .sh-th{height:160px}.sh-th>div{width:100%;height:100%;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;overflow:hidden}.sh-th img{max-width:calc(100% - 16px);max-height:calc(100% - 16px);object-fit:contain;display:block}.sh-th svg{max-width:100%;max-height:100%}.sh-th .pj-sw{display:flex;width:100%;height:100%}.sh-th .pj-sw i{flex:1}.sh-th .pj-ph{display:grid;place-items:center;gap:4px;font-size:12px;color:#685F57}
+.sh-sk{display:block;height:176px;border-radius:12px}.sh-top{display:flex;gap:12px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin-bottom:14px}.sh-top p{margin:0;max-width:60ch}
+.sh-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.sh-parts{list-style:none;margin:10px 0 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}.sh-ph{display:flex;gap:12px;align-items:center}.sh-ph h3{margin:0}
+.sh-from{margin:8px 0;padding:9px 11px;border:1px solid var(--border);border-radius:10px;background:var(--surface);font:400 13px/1.45 var(--font-body);color:var(--text-secondary)}.sh-from p{margin:0 0 4px;font-size:13px}.sh-from p:last-child{margin:0}.sh-from a{color:var(--text-primary);text-underline-offset:3px}
+.sh-pic{display:flex;gap:10px;align-items:center;margin:4px 0}.sh-pic .sh-th{flex:none;width:72px;height:54px;margin:0;border:1px solid var(--border)}.sh-pic>div{display:flex;gap:6px;flex-wrap:wrap}
+@media(max-width:600px){.sh-dim{display:block;position:fixed;inset:0;z-index:409;background:rgba(0,0,0,.35)}.sh-menu{left:0!important;right:0;bottom:0;top:auto!important;width:auto;max-height:82vh;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:10px 10px calc(14px + env(safe-area-inset-bottom));animation-name:sh-up}.sh-mi{min-height:50px}.sh-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.sh-grid.big{grid-template-columns:1fr}}
+@keyframes sh-up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@media(prefers-reduced-motion:reduce){.sh-menu,.sh-card{animation:none;transition:none}}
+.cm-add{margin:0 0 10px}.cm-p .n9-field+.sh-pic{margin-top:-4px}.sh-pic b{flex-basis:100%;font:600 14px/1.35 var(--font-body);overflow-wrap:anywhere}
+.pso-tile.sh-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer}
+.sh-scrim{z-index:419}.n9-drawer.sh-dr{z-index:420}.fb-toasts{z-index:430}
+/* one row of tools on a laptop: the right group takes the width it needs and the title gives way */
+@media(min-width:1001px){.tv-top>.tv-tl{flex:1 1 150px}.tv-top>.tv-tr{flex:0 1 auto}}
+@media(max-width:1700px){.tv-top .sh-to,.mb-head .sh-to{display:none}}
+@media(min-width:1001px) and (max-width:1700px){.mb-head .mb-title{width:clamp(140px,15vw,340px)}}
+/* on a phone the menu sits at the bottom, so messages move to the top while it is open */
+@media(max-width:600px){body:has(.sh-menu) .fb-toasts{bottom:auto;top:12px}}

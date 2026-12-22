@@ -15,6 +15,7 @@ export function PosterPage({page,W,H,label}:{page:Page;W:number;H:number;label:s
   <rect width={W} height={H} fill={page.bg.c1}/>
   {page.objs.map(o=>{if(o.k==='rect')return <rect key={o.id} x={o.x} y={o.y} width={o.w} height={o.h} rx={o.r} fill={o.fill} opacity={o.op} stroke={o.stroke==='none'?undefined:o.stroke} strokeWidth={o.sw}/>;
    if(o.k==='ellipse')return <ellipse key={o.id} cx={o.x+o.w/2} cy={o.y+o.h/2} rx={o.w/2} ry={o.h/2} fill={o.fill} opacity={o.op}/>;
+   if(o.k==='image'&&o.src&&o.src.length<2e6)return <image key={o.id} href={o.src} x={o.x} y={o.y} width={o.w} height={o.h} opacity={o.op} preserveAspectRatio={o.fit==='contain'?'xMidYMid meet':'xMidYMid slice'}/>;
    if(o.k==='image')return <rect key={o.id} x={o.x} y={o.y} width={o.w} height={o.h} rx={o.r} fill="#9a948a" opacity={.55}/>;
    if(o.k==='poly')return null;
    const lines=(o.up?o.t.toUpperCase():o.t).split('\n').slice(0,6);const ax=o.al==='center'?o.x+o.w/2:o.al==='right'?o.x+o.w:o.x;

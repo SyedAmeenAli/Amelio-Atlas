@@ -1,5 +1,5 @@
 // Shape & Vector Lab projects: document model, persistence, SVG builders, vector primitives and grid-to-vector conversion.
-import {idbGet,idbSet,idbDel} from './io';
+import {idbGet,idbSet,idbDel,idbUpdate} from './io';
 import {Nd,node,pathD} from './pathTool';
 import {outlines} from './shapeOutline';
 import {G,blank,Sym,PatOpt,PAT_DEF,TEMPLATES,Tpl,dims,count} from './shapePresets';
@@ -44,30 +44,32 @@ export const LIGHTS:[string,Partial<O3>][]=[
  ['Minimal Ambient',{az:35,el:70,inten:.4,fill:2,rim:0,env:1.2,lcol:'#ffffff',bgc:'#F1ECE4'}]];
 // ---------- persistence
 const rd=async()=>(await idbGet<SMeta[]>(IDX))||[];
+const upd=(f:(a:SMeta[])=>SMeta[])=>idbUpdate<SMeta[]>(IDX,a=>f(a||[]));
 export const kindOf=(d:SDoc)=>d.mode==='3d'?'3D':d.src==='vector'||d.mode==='vector'?'Vector':'Grid';
 export function infoOf(d:SDoc){const{w,h}=dims(d.g);return d.mode==='3d'?`3D · ${MATS.find(m=>m.name===d.mat)?.name||'Custom'}`:d.src==='vector'||d.mode==='vector'?`Vector · ${d.vec.length} object${d.vec.length===1?'':'s'}`:`Grid · ${w} × ${h}`}
 function valid(d:any):d is SDoc{return d&&d.v===2&&Array.isArray(d.g)&&d.g.length>0&&Array.isArray(d.g[0])&&Array.isArray(d.vec)&&d.o3}
 /** Reads a saved project. The first-generation format {n,g,color,depth,o3} is migrated, never flattened. */
 export async function loadShape(id:string):Promise<SDoc|null>{
  const d=await idbGet<any>(skey(id));if(!d)return null;
- if(valid(d)){bumpVid(Math.max(0,...d.vec.map((v:VS)=>v.id)));return{...blankDoc(),...d,o3:{...D3,...d.o3},txt:{...TXT_DEF,...d.txt},pat:{...PAT_DEF,...d.pat}}}
- if(id==='legacy'&&Array.isArray(d.g)){const b=blankDoc(d.n||d.g.length);return{...b,title:'Earlier saved shape',g:d.g,color:d.color||b.color,depth:d.depth||3,o3:{...D3,...(d.o3||{})},mode:'grid'}}
- return null}
+ if(valid(d)){const ids=[...d.vec.map((v:VS)=>v.id),...(d.mods||[]).map(m=>+String(m.id).replace(/^m/,''))].filter(Number.isFinite);bumpVid(Math.max(0,...ids));if(new Set(d.vec.map(v=>v.id)).size<d.vec.length||d.vec.some(v=>!Number.isFinite(v.id)))d.vec=d.vec.map(v=>({...v,id:vid()}));/* an earlier import could leave shapes sharing an id */return{...blankDoc(),...d,o3:{...D3,...d.o3},txt:{...TXT_DEF,...d.txt},pat:{...PAT_DEF,...d.pat}}}
+ return id==='legacy'?fromFirst(d):null}
+/** Turns the first-generation format into today's. */
+export function fromFirst(d:any):SDoc|null{if(valid(d))return d;if(!Array.isArray(d?.g))return null;const b=blankDoc(d.n||d.g.length);return{...b,title:'Earlier saved shape',g:d.g,color:d.color||b.color,depth:d.depth||3,o3:{...D3,...(d.o3||{})},mode:'grid'}}
 export async function listShapes(withArchived=false):Promise<SMeta[]>{
  const a=await rd();
  if(!a.some(p=>p.id==='legacy')){const l=await idbGet<any>(LEGACY);if(l&&Array.isArray(l.g)){const n=l.n||l.g.length;a.push({id:'legacy',title:'Earlier saved shape',mode:'grid',src:'grid',info:`Grid · ${n} × ${n}`,updated:0,created:0})}}
  return a.filter(p=>withArchived||!p.archived).sort((x,y)=>y.updated-x.updated)}
 export async function saveShape(id:string,d:SDoc,title:string){
  if(id==='legacy'){id=await migrateLegacy(d,title)}
- await idbSet(skey(id),{...d,title});const a=await rd();const i=a.findIndex(x=>x.id===id);const now=Date.now();
- const m:SMeta={id,title,mode:d.mode,src:d.src,info:infoOf(d),updated:now,created:i>=0?a[i].created:now,archived:i>=0?a[i].archived:false};
- if(i>=0)a[i]=m;else a.push(m);await idbSet(IDX,a);return id}
+ await idbSet(skey(id),{...d,title});const now=Date.now();
+ await upd(a=>{const i=a.findIndex(x=>x.id===id);const m:SMeta={id,title,mode:d.mode,src:d.src,info:infoOf(d),updated:now,created:i>=0?a[i].created:now,archived:i>=0?a[i].archived:false};
+  if(i>=0)a[i]=m;else a.push(m);return a});return id}
 async function migrateLegacy(d:SDoc,title:string){const id=newId();await idbSet(skey(id),{...d,title});return id}
 export async function createShape(title:string,d:SDoc){return saveShape(newId(),d,title)}
-export async function renameShape(id:string,title:string){const a=await rd();const i=a.findIndex(x=>x.id===id);if(i>=0){a[i]={...a[i],title};await idbSet(IDX,a)}else if(id==='legacy'){const d=await loadShape('legacy');if(d)await createShape(title,d)}const d=await idbGet<any>(skey(id));if(d&&id!=='legacy')await idbSet(skey(id),{...d,title})}
-export async function archiveShape(id:string,flag:boolean){const a=await rd();const i=a.findIndex(x=>x.id===id);if(i<0)return;a[i]={...a[i],archived:flag};await idbSet(IDX,a)}
-export async function deleteShape(id:string){await idbDel(skey(id));await idbSet(IDX,(await rd()).filter(x=>x.id!==id))}
-export const cloneShape=(d:SDoc):SDoc=>({...d,g:d.g.map(r=>[...r]),vec:d.vec.map(v=>({...v,id:vid(),nodes:v.nodes?.map(n=>({...n}))})),o3:{...d.o3},mods:d.mods.map(m=>({...m,g:m.g.map(r=>[...r])}))});
+export async function renameShape(id:string,title:string){if((await rd()).some(x=>x.id===id))await upd(a=>a.map(x=>x.id===id?{...x,title}:x));else if(id==='legacy'){const d=await loadShape('legacy');if(d)await createShape(title,d)}const d=await idbGet<any>(skey(id));if(d&&id!=='legacy')await idbSet(skey(id),{...d,title})}
+export const archiveShape=(id:string,flag:boolean)=>upd(a=>a.map(x=>x.id===id?{...x,archived:flag}:x));
+export async function deleteShape(id:string){await idbDel(skey(id));await upd(a=>a.filter(x=>x.id!==id))}
+export const cloneShape=(d:SDoc):SDoc=>({...d,g:d.g.map(r=>[...r]),vec:d.vec.map(v=>({...v,id:vid(),nodes:v.nodes?.map(n=>({...n}))})),o3:{...d.o3},mods:(d.mods||[]).map(m=>({...m,id:'m'+vid(),g:m.g.map(r=>[...r])}))});
 export async function duplicateShape(id:string){const d=await loadShape(id);if(!d)return null;const m=(await listShapes(true)).find(x=>x.id===id);return createShape((m?.title||'Shape')+' copy',cloneShape(d))}
 // ---------- vector primitives (nodes in absolute 400 x 400 artboard units)
 export const ART=400;
@@ -89,12 +91,17 @@ export function gridSvg(g:G,color:string,cell=20,bg?:string){const{w,h}=dims(g);
 export function vecSvg(vec:VS[],o:{bg?:string;box?:[number,number,number,number];size?:number}={}){const b=o.box||[0,0,ART,ART];const sz=o.size||b[2];
  const body=vec.filter(s=>!s.hide).map(s=>`<path d="${shapeD(s)}" transform="translate(${+s.tx.toFixed(2)} ${+s.ty.toFixed(2)})" fill="${esc(s.fill)}" fill-rule="evenodd"${s.stroke!=='none'&&s.sw>0?` stroke="${esc(s.stroke)}" stroke-width="${s.sw}" stroke-linejoin="round"`:''}${s.op<1?` opacity="${s.op}"`:''}/>`).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${b.join(' ')}" width="${sz}" height="${sz*b[3]/b[2]}">${o.bg?`<rect x="${b[0]}" y="${b[1]}" width="${b[2]}" height="${b[3]}" fill="${esc(o.bg)}"/>`:''}${body}</svg>`}
-/** One SVG for the document's current source. */
-export const docSvg=(d:SDoc,o:{bg?:string;cell?:number}={})=>d.src==='vector'?vecSvg(d.vec,{bg:o.bg}):gridSvg(d.g,d.color,o.cell||20,o.bg);
+/** Which artwork is on screen, and so which one a flat export must contain. 3D shows the chosen source. */
+export const screenSrc=(d:SDoc):'grid'|'vector'=>d.mode==='vector'&&d.vec.length?'vector':d.mode==='grid'&&count(d.g)?'grid':d.src;
+/** Drawing in a mode makes that artwork the project's source. */
+export function followSrc(prev:SDoc,d:SDoc):SDoc{if(d.src!==prev.src&&d.vec===prev.vec&&d.g===prev.g)return d;
+ const src=d.mode==='vector'&&d.vec!==prev.vec&&d.vec.length?'vector':d.mode==='grid'&&d.g!==prev.g&&count(d.g)?'grid':d.src;return src===d.src?d:{...d,src}}
+/** One SVG for the artwork on screen. */
+export const docSvg=(d:SDoc,o:{bg?:string;cell?:number}={})=>screenSrc(d)==='vector'?vecSvg(d.vec,{bg:o.bg}):gridSvg(d.g,d.color,o.cell||20,o.bg);
 /** A small preview. 3D projects show the shape with a stacked depth effect so they read differently from flat ones. */
 export function thumbSvg(d:SDoc,px=160):string{
  const bg=d.mode==='3d'?d.o3.bgc:d.bg;
- if(d.src==='vector'&&d.vec.length)return vecSvg(d.vec,{bg,size:px});
+ if(screenSrc(d)==='vector'&&d.vec.length)return vecSvg(d.vec,{bg,size:px});
  const{w,h}=dims(d.g);const cell=Math.max(1,Math.floor(px/Math.max(w,h)));const W=w*cell,H=h*cell;
  if(d.mode==='3d'){const p=gridPaths(d.g,cell);const layers=Array.from({length:8},(_,i)=>`<path transform="translate(${i*cell*.12} ${-i*cell*.12})" fill="${i===7?esc(d.mcol||MATS.find(m=>m.name===d.mat)?.col||d.color):'#00000022'}" d="${p}"/>`).join('');return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-cell} ${-cell} ${W+2*cell} ${H+2*cell}" width="${px}" height="${px*(H+2*cell)/(W+2*cell)}"><rect x="${-cell}" y="${-cell}" width="100%" height="100%" fill="${esc(bg)}"/>${layers}</svg>`}
  return gridSvg(d.g,d.color,cell,bg)}

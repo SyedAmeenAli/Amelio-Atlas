@@ -1,3 +1,4 @@
+import {keep} from '../lib/ls';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import Icon from './Icons';
 // A flat 2D infinite canvas for references. Everything is axis-aligned and unrotated (no perspective, no depth).
@@ -10,7 +11,7 @@ type Pl={x:number;y:number;w:number;h:number;cl:number};
 const CW=200,G=12,PK='atlas.canvas.pos';
 const hash=(s:string)=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0)/4294967296};
 const clamp=(n:number,a:number,b:number)=>Math.min(b,Math.max(a,n));
-const TOP:[string,string][]=[['type','Typography & lettering'],['brand','Branding & identity'],['poster','Posters & editorial'],['arch','Architecture & materials'],['ui','UI & digital'],['making','Image-making, pattern & texture'],['motion','Motion & 3D'],['principles','AMELIO design principles'],['review','Needs classification']];
+const TOP:[string,string][]=[['type','Typography & lettering'],['brand','Branding & identity'],['poster','Posters & editorial'],['arch','Architecture & materials'],['ui','UI & digital'],['making','Image-making, pattern & texture'],['motion','Motion & 3D'],['principles','AMELIO design principles'],['review','More matches']];
 const CK='atlas.canvas.cam3';
 const rd=():Record<string,[number,number]>=>{try{return JSON.parse(localStorage.getItem(PK)||'{}')}catch{return{}}};
 export type CanvasApi={zoomIn:()=>void;zoomOut:()=>void;fit:()=>void;reset:()=>void};
@@ -18,7 +19,7 @@ export default function GalleryCanvas({items,onOpen,onSave,onMore,onBad,busy,don
  const box=useRef<HTMLDivElement>(null);const[size,setSize]=useState({w:900,h:560});const[v,setV]=useState({x:40,y:20,k:.8});const vr=useRef(v);vr.current=v;
  const[pos,setPos]=useState(rd);const fitted=useRef(false);const[mm,setMm]=useState(true);const[mmBig,setMmBig]=useState(false);
  const mini=useRef<HTMLCanvasElement>(null);
- useEffect(()=>{localStorage.setItem(PK,JSON.stringify(pos))},[pos]);
+ useEffect(()=>{keep(PK,pos)},[pos]);
  useEffect(()=>{const el=box.current;if(!el)return;const ro=new ResizeObserver(()=>setSize({w:el.clientWidth,h:el.clientHeight}));ro.observe(el);setSize({w:el.clientWidth,h:el.clientHeight});return()=>ro.disconnect()},[]);
   // Tile model. `tile` = {pl: position of each reference inside one tile, TW, TH}. Column heights are equalised by a small crop so the tile joins itself.
  const tile=useMemo(()=>{const groups=new Map<string,CItem[]>();for(const it of items){const k=it.topic||'review';(groups.get(k)||groups.set(k,[]).get(k)!).push(it)}
@@ -34,7 +35,7 @@ export default function GalleryCanvas({items,onOpen,onSave,onMore,onBad,busy,don
  // First camera: close to 100% so pins read clearly, starting just inside the tile.
  const initCam=useCallback(()=>({k:size.w<700?.62:.9,x:Math.round(size.w<700?10:20),y:16}),[size.w]);
  useEffect(()=>{if(!fitted.current&&items.length>=8&&size.w>100){fitted.current=true;let c=null as null|{x:number;y:number;k:number};try{c=JSON.parse(localStorage.getItem(CK)||'null')}catch{}const ok=c&&isFinite(c.x+c.y+c.k)&&c.k>=.15&&c.k<=4;setV(ok?c!:initCam())}},[items.length,size.w,initCam]);
- useEffect(()=>{const t=setTimeout(()=>{if(fitted.current)try{localStorage.setItem(CK,JSON.stringify(v))}catch{}},400);return()=>clearTimeout(t)},[v]);
+ useEffect(()=>{const t=setTimeout(()=>{if(fitted.current)try{keep(CK,v)}catch{}},400);return()=>clearTimeout(t)},[v]);
  const zoomAt=useCallback((cx:number,cy:number,nk:number)=>setV(o=>{const k=clamp(nk,.15,4);const r=k/o.k;return{k,x:cx-(cx-o.x)*r,y:cy-(cy-o.y)*r}}),[]);
  const zoomC=(f:number)=>zoomAt(size.w/2,size.h/2,vr.current.k*f);
  apiRef.current={zoomIn:()=>zoomC(1.25),zoomOut:()=>zoomC(1/1.25),fit:()=>fit(),reset:()=>setV(initCam())};

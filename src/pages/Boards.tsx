@@ -1,3 +1,4 @@
+import {getCols,setCols} from '../lib/collections';import {keep} from '../lib/ls';
 import {useEffect,useMemo,useState} from 'react';
 import {loadPages,Page,thumb} from '../lib/data';
 import {CBOARDS,BMETA,BCATS,BREVIEWED,CBoard} from '../lib/curated';
@@ -5,7 +6,7 @@ import {LESSONS} from '../lib/lessons';
 import {TRENDS} from '../lib/trends';
 import {CASES} from '../lib/cases';
 // Curated Boards: editor-selected visual essays from the AMELIO encyclopedia (own work). Read-only for visitors; "Copy to my Collections" duplicates references, never the board.
-const FK='atlas.boardfav',BK='atlas.boards',PAGE=6;
+const FK='atlas.boardfav',PAGE=6;
 const rd=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)||'')??d}catch{return d}};
 function Cover({b,big}:{b:CBoard;big?:boolean}){const m=BMETA[b.id];const ps=[m.lead,...b.pages.filter(p=>p!==m.lead)];
  const I=(n:number,k:number)=><img key={k} src={thumb(n)} alt="" loading="lazy"/>;
@@ -15,16 +16,16 @@ function Cover({b,big}:{b:CBoard;big?:boolean}){const m=BMETA[b.id];const ps=[m.
  return <div className="bd-cv strip">{ps.slice(0,big?5:3).map(I)}</div>}
 export default function Boards({id}:{id?:string}){
  const[pages,setPages]=useState<Page[]>([]);const[fav,setFav]=useState<string[]>(()=>rd(FK,[]));const[cat,setCat]=useState('All boards');const[q,setQ]=useState('');const[sort,setSort]=useState('editor');const[n,setN]=useState(PAGE);const[msg,setMsg]=useState('');const[dest,setDest]=useState('');const[newName,setNewName]=useState('');
- useEffect(()=>{loadPages().then(setPages)},[]);useEffect(()=>{localStorage.setItem(FK,JSON.stringify(fav))},[fav]);
+ useEffect(()=>{loadPages().then(setPages)},[]);useEffect(()=>{keep(FK,fav)},[fav]);
  const by=(p:number)=>pages.find(x=>x.pdfPage===p);const toggle=(i:string)=>setFav(f=>f.includes(i)?f.filter(x=>x!==i):[...f,i]);
  const b=CBOARDS.find(x=>x.id===id);
- const cols=Object.keys(rd<Record<string,any[]>>(BK,{}));
- const copy=(b:CBoard,target:string)=>{const name=target.trim()||b.title;const bs=rd<Record<string,any[]>>(BK,{});const cur=bs[name]||[];const ids=new Set(cur.map((x:any)=>x.id));
+ const cols=Object.keys(getCols());
+ const copy=(b:CBoard,target:string)=>{const name=target.trim()||b.title;const bs=getCols();const cur=bs[name]||[];const ids=new Set(cur.map((x:any)=>x.id));
   const add=b.pages.filter(p=>!ids.has('bk:'+p)).map(p=>({id:'bk:'+p,kind:'AMELIO',title:by(p)?.title||'Page '+p,creator:'AMELIO Design Encyclopedia',license:'Own work',licenseUrl:'',source:'#/book/'+p,thumb:thumb(p),w:70,h:100,at:Date.now()}));
-  bs[name]=[...cur,...add];localStorage.setItem(BK,JSON.stringify(bs));const skip=b.pages.length-add.length;
+  bs[name]=[...cur,...add];setCols(bs);const skip=b.pages.length-add.length;
   setMsg(`Copied ${add.length} reference${add.length===1?'':'s'} into “${name}”${skip?` (${skip} already there, skipped)`:''}. The board itself is unchanged.`);setDest(name)};
- const saveOne=(p:number)=>{const bs=rd<Record<string,any[]>>(BK,{});const name='Moodboard';const cur=bs[name]||[];if(cur.some((x:any)=>x.id==='bk:'+p)){setMsg('Already in “Moodboard”.');return}
-  bs[name]=[...cur,{id:'bk:'+p,kind:'AMELIO',title:by(p)?.title||'Page '+p,creator:'AMELIO Design Encyclopedia',license:'Own work',licenseUrl:'',source:'#/book/'+p,thumb:thumb(p),w:70,h:100,at:Date.now()}];localStorage.setItem(BK,JSON.stringify(bs));setMsg('Saved to “Moodboard”.')};
+ const saveOne=(p:number)=>{const bs=getCols();const name='Moodboard';const cur=bs[name]||[];if(cur.some((x:any)=>x.id==='bk:'+p)){setMsg('Already in “Moodboard”.');return}
+  bs[name]=[...cur,{id:'bk:'+p,kind:'AMELIO',title:by(p)?.title||'Page '+p,creator:'AMELIO Design Encyclopedia',license:'Own work',licenseUrl:'',source:'#/book/'+p,thumb:thumb(p),w:70,h:100,at:Date.now()}];setCols(bs);setMsg('Saved to “Moodboard”.')};
  const ql=q.trim().toLowerCase();
  const list=useMemo(()=>{let l=CBOARDS.filter(x=>cat==='All boards'||BMETA[x.id].cat===cat).filter(x=>!ql||(x.title+' '+x.blurb+' '+BMETA[x.id].intro+' '+BMETA[x.id].tags.join(' ')+' '+x.pages.map(p=>by(p)?.title||'').join(' ')).toLowerCase().includes(ql));
   if(sort==='az')l=[...l].sort((a,b)=>a.title.localeCompare(b.title));else if(sort==='refs')l=[...l].sort((a,b)=>b.pages.length-a.pages.length);return l},[cat,ql,sort,pages]);

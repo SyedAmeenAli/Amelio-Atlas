@@ -12,6 +12,8 @@ async function svgOf(o:ExOpts,pg:Page,ow:number,oh:number){const{W,H,preset,blee
  const ext=(x:O):O=>{if(!b||(x.k!=='rect'&&x.k!=='image')||x.rot%360!==0)return x;let{x:px,y:py,w,h}=x;const e=.5;if(px<=e){w+=px+b;px=-b}if(px+w>=W-e){w=W+b-px}if(py<=e){h+=py+b;py=-b}if(py+h>=H-e){h=H+b-py}return{...x,x:px,y:py,w,h}};
  const objs=await Promise.all(pg.objs.map(async x=>ext(x.k==='image'&&x.src?{...x,src:await toDataUrl(x.src)}:x)));const p2={...pg,objs};const fonts=[...new Set(objs.filter(x=>x.k==='text'&&!x.hide).map(x=>x.font))];await Promise.all(fonts.map(loadFont));const css=await embedCss(fonts);const{renderToStaticMarkup}=await import('react-dom/server');
  return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox="${M?`${-M} ${-M} ${W+2*M} ${H+2*M}`:`0 0 ${W} ${H}`}" width="${ow}" height="${oh}">${css?`<style>${css}</style>`:''}${M?`<rect x="${-M}" y="${-M}" width="${W+2*M}" height="${H+2*M}" fill="#fff"/>`:''}${b?`<rect x="${-b}" y="${-b}" width="${W+2*b}" height="${H+2*b}" fill="${pg.bg.grad?'url(#eg)':pg.bg.c1}"/>`:''}${renderToStaticMarkup(<Body page={p2} W={W} H={H} idp="e"/>)}${marks&&M?cropMarks(W,H,off,6*upm,.5/72*25.4*upm):''}</svg>`}
+/** One page as an SVG with its fonts and pictures inside, at the size of the page. */
+export const pageSvg=(d:{w:number;h:number},pg:Page)=>svgOf({W:d.w,H:d.h,pages:[pg],idx:[0],fmt:'svg',dpi:96,sc:1,q:1,bleed:0,marks:false,name:''},pg,d.w,d.h);
 /** Runs one export and returns a plain-language result message. Throws on failure. */
 export async function exportDoc(o:ExOpts):Promise<string>{
  const{W,H,preset,fmt,dpi,sc,q,bleed,marks,idx}=o;const{M,upm}=geoM(W,preset,bleed,marks);const Mx=M;

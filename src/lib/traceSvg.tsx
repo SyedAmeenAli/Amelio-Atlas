@@ -3,11 +3,15 @@ import React from 'react';
 import {A} from './data';
 import {b64} from './io';
 import {pathD} from './pathTool';
-import {Layer,Obj,Project,boxOf,polyPts,slug,blobToDataUrl,getAssetBlob,Ref} from './trace';
+import {Layer,Obj,Project,boxOf,polyPts,setTextWidth,slug,blobToDataUrl,getAssetBlob,Ref} from './trace';
 
-const loaded=new Set<string>();
+const loaded=new Map<string,Promise<void>>(),ready=new Set<string>();
 export const fontOf=(slug:string)=>A.fonts.find(f=>f.slug===slug);
-export async function loadFont(s:string){const f=fontOf(s);if(!f||loaded.has(s))return;loaded.add(s);for(const file of f.files){const w=f.variable?'100 900':file.match(/-(\d+)-normal/)?.[1]||'400';const ff=new FontFace(f.name,`url(./fonts/${file})`,{weight:w});await ff.load();document.fonts.add(ff)}}
+export function loadFont(s:string):Promise<void>{const f=fontOf(s);if(!f)return Promise.resolve();let q=loaded.get(s);if(!q){q=(async()=>{for(const file of f.files){const w=f.variable?'100 900':file.match(/-(\d+)-normal/)?.[1]||'400';const ff=new FontFace(f.name,`url(./fonts/${file})`,{weight:w});await ff.load();document.fonts.add(ff)}ready.add(s)})();loaded.set(s,q);q.catch(()=>loaded.delete(s))}return q}
+// Text is measured as SVG text, the way the canvas draws it, so the selection box and the X, Y, W, H fields match what you see. (Some fonts change shape with size, so it is measured at the real size.)
+const widths=new Map<string,number>();let ruler:SVGTextElement|null=null;const NS='http://www.w3.org/2000/svg';
+const theRuler=()=>{if(!ruler){const s=document.createElementNS(NS,'svg');s.setAttribute('aria-hidden','true');s.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;overflow:hidden;visibility:hidden;pointer-events:none';ruler=document.createElementNS(NS,'text');s.append(ruler);document.body.append(s)}return ruler};
+setTextWidth(o=>{if(!ready.has(o.font))return null;const k=o.font+'|'+o.fw+'|'+o.fs+'|'+o.ls+'|'+o.t;let w=widths.get(k);if(w==null){const r=theRuler();if(typeof r.getComputedTextLength!=='function')return null;r.setAttribute('font-family',`'${fontOf(o.font)?.name}'`);r.setAttribute('font-size',String(o.fs));r.setAttribute('font-weight',String(o.fw));r.setAttribute('letter-spacing',String(o.ls));r.textContent=o.t;w=r.getComputedTextLength();if(widths.size>500)widths.clear();widths.set(k,w)}return w});
 async function fontCss(slugs:string[]){let css='';for(const s of slugs){const f=fontOf(s);if(!f)continue;await loadFont(s);for(const file of f.files){const w=f.variable?'100 900':file.match(/-(\d+)-normal/)?.[1]||'400';css+=`@font-face{font-family:'${f.name}';font-weight:${w};src:url(data:font/woff2;base64,${await b64('./fonts/'+file)}) format('woff2')}`}}return css}
 
 const dashOf=(o:Obj)=>o.dash==='dash'?`${o.sw*3} ${o.sw*2}`:o.dash==='dot'?`0.01 ${o.sw*2}`:undefined;
@@ -30,7 +34,7 @@ export const refImage=(l:Layer,href:string)=>{const r=l.ref!;return <image href=
 export type ExportOpts={layers:string[];crop?:boolean;bg?:string|null;scale?:number;mono?:'black'|'white'};
 export const monoObj=(o:Obj,c:string):Obj=>({...o,fill:o.fill==='none'?'none':c,stroke:o.stroke==='none'?'none':c});
 export function artBounds(p:Project,ids:string[]){let x1=1e9,y1=1e9,x2=-1e9,y2=-1e9;for(const l of p.layers){if(!ids.includes(l.id))continue;if(l.ref){const r=l.ref;const a=r.rot*Math.PI/180;const w=Math.abs(r.w*Math.cos(a))+Math.abs(r.h*Math.sin(a)),h=Math.abs(r.w*Math.sin(a))+Math.abs(r.h*Math.cos(a));x1=Math.min(x1,r.x-w/2);x2=Math.max(x2,r.x+w/2);y1=Math.min(y1,r.y-h/2);y2=Math.max(y2,r.y+h/2)}
-  for(const o of p.objs.filter(q=>q.layer===l.id)){const b=boxOf(o);const pad=(o.stroke!=='none'?o.sw/2:0)+(o.k==='path'?0:0);const m=o.k==='path'?0:Math.hypot(b.w,b.h)/2-Math.max(b.w,b.h)/2;x1=Math.min(x1,b.cx-b.w/2-pad-m);x2=Math.max(x2,b.cx+b.w/2+pad+m);y1=Math.min(y1,b.cy-b.h/2-pad-m);y2=Math.max(y2,b.cy+b.h/2+pad+m)}}
+  for(const o of p.objs.filter(q=>q.layer===l.id)){const b=boxOf(o);const pad=(o.stroke!=='none'?o.sw/2:0)+(o.k==='text'?o.fs*.08:0);const a=o.k==='path'?0:o.rot*Math.PI/180,c=Math.abs(Math.cos(a)),s=Math.abs(Math.sin(a));const w=(b.w*c+b.h*s)/2+pad,h=(b.w*s+b.h*c)/2+pad;x1=Math.min(x1,b.cx-w);x2=Math.max(x2,b.cx+w);y1=Math.min(y1,b.cy-h);y2=Math.max(y2,b.cy+h)}}
  return x1>x2?null:{x:Math.floor(x1),y:Math.floor(y1),w:Math.ceil(x2-x1),h:Math.ceil(y2-y1)}}
 
 /** Clean SVG of the chosen layers only. Guides and the preview background are never included; reference images only when their layer is chosen. */

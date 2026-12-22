@@ -1,3 +1,4 @@
+import {keep} from '../lib/ls';
 import {useEffect,useMemo,useState} from 'react';
 import {TRENDS,REVIEWED} from '../lib/trends';
 import {TMETA} from '../lib/trends2';
@@ -11,7 +12,7 @@ const tags:Record<string,string>={Historical:'#874332',Established:'#17493D','Co
 export default function Trends({id}:{id?:string}){
  const[cat,setCat]=useState('All');const[q,setQ]=useState('');const[sort,setSort]=useState('az');const[st,setSt]=useState('All');const[pg,setPg]=useState(1);const[adv,setAdv]=useState(false);
  const[view,setView]=useState<V>(()=>{const v=localStorage.getItem(RK);return (VIEWS as readonly string[]).includes(v||'')?v as V:'grid'});
- useEffect(()=>{localStorage.setItem(RK,view)},[view]);useEffect(()=>{setPg(1)},[cat,q,sort,st,view]);
+ useEffect(()=>{keep(RK,view)},[view]);useEffect(()=>{setPg(1)},[cat,q,sort,st,view]);
  const t=TRENDS.find(x=>x.id===id);
  const cats=useMemo(()=>['All',...Array.from(new Set(TRENDS.map(x=>x.cat)))],[]);
  const list=useMemo(()=>{const ql=q.trim().toLowerCase();let l=TRENDS.filter(x=>(cat==='All'||x.cat===cat)&&(st==='All'||TMETA[x.id]?.st===st)&&(!ql||(x.title+' '+x.blurb+' '+x.cat+' '+x.period+' '+x.observed.join(' ')).toLowerCase().includes(ql)));

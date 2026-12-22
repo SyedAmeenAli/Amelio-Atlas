@@ -1,3 +1,4 @@
+import {keep} from './ls';
 // Theme: Light / Dark / System, persisted in localStorage 'atlas.theme'. index.html applies it before first paint.
 export type Mode='light'|'dark'|'system';
 const K='atlas.theme';
@@ -10,7 +11,7 @@ const subs=new Set<(m:Mode)=>void>();
 // One global store: every component that shows the theme subscribes here, so the rail pill, Home and any other control never disagree.
 export const subscribeMode=(f:(m:Mode)=>void)=>{subs.add(f);return()=>{subs.delete(f)}};// the newest request wins even if an earlier view transition has not run its callback yet
 export function applyMode(m:Mode,origin?:{x:number;y:number},persist=true){
- if(persist)localStorage.setItem(K,m);
+ if(persist)keep(K,m);
  latest=m;subs.forEach(f=>f(m));
  const e=document.documentElement;const same=resolve(m)===e.dataset.theme;
  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const vt=(document as any).startViewTransition;

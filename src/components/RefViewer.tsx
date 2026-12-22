@@ -1,4 +1,6 @@
 import {useEffect,useRef,useState} from 'react';
+import SendTo from './SendTo';
+import {workFromFile} from '../lib/sendWork';
 // The one Gallery reference viewer: a centred dialog over the Gallery. It never resizes the canvas behind it.
 // Image on the left (always object-fit: contain, so portrait pages and wide posters keep their shape), details on the right.
 // Focus moves in, Tab is trapped, Escape closes, focus returns to the card that opened it.
@@ -10,7 +12,7 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
  useEffect(()=>{const prev=document.activeElement as HTMLElement|null;const id=c.id;document.documentElement.classList.add('rv-lock');closeBtn.current?.focus();
   return()=>{document.documentElement.classList.remove('rv-lock');const back=prev&&document.contains(prev)?prev:document.querySelector<HTMLElement>('[data-card="'+CSS.escape(id)+'"] .gcv-i');back?.focus({preventScroll:true})}},[]);// eslint-disable-line
  useEffect(()=>{setBad(false)},[c.id]);
- useEffect(()=>{const k=(e:KeyboardEvent)=>{
+ useEffect(()=>{const k=(e:KeyboardEvent)=>{if(document.querySelector('.sh-menu'))return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();onClose();return}
   if(e.key==='ArrowLeft'&&!(e.target as HTMLElement).closest('input,select,textarea')){e.preventDefault();onStep(-1)}
   if(e.key==='ArrowRight'&&!(e.target as HTMLElement).closest('input,select,textarea')){e.preventDefault();onStep(1)}
@@ -19,6 +21,8 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
  const book=c.src==='book';const big=book?c.thumb.replace('./thumbs/','./pages/'):c.src==='wikimedia'?c.thumb.replace(/\/(\d+)px-/,'/1200px-'):(c.full||c.thumb);
  const credit=book?`"${c.title}", AMELIO Design Encyclopedia (AMELIO original work). ${location.origin+location.pathname}#${c.href||''}`:`"${c.title}" by ${c.creator}, ${c.license}${c.licenseUrl?' ('+c.licenseUrl+')':''}. Source: ${c.source}`;
  const link=book?location.origin+location.pathname+'#'+(c.href||''):c.source;
+ /** a copy for a studio; the maker and the licence travel in its name */
+ const copy=async()=>{const b=await fetch(bad?c.thumb:big,{credentials:'omit'}).then(r=>r.ok?r.blob():null).catch(()=>null);if(!b)throw new Error('The website that holds this picture does not allow copies. Open the original source and download it there.');const w=await workFromFile(new File([b],'reference',{type:b.type}));return{...w,name:book?c.title:`${c.title.slice(0,40)} (${c.creator}, ${c.license})`}};
  const tags=[c.topicLabel,...(c.tags||[]).filter(t=>t&&t.length<24).slice(0,6)].filter(Boolean) as string[];
  const lic=book?'AMELIO original work':c.license;
  return <div className="rv-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
@@ -45,7 +49,7 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
     <div className="rv-act">{book?<a className="rv-btn" href={'#'+c.href} onClick={onClose}>Open book page</a>:<a className="rv-btn" href={c.source} target="_blank" rel="noreferrer noopener">Open original source</a>}
      <button className="rv-btn" onClick={()=>{navigator.clipboard?.writeText(link);flash('Link copied')}}>Copy link</button>
      <button className="rv-btn" onClick={()=>{navigator.clipboard?.writeText(credit);flash('Credit copied')}}>Copy credit</button>
-     <button className="rv-btn" onClick={onMoreLike}>More like this</button></div>
+     <SendTo studio="Moodboard" get={copy} cls="rv-btn" part="this picture. Check its licence before you publish it"/><button className="rv-btn" onClick={onMoreLike}>More like this</button></div>
     {related.length>0&&<div className="rv-rel"><h3>Related references</h3><div>{related.map(r=><button key={r.id} onClick={()=>onOpenRelated(r)} aria-label={'Open '+r.title}><img src={r.thumb} alt="" loading="lazy"/></button>)}</div></div>}
     <p className="rv-note rv-use">Study this for composition, colour and type. Reuse the file itself only if its licence allows it.{tools.length>0&&<> Try it in: {tools.map(([to,l],i)=><span key={to}>{i>0&&', '}<a href={'#'+to} onClick={onClose}>{l}</a></span>)}.</>}</p>
    </div>

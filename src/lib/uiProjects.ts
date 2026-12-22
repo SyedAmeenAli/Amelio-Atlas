@@ -1,4 +1,4 @@
-import {idbGet,idbSet,idbDel} from './io';
+import {idbGet,idbSet,idbDel,idbUpdate} from './io';
 import {ACCENTS,Block,Theme,Al,Props,VPS,comp} from './uiKit';
 import {TPLS,B,bump} from './uiTemplates';
 // UI / UX Studio projects. Each project payload lives under its own IndexedDB key; the index holds small metadata only.
@@ -17,9 +17,11 @@ export async function listProjects():Promise<UProj[]>{
  const a=await rd();
  if(!a.some(p=>p.id==='legacy')){const l=await idbGet<any>(LEGACY);if(l){const fs:FrameD[]=Array.isArray(l.frames)?l.frames:[];a.push({id:'legacy',title:'Earlier saved project',updated:0,created:0,screens:fs.length||1,links:countLinks(fs)})}}
  return a.sort((x,y)=>y.updated-x.updated)}
-export async function putMeta(p:UProj){const a=(await rd()).filter(x=>x.id!==p.id);a.push(p);await idbSet(IDX,a)}
-export async function renameProject(id:string,title:string){const a=await rd();const i=a.findIndex(x=>x.id===id);if(i<0){if(id==='legacy')a.push({id,title,updated:0,created:0,screens:1,links:0});else return}else a[i]={...a[i],title};await idbSet(IDX,a);const p=await idbGet<UPay>(pkey(id));if(p)await idbSet(pkey(id),{...p,title})}
-export async function deleteProject(id:string){await idbDel(pkey(id));await idbSet(IDX,(await rd()).filter(x=>x.id!==id))}
+const upd=(f:(a:UProj[])=>UProj[])=>idbUpdate<UProj[]>(IDX,a=>f(a||[]));
+/** Adds or updates one entry. The day a project was created never changes once it is known. */
+export const putMeta=(p:UProj)=>upd(a=>{const old=a.find(x=>x.id===p.id);return[...a.filter(x=>x.id!==p.id),{...p,created:old?old.created:p.created}]});
+export async function renameProject(id:string,title:string){await upd(a=>{const i=a.findIndex(x=>x.id===id);if(i<0){if(id==='legacy')a.push({id,title,updated:0,created:0,screens:1,links:0})}else a[i]={...a[i],title};return a});const p=await idbGet<UPay>(pkey(id));if(p)await idbSet(pkey(id),{...p,title})}
+export async function deleteProject(id:string){await idbDel(pkey(id));await upd(a=>a.filter(x=>x.id!==id))}
 export const loadPay=(id:string)=>idbGet<any>(pkey(id));
 export const savePay=(id:string,p:UPay)=>idbSet(pkey(id),p);
 export async function duplicateProject(id:string):Promise<string|null>{

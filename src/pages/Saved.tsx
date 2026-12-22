@@ -1,7 +1,8 @@
+import {setCols} from '../lib/collections';
 import {useEffect,useMemo,useState} from 'react';
 import {A,getStore,setStore,thumb} from '../lib/data';
 import {byKey} from '../lib/templateCatalog';import {Prev} from './Templates';import {Lazy} from '../components/Previews';
-import {SItem,SType,TYPE_LABEL,TYPE_TABS,FX,TF,GF,RN,BK,boardsOf,loadPresets,newPid,removeSaved,restoreSaved,resNotes,termFavs,tplFavs,useSaved,FxPreset} from '../lib/savedLib';
+import {SItem,SType,TYPE_LABEL,TYPE_TABS,FX,TF,GF,RN,boardsOf,loadPresets,newPid,removeSaved,restoreSaved,resNotes,termFavs,tplFavs,useSaved,FxPreset} from '../lib/savedLib';
 import {daysLeft,emptyTrash,takeTrash,useTrash} from '../lib/trash';
 import {confirmDialog,toast} from '../lib/feedback';
 import {loadFont} from '../lib/pack';
@@ -38,7 +39,7 @@ function plan(raw:any):Plan{
   setStore({bookmarks:[...s.bookmarks,...nPg],resBookmarks:[...s.resBookmarks,...nRs],palettes:[...s.palettes,...nPal],pairs:[...s.pairs,...nPr]});
   const w=(k:string,v:unknown)=>{localStorage.setItem(k,JSON.stringify(v))};
   if(nFx.length)w(FX,[...nFx,...loadPresets()]);if(nTf.length)w(TF,[...tplFavs(),...nTf]);if(nGf.length)w(GF,[...termFavs(),...nGf]);if(nRn.length)w(RN,{...curN,...Object.fromEntries(nRn.map(k=>[k,rn[k]]))});
-  if(nRef){const b={...curB};for(const[k,l]of Object.entries(refAdd))b[k]=[...(b[k]||[]),...l];w(BK,b)}
+  if(nRef){const b={...curB};for(const[k,l]of Object.entries(refAdd))b[k]=[...(b[k]||[]),...l];setCols(b)}
   window.dispatchEvent(new Event('atlas-store'))}}}
 export default function Saved(){
  const{items,ready}=useSaved();const trash=useTrash('saved');const[tab,setTab]=useState<SType|'all'>('all');const[q,setQ]=useState('');const[sort,setSort]=useState<'recent'|'az'|'type'>('recent');const[tpl,setTpl]=useState<Record<string,string>>({});const[err,setErr]=useState('');

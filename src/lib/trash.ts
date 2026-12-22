@@ -1,4 +1,5 @@
 import {idbGet,idbSet} from './io';
+import {onRemote} from './tabs';
 // Recently deleted: one store for everything the user moves to Trash (projects, decks, saved items).
 // Payloads are full snapshots so "Restore" and "Undo" bring back the exact item. Kept for RETAIN_DAYS, then removed.
 export type TrashScope='project'|'saved'|'deck';
@@ -7,6 +8,9 @@ export const RETAIN_DAYS=30;
 const K='atlas-trash';
 let cache:TrashItem[]|null=null;
 const emit=()=>window.dispatchEvent(new Event('atlas-trash'));
+/** Forgets the copy in memory, so the next read comes from storage. */
+export const refreshTrash=()=>{cache=null;emit()};
+onRemote(K,refreshTrash);
 async function load():Promise<TrashItem[]>{
  if(cache)return cache;
  const a=(await idbGet<TrashItem[]>(K).catch(()=>undefined))||[];const lim=Date.now()-RETAIN_DAYS*864e5;

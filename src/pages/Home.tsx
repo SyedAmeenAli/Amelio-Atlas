@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type ReactElement} from 'react';import {A,loadPages,Page,thumb,TOTAL} from '../lib/data';
-import {LESSONS} from '../lib/lessons';import {CASES} from '../lib/cases';import {CBOARDS} from '../lib/curated';import {GROUPS,MORE} from '../lib/nav';import {WORK} from '../lib/work';
+import {LESSONS,LESSON_TOTAL} from '../lib/lessons';import {CASES} from '../lib/cases';import {CBOARDS} from '../lib/curated';import {GROUPS,MORE} from '../lib/nav';import {WORK} from '../lib/work';
 import {Collage,Binoculars,Books,PenNib,Wave,Archive,Wheel,GridDiagram,Sheets,Tote,MoonDunes,Arrow,Burst,GlobeIcon} from '../components/HomeArt';
 import '../home.css';
 // Editorial homepage. Every number comes from data; every link goes to a route that exists. Photo credits are in ASSET_SOURCES.md and in the footer credits.
@@ -21,7 +21,7 @@ export default function Home({openSearch}:{openSearch:()=>void}){
  useEffect(()=>{loadPages().then(setPages)},[]);
  const by=(n:number)=>pages.find(p=>p.pdfPage===n);
  const work=WORK.length?WORK.slice(0,3).map(w=>({key:w.title,img:w.img,date:w.date,title:w.title,cat:w.category,to:w.to,alt:w.title})):['brand','poster','web'].map(id=>{const ps=CBOARDS.find(b=>b.id===id)!.pages;return ps.find(n=>{const t=by(n)?.title||'';return t.length>0&&t.length<=32&&!/\b(and|vs|of|the|a|for|to)$/i.test(t)})||ps[0]}).map(n=>({key:'p'+n,img:thumb(n),date:'Book · p. '+String(n).padStart(3,'0'),title:by(n)?.title||'Page '+n,cat:by(n)?.section||'Book',to:'/book/'+n,alt:'Page '+n+' of the AMELIO Design Encyclopedia'}));
- const stats:[number,string][]=[[LESSONS.length,'Lessons'],[CASES.length,'Case studies'],[A.fonts.length,'Open fonts'],[TOTAL,'Book pages']];
+ const stats:[number,string][]=[[LESSON_TOTAL,'Lessons'],[CASES.length,'Case studies'],[A.fonts.length,'Open fonts'],[TOTAL,'Book pages']];
  const pad=(n:number)=>String(n).padStart(2,'0');
  return <div className="hp">
   <main id="main">

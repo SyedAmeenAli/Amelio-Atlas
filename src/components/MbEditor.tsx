@@ -2,13 +2,17 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {softDelete} from '../lib/projectsHub';
 import {createPortal} from 'react-dom';
-import {ADD_MENU,Draft,ItemDialog,Modal,previewItem} from './MbDialogs';
-import {ItemView} from './MbItems';
-import {Board,Decision,Item,Kind,TYPES,addItem,arrange,boardJSON,credits,deleteBoard,duplicateBoard,getBoard,hslStr,inkOn,patchBoard,retrySave,rgbStr,uid,useMB} from '../lib/moodboard';
+import {ADD_MENU,Draft,ItemDialog,Modal,TagInput,previewItem} from './MbDialogs';
+import {ItemStill,ItemView} from './MbItems';
+import SendTo from './SendTo';
+import FromWork,{FromSource} from './FromWork';
+import {Work,mimeOf} from '../lib/shelf';
+import {forDesign,moodItem} from '../lib/sendWork';
+import {Board,Decision,Item,Kind,TYPES,addItem,arrange,boardJSON,copyItems,credits,deleteBoard,duplicateBoard,getBoard,hslStr,inkOn,patchBoard,retrySave,rgbStr,uid,useMB} from '../lib/moodboard';
 import {ratio,grade} from '../lib/colour';
 import {boardPng} from '../lib/mbExport';
 import {download} from '../lib/io';
-import {getAsset} from '../lib/moodboard';
+import {getAsset,saveAsset} from '../lib/moodboard';
 import {setHandoff} from '../lib/trace';
 
 const KIND_LABEL:Record<string,string>={color:'Colour',palette:'Palette',font:'Font',image:'Image',text:'Note',link:'Link',file:'File',logo:'Logo',pattern:'Pattern',section:'Section',label:'Label'};
@@ -45,9 +49,13 @@ export default function MbEditor({id}:{id:string}){
   let px=Math.round(wx-it.w/2),py=Math.round(wy-it.h/2);if(it.type!=='section'){outer:for(let r=0;r<14;r++)for(let c=-r;c<=r;c++)for(const rr of(Math.abs(c)===r?Array.from({length:2*r+1},(_,i)=>i-r):[-r,r])){const x=px+c*(it.w+24),y=py+rr*(it.h+24);if(!hit(x,y)){px=x;py=y;break outer}}}
   it.x=px;it.y=py;if(it.type!=='section'){const s=inSec(it,secs);if(s)it.sec=s}patchBoard(id,{});void dd;return it};
  const onSave=(d:Draft)=>{if(dlg?.edit){snap();const it=dlg.edit;Object.assign(it,{title:d.title,note:d.note,tags:d.tags,data:d.data,at:Date.now()});patchBoard(id,{});say('Saved changes.');setDlg(null);return}const it=place(d);if(it){setSel([it.id]);say('Added '+KIND_LABEL[it.type].toLowerCase()+'.')}setDlg(null)};
+ const assetOf=async(w:Work)=>{const p=await forDesign(w);return{p,asset:await saveAsset(new File([p.blob],w.name+'.'+p.kind,{type:mimeOf(p.kind)}))}};
+ const placeWork=async(w:Work)=>{const{p,asset}=await assetOf(w);const m=moodItem(p,asset);const it=place({...m,note:'',tags:[]} as Draft);if(it){setSel([it.id]);say(`Added “${w.name}”.`);setTimeout(()=>cvRef.current?.focus({preventScroll:true}),80)}};
+ /** the newer picture in the same card. The old file is kept, so Undo brings it back. */
+ const swapWork=async(iid:string,w:Work)=>{const{asset}=await assetOf(w);snap();updData(iid,{asset,ref:'upload',from:w.source})};
  const onMany=(ds:Draft[])=>{snap();let last:Item|undefined;ds.forEach(d=>{last=place(d)});setDlg(null);if(last)setSel([last.id]);say('Added '+ds.length+' item'+(ds.length===1?'':'s')+'.')};
  const remove=(ids:string[])=>{if(!ids.length)return;snap();const gone=new Set(ids);setItems(b.items.filter(i=>!gone.has(i.id)).map(i=>gone.has(i.sec||'')?{...i,sec:undefined}:i));setSel([]);say(ids.length+' removed from the board. Undo with Ctrl+Z. Original files and saved references are untouched.')};
- const dup=(ids:string[])=>{snap();const c=b.items.filter(i=>ids.includes(i.id)).map(i=>({...JSON.parse(JSON.stringify(i)),id:uid(),x:i.x+30,y:i.y+30,z:Math.max(...b.items.map(o=>o.z))+1}));setItems([...b.items,...c]);setSel(c.map(i=>i.id))};
+ const dup=(ids:string[])=>{snap();const c=copyItems(b.items.filter(i=>ids.includes(i.id)),'keep').map(i=>({...i,x:i.x+30,y:i.y+30,z:Math.max(...b.items.map(o=>o.z))+1}));setItems([...b.items,...c]);setSel(c.map(i=>i.id))};
  const layer=(ids:string[],d:number)=>{snap();const zs=b.items.map(i=>i.z);ids.forEach(i=>{const it=b.items.find(o=>o.id===i);if(it)it.z=d>0?Math.max(...zs)+1:Math.min(...zs)-1});patchBoard(id,{})};
  const align=(m:string)=>{if(selItems.length<2)return;snap();const l=Math.min(...selItems.map(i=>i.x)),t=Math.min(...selItems.map(i=>i.y)),r=Math.max(...selItems.map(i=>i.x+i.w)),bt=Math.max(...selItems.map(i=>i.y+i.h));
   if(m==='left')selItems.forEach(i=>i.x=l);if(m==='top')selItems.forEach(i=>i.y=t);if(m==='hc')selItems.forEach(i=>i.x=Math.round((l+r)/2-i.w/2));if(m==='vc')selItems.forEach(i=>i.y=Math.round((t+bt)/2-i.h/2));
@@ -101,12 +109,14 @@ export default function MbEditor({id}:{id:string}){
   <button className="mb-ic" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!undo.current.length} onClick={doUndo}>↶</button><button className="mb-ic" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!redo.current.length} onClick={doRedo}>↷</button>
   <div className="mb-seg" role="group" aria-label="View"><button aria-pressed={mode==='canvas'} onClick={()=>setMode('canvas')}>Canvas</button><button aria-pressed={mode==='organise'} onClick={()=>setMode('organise')}>Organise</button></div>
   <div className="mb-pop"><button className="mb-b" aria-expanded={menu==='layout'} onClick={()=>setMenu(menu==='layout'?'':'layout')}>Layout</button>{menu==='layout'&&<div className="mb-menu" role="menu">{[['freeform','Freeform (keep as is)'],['grid','Editorial grid'],['two','Two-column board'],['masonry','Masonry images'],['presentation','Presentation']].map(([k,l])=><button role="menuitem" key={k} onClick={()=>preset(k)}>{l}</button>)}<small>Rearranging is undoable and never deletes anything.</small></div>}</div>
+  <SendTo studio="Moodboard" id={id} cls="mb-b" disabled={!items.length}/>
   <div className="mb-pop"><button className="mb-b" aria-expanded={menu==='export'} onClick={()=>setMenu(menu==='export'?'':'export')}>Export</button>{menu==='export'&&<div className="mb-menu" role="menu"><label className="mb-chk"><input type="checkbox" checked={pngTitle} onChange={e=>setPngTitle(e.target.checked)}/> Include title in PNG</label><button role="menuitem" onClick={exportPng}>Board image (PNG)</button><button role="menuitem" onClick={exportPdf}>Project document (PDF)</button><button role="menuitem" onClick={()=>{setMenu('');download(b.title.replace(/[^\w]+/g,'-')+'.json',boardJSON(b),'application/json')}}>Project data (JSON)</button><small>PDF opens your browser's print window: choose “Save as PDF”. There is no share link: boards are private to this browser.</small></div>}</div>
   <div className="mb-pop"><button className="mb-ic" aria-label="More actions" aria-expanded={menu==='more'} onClick={()=>setMenu(menu==='more'?'':'more')}>⋯</button>{menu==='more'&&<div className="mb-menu right" role="menu"><button role="menuitem" onClick={()=>{setMenu('');const c=duplicateBoard(id);if(c)location.hash='#/moodboard/'+c.id}}>Duplicate board</button><button role="menuitem" onClick={()=>{setMenu('');patchBoard(id,{archived:true});location.hash='#/moodboard'}}>Archive board</button><button role="menuitem" onClick={()=>{setMenu('');patchBoard(id,{tourDone:false});setMode('canvas');say('Walkthrough reopened.')}}>Show walkthrough</button><button role="menuitem" className="dng" onClick={async()=>{setMenu('');await softDelete('Moodboard',id,b.title);location.hash='#/moodboard'}}>Delete board…</button><small>Saved in this browser only.</small></div>}</div>
   <button className="mb-b" aria-pressed={panel} onClick={()=>setPanel(!panel)}>Details</button>
  </div>
  <div className="mb-sub"><div className="mb-pop"><button className="mb-b pri" aria-haspopup="menu" aria-expanded={menu==='add'} onClick={()=>setMenu(menu==='add'?'':'add')}>+ Add</button>
    {menu==='add'&&<div className="mb-menu add" role="menu">{ADD_MENU.map(m=><button role="menuitem" key={m.k} onClick={()=>{setMenu('');setDlg({kind:m.k})}}><i aria-hidden="true">{m.icon}</i><span><b>{m.label}</b><small>{m.tip}</small></span></button>)}</div>}</div>
+  <FromWork cls="mb-b" onPick={placeWork} not={{studio:'Moodboard',id}}/>
   <label className="mb-search"><span className="sr">Search this board</span><input type="search" placeholder="Search this board: titles, notes, HEX, fonts, URLs" value={q} onChange={e=>setQ(e.target.value)}/></label>
   <div className="mb-chips" role="group" aria-label="Filter by type">{FILTERS.map(([k,l])=><button key={k} className="mb-chip" aria-pressed={flt===k} onClick={()=>setFlt(k)}>{l}</button>)}</div>
   {active&&<span className="mb-count">{items.filter(match).length} of {items.length}</span>}</div>
@@ -117,7 +127,7 @@ export default function MbEditor({id}:{id:string}){
     <div className="mb-world" style={{transform:`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`}}>
      {ordered.map(it=>{if(it.sec&&secCollapsed.has(it.sec))return null;const s=sel.includes(it.id);const h=it.type==='section'&&it.data.collapsed?46:it.h;
       return <div key={it.id} data-id={it.id} className={'mb-it t-'+it.type+(s?' sel':'')+(active&&!match(it)?' dim':'')} style={{left:it.x,top:it.y,width:it.w,height:h,zIndex:it.type==='section'?0:1+it.z}} aria-label={KIND_LABEL[it.type]+': '+(it.title||it.data?.text||'')} aria-selected={s}>
-       <ItemView it={it}/>{it.type==='section'&&<button className="mb-fold" aria-label={it.data.collapsed?'Expand section':'Collapse section'} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();snap();updData(it.id,{collapsed:!it.data.collapsed})}}>{it.data.collapsed?'＋':'−'}</button>}
+       <ItemStill it={it} data={it.data} title={it.title}/>{it.type==='section'&&<button className="mb-fold" aria-label={it.data.collapsed?'Expand section':'Collapse section'} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();snap();updData(it.id,{collapsed:!it.data.collapsed})}}>{it.data.collapsed?'＋':'−'}</button>}
        {s&&sel.length===1&&<span data-h="se" className="mb-h" aria-hidden="true"/>}</div>})}
     </div>
     {marq&&<div className="mb-marq" style={{left:marq.x,top:marq.y,width:marq.w,height:marq.h}}/>}
@@ -135,7 +145,7 @@ export default function MbEditor({id}:{id:string}){
      <button onClick={group}>Group</button><button onClick={()=>layer(sel,1)}>Forward</button><button onClick={()=>layer(sel,-1)}>Back</button><button onClick={()=>dup(sel)}>Duplicate</button><button className="dng" onClick={()=>remove(sel)}>Remove</button></div>}
     <div className="mb-zoom mb-tools"><button aria-label="Zoom out" onClick={()=>zoomAt(1/1.2)}>−</button><span aria-live="polite">{Math.round(cam.k*100)}%</span><button aria-label="Zoom in" onClick={()=>zoomAt(1.2)}>＋</button><button aria-label="Fit board to view" onClick={()=>fit()}>Fit</button></div>
    </div></div>:<Organise b={b} match={match} sel={sel} setSel={setSel} edit={it=>setDlg({kind:it.type,edit:it})} remove={remove} dup={dup} upd={upd} snap={snap} active={active}/>}
-  {panel&&<Details b={b} tab={tab} setTab={setTab} sel={selItems} one={one} items={items} match={match} active={active} pick={it=>{setSel([it.id]);setMode('canvas');centreOn(it)}} edit={it=>setDlg({kind:it.type,edit:it})} upd={upd} updData={updData} remove={remove} layer={layer} snap={snap} openAdd={k=>setDlg({kind:k})} say={say}/>}
+  {panel&&<Details b={b} tab={tab} setTab={setTab} sel={selItems} one={one} items={items} match={match} active={active} pick={it=>{setSel([it.id]);setMode('canvas');centreOn(it)}} edit={it=>setDlg({kind:it.type,edit:it})} upd={upd} updData={updData} remove={remove} layer={layer} snap={snap} openAdd={k=>setDlg({kind:k})} say={say} swap={swapWork}/>}
  </div>
  {dlg&&<ItemDialog key={dlg.edit?.id||dlg.kind} kind={dlg.kind} initial={dlg.edit} existing={items} onSave={onSave} onMany={onMany} onClose={()=>setDlg(null)}/>}
  {toast&&<div className="mb-toast" role="status">{toast}</div>}
@@ -159,12 +169,12 @@ function Organise({b,match,sel,setSel,edit,remove,dup,upd,snap,active}:{b:Board;
   {groups.map(g=><section key={g}><h3>{g}</h3><ul>{sorted.filter(i=>gk(i)===g).map(i=><li key={i.id} className={sel.includes(i.id)?'sel':''} onClick={()=>setSel([i.id])}>
    <span className="mb-tag">{KIND_LABEL[i.type]}</span>
    <input aria-label="Title" value={i.title} onClick={e=>e.stopPropagation()} onChange={e=>upd(i.id,{title:e.target.value})} placeholder={i.type==='color'?i.data.hex:'Untitled'}/>
-   <input aria-label="Tags, comma separated" value={i.tags.join(', ')} onClick={e=>e.stopPropagation()} onChange={e=>upd(i.id,{tags:e.target.value.split(',').map(t=>t.trim()).filter(Boolean)})} placeholder="tags"/>
+   <TagInput aria-label="Tags, comma separated" tags={i.tags} onClick={e=>e.stopPropagation()} onTags={tags=>upd(i.id,{tags})} placeholder="tags"/>
    <input aria-label="Note" value={i.note} onClick={e=>e.stopPropagation()} onChange={e=>upd(i.id,{note:e.target.value})} placeholder="note"/>
    <span className="mb-row"><button className="mb-b sm" onClick={e=>{e.stopPropagation();edit(i)}}>Edit</button><button className="mb-b sm" onClick={e=>{e.stopPropagation();dup([i.id])}}>Duplicate</button><button className="mb-b sm dng" onClick={e=>{e.stopPropagation();remove([i.id])}}>Remove</button></span></li>)}</ul></section>)}
   {void snap}</div>}
 
-function Details(p:{b:Board;tab:string;setTab:(t:any)=>void;sel:Item[];one:Item|null;items:Item[];match:(i:Item)=>boolean;active:boolean;pick:(i:Item)=>void;edit:(i:Item)=>void;upd:(id:string,x:Partial<Item>)=>void;updData:(id:string,x:any)=>void;remove:(ids:string[])=>void;layer:(ids:string[],d:number)=>void;snap:()=>void;openAdd:(k:string)=>void;say:(m:string)=>void}){
+function Details(p:{b:Board;tab:string;setTab:(t:any)=>void;sel:Item[];one:Item|null;items:Item[];match:(i:Item)=>boolean;active:boolean;pick:(i:Item)=>void;edit:(i:Item)=>void;upd:(id:string,x:Partial<Item>)=>void;updData:(id:string,x:any)=>void;remove:(ids:string[])=>void;layer:(ids:string[],d:number)=>void;snap:()=>void;openAdd:(k:string)=>void;say:(m:string)=>void;swap:(id:string,w:Work)=>Promise<void>}){
  const{b,tab,one}=p;const id=b.id;const brief=b.brief;const setBrief=(k:string,v:string)=>patchBoard(id,{brief:{...brief,[k]:v}});
  return <aside className="mb-panel" aria-label="Details"><div className="mb-tabs" role="tablist">{[['board','Board'],['assets','Assets'],['brief','Brief'],['decisions','Decisions']].map(([k,l])=><button role="tab" aria-selected={tab===k} key={k} onClick={()=>p.setTab(k)}>{l}</button>)}</div>
   <div className="mb-pb">{tab==='board'&&<BoardTab {...p}/>}
@@ -178,12 +188,13 @@ function BoardTab(p:any){
  const{b,one,items}=p;const cols=items.filter((i:Item)=>i.type==='color');const fonts=items.filter((i:Item)=>i.type==='font');const[other,setOther]=useState('');
  if(one){const d=one.data;const oc=cols.find((c:Item)=>c.id===other&&c.id!==one.id);const r=one.type==='color'&&oc?ratio(d.hex,oc.data.hex):0;
   return <><div className="mb-selhead"><span className="mb-tag">{KIND_LABEL[one.type]}</span><button className="mb-b sm" onClick={()=>p.edit(one)}>Edit</button></div>
+   {d.from&&<FromSource from={d.from} onUpdate={w=>p.swap(one.id,w)}/>}
    <label className="mb-f"><span>Title</span><input value={one.title} onChange={e=>p.upd(one.id,{title:e.target.value})}/></label><label className="mb-f"><span>Project relevance note</span><textarea rows={2} value={one.note} onChange={e=>p.upd(one.id,{note:e.target.value})}/></label>
-   <label className="mb-f"><span>Tags</span><input value={one.tags.join(', ')} onChange={e=>p.upd(one.id,{tags:e.target.value.split(',').map((t:string)=>t.trim()).filter(Boolean)})}/></label>
+   <label className="mb-f"><span>Tags</span><TagInput key={one.id} tags={one.tags} onTags={tags=>p.upd(one.id,{tags})}/></label>
    {one.type==='color'&&<><div className="mb-vals"><code>{d.hex}</code><code>{rgbStr(d.hex)}</code><code>{hslStr(d.hex)}</code></div>{cols.length>1&&<><label className="mb-f"><span>Check contrast against</span><select value={other} onChange={e=>setOther(e.target.value)}><option value="">Choose a colour…</option>{cols.filter((c:Item)=>c.id!==one.id).map((c:Item)=><option key={c.id} value={c.id}>{c.data.name||c.data.hex} {c.data.hex}</option>)}</select></label>{oc&&<div className="mb-contrast" style={{background:oc.data.hex,color:d.hex}}><b>{r.toFixed(2)}:1</b> Sample text<small>Normal text: {grade(r)}. Large text: {grade(r,true)}. This is one pair only, not a rating of the whole palette.</small></div>}</>}</>}
    {one.type==='font'&&<p className="mb-hint">Role: {d.role}. {d.license||'Licence not verified'}. Open the <a href="#/typography">Typography lab</a> to test it further (the font is not passed across: search for it there).</p>}
-   {one.type==='image'&&<p className="mb-hint">Removing it here never deletes the original. To edit the picture, open <a href="#/image">Image Studio</a> and import the file yourself: context is not transferred.</p>}
-   {one.type==='logo'&&<p className="mb-hint">Open <a href="#/logo">Logo Studio</a> to make or refine a mark. Assets are not transferred automatically.</p>}
+   {one.type==='image'&&<p className="mb-hint">Removing it here never deletes the original.{d.from?'':<> To bring in something you made, use “From my work” above the canvas.</>}</p>}
+   {one.type==='logo'&&<p className="mb-hint">{d.from?'Open the original from the link above to refine the mark, then update this card.':<>Make a mark in <a href="#/logo">Logo Studio</a>, then place it with “From my work” above the canvas.</>}</p>}
    <details className="mb-adv"><summary>Advanced: position and layer</summary><div className="mb-g2">{(['x','y','w','h'] as const).map(k=><label className="mb-f" key={k}><span>{({x:'X',y:'Y',w:'Width',h:'Height'})[k]}</span><input type="number" value={one[k]} onChange={e=>p.upd(one.id,{[k]:Math.max(k==='w'||k==='h'?40:-99999,+e.target.value)})}/></label>)}</div><div className="mb-row"><button className="mb-b sm" onClick={()=>p.layer([one.id],1)}>Bring to front</button><button className="mb-b sm" onClick={()=>p.layer([one.id],-1)}>Send to back</button></div></details>
    <button className="mb-b dng" onClick={()=>p.remove([one.id])}>Remove from board</button></>}
  if(p.sel.length>1)return <p className="mb-hint">{p.sel.length} items selected. Use the toolbar over the canvas to align, group, duplicate or remove them.</p>;

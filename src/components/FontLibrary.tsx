@@ -1,12 +1,12 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {A} from '../lib/data';
-import {CATLABEL,COLLECTIONS,INDIC,REFS,SCRIPT,Cat,fam,getShort,loadCat,loadRemote,setShort,sourceLinks} from '../lib/fontcat';
+import {CATLABEL,COLLECTIONS,INDIC,REFS,SCRIPT,Cat,fam,getShort,loadCat,loadRemote,scriptsFor,setShort,sourceLinks} from '../lib/fontcat';
 const SORTS:[string,string][]=[['az','A to Z'],['new','Recently updated'],['wt','Most weights'],['sc','Most scripts'],['shuf','Shuffle (for discovery)']];
 const bundled=new Set(A.fonts.map(f=>f.slug));
 const hash=(s:string)=>{let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
-function Card({c,text,sub,short,toggle,use}:{c:Cat;text:string;sub:string;short:boolean;toggle:()=>void;use:()=>void}){
+function Card({c,text,sub,short,toggle,use}:{c:Cat;text:string;/** the script files the preview text needs */sub:string;short:boolean;toggle:()=>void;use:()=>void}){
  const ref=useRef<HTMLDivElement>(null);const[st,setSt]=useState<'idle'|'ok'|'fail'>('idle');
- useEffect(()=>{const el=ref.current;if(!el)return;let on=false;const go=()=>{if(on)return;on=true;loadRemote(c,undefined,sub).then(ok=>setSt(ok?'ok':'fail'))};if(typeof IntersectionObserver==='undefined'){go();return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();io.disconnect()}},{rootMargin:'200px'});io.observe(el);return()=>io.disconnect()},[c.id,sub]);
+ useEffect(()=>{const el=ref.current;if(!el)return;let on=false;const go=()=>{if(on)return;on=true;Promise.all(sub.split(',').map(s=>loadRemote(c,undefined,s))).then(r=>setSt(r.some(Boolean)?'ok':'fail'))};if(typeof IntersectionObserver==='undefined'){go();return}const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){go();io.disconnect()}},{rootMargin:'200px'});io.observe(el);return()=>io.disconnect()},[c.id,sub]);
  const sc=c.subsets.filter(s=>SCRIPT[s]&&!['math','symbols','latin-ext','cyrillic-ext'].includes(s));
  return <div ref={ref} className="card" style={{display:'grid',gap:6,alignContent:'start'}}>
   <div className="row" style={{justifyContent:'space-between',gap:6}}><b>{c.family}</b><span className="note">{CATLABEL[c.category]||c.category}</span></div>
@@ -30,7 +30,7 @@ export default function FontLibrary({onUse}:{onUse:(id:string)=>void}){
  const toggle=(id:string)=>{const a=getShort();setShort(a.includes(id)?a.filter(x=>x!==id):[...a,id])};
  useEffect(()=>setN(36),[q,cat,scr,col,lic,vf,it,bd,sh,fresh,urdu,sort]);
  const sampleFor=(c:Cat)=>txt||(scr&&scr!=='indic'&&SCRIPT[scr]?.sample&&c.subsets.includes(scr)?SCRIPT[scr].sample!:scr==='indic'?(INDIC.map(s=>c.subsets.includes(s)?SCRIPT[s].sample:'').find(Boolean)||'Aa Bb 123'):'Make it plainly. 0123');
- const subFor=(c:Cat)=>scr&&scr!=='indic'&&c.subsets.includes(scr)?scr:scr==='indic'?(INDIC.find(s=>c.subsets.includes(s))||c.def):c.def;
+ const subFor=(c:Cat)=>{const t=sampleFor(c);const need=scriptsFor(t,c.subsets);if(scr&&scr!=='indic'&&c.subsets.includes(scr)&&!need.includes(scr)&&!txt)need.push(scr);if(!need.length||/[a-z0-9]/i.test(t))need.push(c.def);return[...new Set(need)].join(',')};
  if(err)return <div className="card" role="alert"><b>The catalogue could not be loaded.</b><p className="hint">{err}. The 124 bundled families on the Specimens tab still work.</p></div>;
  if(!all)return <p className="hint" role="status">Loading the catalogue…</p>;
  return <div style={{display:'grid',gap:12}}>

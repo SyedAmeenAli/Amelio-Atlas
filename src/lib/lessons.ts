@@ -115,3 +115,5 @@ const BASE:Lesson[]=[
  sources:[{t:'W3C, WCAG 2.2, success criteria 2.5.5 and 2.5.8',u:'https://www.w3.org/TR/WCAG22/'},{t:'Paul M. Fitts, The information capacity of the human motor system in controlling the amplitude of movement, J. Experimental Psychology 47 (1954)',u:'https://pubmed.ncbi.nlm.nih.gov/13174710'},{t:'Apple Human Interface Guidelines; Google Material Design guidelines (check current wording)'}]}
 ];
 export const LESSONS:Lesson[]=[...BASE,...MORE];
+/** How many lessons the Lessons page lists. A test keeps this equal to the real list, so Home does not have to load them all. */
+export const LESSON_TOTAL=34;

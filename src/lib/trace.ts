@@ -1,12 +1,13 @@
 // Trace & Vector: project model, local store, reference-image assets, SVG sanitising and geometry helpers.
-// Projects live in localStorage ('atlas.trace.v1'); reference image files live in IndexedDB ('traceasset:<id>'), never in the JSON.
+// Projects live in IndexedDB ('trace-proj:<id>'); reference image files live beside them ('traceasset:<id>'), never in the JSON.
 import {useEffect,useState} from 'react';
+import {recStore} from './recStore';
 import {Nd,pathBox} from './pathTool';
 import {idbDel,idbGet,idbSet} from './io';
 
 export type Kind='rect'|'ellipse'|'poly'|'star'|'text'|'path';
 export type Treat='none'|'gray'|'contrast'|'threshold'|'invert';
-export type Ref={asset:string;prev?:string;title:string;x:number;y:number;w:number;h:number;rot:number;treat:Treat;thr:number;natW:number;natH:number;mime:string;size:number;source?:string;creator?:string;license?:string;note?:string};
+export type Ref={asset:string;prev?:string;title:string;x:number;y:number;w:number;h:number;rot:number;treat:Treat;thr:number;natW:number;natH:number;mime:string;size:number;source?:string;creator?:string;license?:string;note?:string;/** the project a placed picture came from */from?:import('./shelf').SrcRef};
 export type Role='symbol'|'wordmark'|'tagline';
 export type Layer={id:string;name:string;type:'reference'|'vector';visible:boolean;locked:boolean;opacity:number;ref?:Ref;role?:Role};
 export type Obj={id:string;layer:string;k:Kind;x:number;y:number;w:number;h:number;rot:number;fill:string;stroke:string;sw:number;op:number;cap:'butt'|'round'|'square';join:'miter'|'round'|'bevel';dash:'solid'|'dash'|'dot';r:number;n:number;t:string;font:string;fs:number;fw:number;ls:number;grp?:string;nodes?:Nd[];closed?:boolean;d?:string;bb?:[number,number,number,number]};
@@ -15,29 +16,28 @@ export type Project={id:string;title:string;w:number;h:number;units:'px'|'mm'|'i
 
 export const uid=(p='')=>p+Math.random().toString(36).slice(2,10);
 const K='atlas.trace.v1';
-let projects:Project[]=[];let loaded=false;let state:'saved'|'saving'|'error'='saved';let timer=0;const subs=new Set<()=>void>();
-const emit=()=>subs.forEach(f=>f());
 function norm(p:any):Project{return{grid:false,gridSize:20,snapGrid:false,snapPts:true,snapGuides:true,rulers:false,safe:false,sym:{mode:'off',n:6},adv:false,tourDone:false,kind:'blank',colours:[],exp:{scale:1,transparent:true,crop:false},bgPrev:'check',units:'px',view:{x:0,y:0,k:0},...p}}
-function load(){if(loaded)return;loaded=true;try{const r=JSON.parse(localStorage.getItem(K)||'null');if(r&&Array.isArray(r.projects))projects=r.projects.map(norm)}catch{projects=[]}}
-function flush(){try{localStorage.setItem(K,JSON.stringify({v:1,projects}));state='saved';emit();return true}catch{state='error';emit();return false}}
-export function commit(){projects=[...projects];state='saving';emit();clearTimeout(timer);timer=window.setTimeout(flush,350)}
-export const retrySave=()=>{state='saving';emit();flush()};
-export function useTrace(){load();const[,n]=useState(0);useEffect(()=>{const f=()=>n(x=>x+1);subs.add(f);return()=>{subs.delete(f)}},[]);return{projects,state}}
-export const getAllProjects=()=>{load();return projects};
-export const getProject=(id?:string)=>{load();return projects.find(p=>p.id===id)};
+// One IndexedDB record per project (see recStore). Earlier versions kept them all in one localStorage entry, which is copied over once.
+export const traceStore=recStore<Project>({pre:'trace-proj:',old:K,list:'projects',norm});
+export const commit=traceStore.commit;export const retrySave=traceStore.retry;
+export function useTrace(){const{items,state}=traceStore.use();return{projects:items,state}}
+export const getAllProjects=()=>traceStore.all();
+export const getProject=(id?:string)=>traceStore.all().find(p=>p.id===id);
 export const touch=(p:Project)=>{p.updated=Date.now();commit()};
 
 export const PRESETS:[string,string,number,number][]=[['square','Square',1000,1000],['portrait','Portrait',800,1000],['landscape','Landscape',1200,800],['icon','Icon',512,512],['logo','Logo',1000,600]];
-export function createProject(o:{title?:string;w?:number;h?:number;kind?:Project['kind'];units?:Project['units'];brand?:string}={}):Project{load();const now=Date.now();
+export function createProject(o:{title?:string;w?:number;h?:number;kind?:Project['kind'];units?:Project['units'];brand?:string}={}):Project{const now=Date.now();
  const p=norm({id:uid('t'),title:o.title||'Untitled trace',w:o.w||1000,h:o.h||1000,units:o.units||'px',kind:o.kind||'blank',brand:o.brand,layers:o.kind==='logo'?[{id:uid('l'),name:'Symbol',type:'vector',visible:true,locked:false,opacity:1,role:'symbol'},{id:uid('l'),name:'Wordmark',type:'vector',visible:true,locked:false,opacity:1,role:'wordmark'}]:[{id:uid('l'),name:'Trace 01',type:'vector',visible:true,locked:false,opacity:1}],objs:[],created:now,updated:now,adv:false});
- projects=[p,...projects];commit();return p}
+ traceStore.set([p,...traceStore.all()]);return p}
 const assetsOf=(p:Project)=>p.layers.flatMap(l=>l.ref?[l.ref.asset,l.ref.prev].filter(Boolean) as string[]:[]);
-export async function deleteProject(id:string){const p=getProject(id);if(!p)return;projects=projects.filter(x=>x.id!==id);commit();for(const a of assetsOf(p))if(!projects.some(o=>assetsOf(o).includes(a)))await idbDel('traceasset:'+a).catch(()=>{})}
-export function restoreProject(p:Project){load();if(projects.some(x=>x.id===p.id))return;projects=[norm(p),...projects];commit()}
+export async function deleteProject(id:string){const p=getProject(id);if(!p)return;traceStore.set(traceStore.all().filter(x=>x.id!==id));for(const a of assetsOf(p))if(!traceStore.all().some(o=>assetsOf(o).includes(a)))await idbDel('traceasset:'+a).catch(()=>{})}
+export function restoreProject(p:Project){if(getProject(p.id))return;traceStore.set([norm(p),...traceStore.all()])}
 export const assetKeys=(p:Project)=>assetsOf(p);
-export function duplicateProject(id:string){const s=getProject(id);if(!s)return;const c:Project=JSON.parse(JSON.stringify(s));const lm=new Map<string,string>();c.id=uid('t');c.title=s.title+' copy';c.created=c.updated=Date.now();c.layers.forEach(l=>{const n=uid('l');lm.set(l.id,n);l.id=n});c.objs.forEach(o=>{o.id=uid('o');o.layer=lm.get(o.layer)!});projects=[c,...projects];commit();return c}
+export function duplicateProject(id:string){const s=getProject(id);if(!s)return;const c:Project=JSON.parse(JSON.stringify(s));const lm=new Map<string,string>();c.id=uid('t');c.title=s.title+' copy';c.created=c.updated=Date.now();c.layers.forEach(l=>{const n=uid('l');lm.set(l.id,n);l.id=n});c.objs.forEach(o=>{o.id=uid('o');o.layer=lm.get(o.layer)!});traceStore.set([c,...traceStore.all()]);return c}
+/** Every reference file mentioned by a project's layers: the editor collects these so undo can bring an image back. */
+export const layerAssets=(ls:Layer[])=>ls.flatMap(refAssets);
 /** Drop assets that no layer references any more (after removing or replacing a reference). */
-export async function pruneAssets(removed:string[]){for(const a of removed)if(a&&!projects.some(o=>assetsOf(o).includes(a)))await idbDel('traceasset:'+a).catch(()=>{})}
+export async function pruneAssets(removed:string[]){for(const a of removed)if(a&&!traceStore.all().some(o=>assetsOf(o).includes(a)))await idbDel('traceasset:'+a).catch(()=>{})}
 export const refAssets=(l:Layer)=>l.ref?[l.ref.asset,l.ref.prev].filter(Boolean) as string[]:[];
 
 // ---- reference images ----
@@ -83,12 +83,14 @@ export async function importRefFile(f:File|Blob,name='image'):Promise<Pick<Ref,'
 export function addReference(p:Project,m:Awaited<ReturnType<typeof importRefFile>>,extra:Partial<Ref>={},replaceId?:string):Layer{
  const n=p.layers.filter(l=>l.type==='reference').length+1;const fitK=Math.min(p.w/m.natW,p.h/m.natH);const w=Math.round(m.natW*fitK),h=Math.round(m.natH*fitK);
  const ref:Ref={...m,x:p.w/2,y:p.h/2,w,h,rot:0,treat:'none',thr:.5,...extra};
- if(replaceId){const l=p.layers.find(x=>x.id===replaceId);if(l?.ref){const old=refAssets(l);l.ref={...l.ref,...m,w:l.ref.w,h:Math.round(l.ref.w*m.natH/m.natW),...extra};touch(p);void pruneAssets(old);return l}}
+ if(replaceId){const l=p.layers.find(x=>x.id===replaceId);if(l?.ref){/* the old file is kept: undo needs it. The editor drops unused files when it closes. */l.ref={...l.ref,...m,w:l.ref.w,h:Math.round(l.ref.w*m.natH/m.natW),...extra};touch(p);return l}}
  const layer:Layer={id:uid('l'),name:'Reference Image '+String(n).padStart(2,'0'),type:'reference',visible:true,locked:false,opacity:1,ref};
  p.layers.push(layer);touch(p);return layer}
 
 // ---- geometry ----
-export const boxOf=(o:Obj)=>o.k==='text'?{cx:o.x,cy:o.y,w:Math.max(10,o.t.length*o.fs*.56+o.ls*o.t.length),h:o.fs*1.15}:o.k==='path'&&o.d&&o.bb?{cx:o.bb[0]+o.bb[2]/2+o.x,cy:o.bb[1]+o.bb[3]/2+o.y,w:o.bb[2],h:o.bb[3]}:o.k==='path'?pathBox(o.nodes||[],!!o.closed,o.x,o.y):{cx:o.x,cy:o.y,w:o.w,h:o.h};
+/** The real width of a line of text, once its font is loaded (set by traceSvg). Until then the width is estimated. */
+let textW:(o:Obj)=>number|null=()=>null;export const setTextWidth=(f:typeof textW)=>{textW=f};
+export const boxOf=(o:Obj)=>o.k==='text'?{cx:o.x,cy:o.y,w:Math.max(10,textW(o)??o.t.length*o.fs*.56+o.ls*o.t.length),h:o.fs*1.15}:o.k==='path'&&o.d&&o.bb?{cx:o.bb[0]+o.bb[2]/2+o.x,cy:o.bb[1]+o.bb[3]/2+o.y,w:o.bb[2],h:o.bb[3]}:o.k==='path'?pathBox(o.nodes||[],!!o.closed,o.x,o.y):{cx:o.x,cy:o.y,w:o.w,h:o.h};
 export function moveObj(o:Obj,dx:number,dy:number){if(o.k==='path'&&o.nodes)o.nodes=o.nodes.map(n=>({...n,x:n.x+dx,y:n.y+dy}));else{o.x+=dx;o.y+=dy}}
 const rotPt=(x:number,y:number,a:number,cx:number,cy:number)=>{const c=Math.cos(a),s=Math.sin(a);return[cx+(x-cx)*c-(y-cy)*s,cy+(x-cx)*s+(y-cy)*c]};
 export function rotatePath(o:Obj,deg:number){if(!o.nodes)return;const b=boxOf(o),a=deg*Math.PI/180;o.nodes=o.nodes.map(n=>{const[x,y]=rotPt(n.x,n.y,a,b.cx,b.cy);const[ix,iy]=rotPt(n.ix,n.iy,a,0,0),[ox,oy]=rotPt(n.ox,n.oy,a,0,0);return{...n,x,y,ix,iy,ox,oy}})}
@@ -99,6 +101,23 @@ export const polyPts=(o:{k:string;w:number;h:number;n:number}):[number,number][]
 export const mkObj=(layer:string,k:Kind,p:Partial<Obj>={}):Obj=>({id:uid('o'),layer,k,x:0,y:0,w:100,h:100,rot:0,fill:'none',stroke:'#171513',sw:4,op:1,cap:'round',join:'round',dash:'solid',r:0,n:k==='star'?5:6,t:'Text',font:'bricolage-grotesque',fs:96,fw:700,ls:0,...p});
 export const slug=(s:string)=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'layer';
 export const hexOk=(s:string)=>/^#[0-9a-f]{6}$/i.test(s);
+/** A typed colour as #rrggbb, or null. Takes 6 digits (and 3 when `short`), with or without the #. */
+export function parseHex(s:string,short=true):string|null{const m=s.trim().replace(/^#/,'').toLowerCase();if(/^[0-9a-f]{6}$/.test(m))return'#'+m;return short&&/^[0-9a-f]{3}$/.test(m)?'#'+[...m].map(c=>c+c).join(''):null}
+/** A typed number, or null while it is empty, unfinished or out of range. `above` is exclusive, `min` inclusive. */
+export function parseNum(s:string,o:{min?:number;above?:number}={}):number|null{const t=s.trim();if(!t)return null;const v=Number(t);return !isFinite(v)||(o.min!=null&&v<o.min)||(o.above!=null&&v<=o.above)?null:v}
+/** Objects that may be edited: their layer is visible and not locked. */
+export const openLayer=(l?:Layer)=>!!l&&l.visible&&!l.locked;
+export const editable=(p:Pick<Project,'layers'|'objs'>,ids:string[])=>ids.map(i=>p.objs.find(o=>o.id===i)).filter((o):o is Obj=>!!o&&openLayer(p.layers.find(l=>l.id===o.layer)));
+/** Set one value from the Transform fields. A width or height that is not a positive number changes nothing. */
+export function transformObj(o:Obj,k:'x'|'y'|'w'|'h'|'rot',v:number,lockAsp:boolean){if(!isFinite(v)||((k==='w'||k==='h')&&v<=0))return;const b=boxOf(o);
+ if(k==='rot'){if(o.k==='path'&&o.nodes)rotatePath(o,v-o.rot);o.rot=v;return}
+ if(o.k==='path'){if(o.d){if(k==='x')o.x+=v-(b.cx-b.w/2);if(k==='y')o.y+=v-(b.cy-b.h/2);return}
+  if(k==='x')moveObj(o,v-(b.cx-b.w/2),0);else if(k==='y')moveObj(o,0,v-(b.cy-b.h/2));else if(k==='w')resizePath(o,v,lockAsp&&b.w?b.h*v/b.w:b.h);else resizePath(o,lockAsp&&b.h?b.w*v/b.h:b.w,v);return}
+ // Text has no width of its own: the fields show its visible box, so a new width or height changes the letter size.
+ if(o.k==='text'){if(k==='x')o.x=v+b.w/2;else if(k==='y')o.y=v+b.h/2;else for(let i=0;i<6;i++){const s=v/boxOf(o)[k];o.fs=Math.max(1,o.fs*s);o.ls*=s;if(Math.abs(s-1)<1e-6)break}return}
+ if(k==='x')o.x=v+o.w/2;else if(k==='y')o.y=v+o.h/2;else if(k==='w'){if(lockAsp&&o.w)o.h=o.h*v/o.w;o.w=v}else{if(lockAsp&&o.h)o.w=o.w*v/o.h;o.h=v}}
+/** The same for a reference image, which always keeps its proportions. */
+export function transformRef(r:Ref,k:'x'|'y'|'w'|'h',v:number){if(!isFinite(v)||((k==='w'||k==='h')&&v<=0))return;if(k==='w'){r.h=r.w?r.h*v/r.w:v*r.natH/r.natW;r.w=v}else if(k==='h'){r.w=r.h?r.w*v/r.h:v*r.natW/r.natH;r.h=v}else r[k]=v}
 
 // ---- hand-off from other tools (Moodboard, Logo Studio) and project files ----
 export type Handoff={to?:'logo';blob?:Blob;url?:string;name:string;title:string;source?:string;creator?:string;license?:string};
@@ -106,6 +125,6 @@ export const setHandoff=(h:Handoff)=>idbSet('trace-handoff',h);
 export const takeHandoff=async()=>{const h=await idbGet<Handoff>('trace-handoff');if(h)await idbDel('trace-handoff');return h};
 export function adoptProject(raw:any,assets:Record<string,string>):Promise<Project>{
  if(!raw||!Array.isArray(raw.layers)||!Array.isArray(raw.objs)||!(raw.w>0)||!(raw.h>0))throw new Error('This file is not an AMELIO Trace & Vector project.');
- return(async()=>{load();for(const[id,url]of Object.entries(assets||{})){if(typeof url!=='string'||!url.startsWith('data:image/'))continue;const b=await(await fetch(url)).blob();await idbSet('traceasset:'+id,{blob:b,name:id,type:b.type,size:b.size})}
-  const p=norm({...raw,id:uid('t'),title:String(raw.title||'Imported trace'),updated:Date.now()});projects=[p,...projects];commit();return p})()}
+ return(async()=>{for(const[id,url]of Object.entries(assets||{})){if(typeof url!=='string'||!url.startsWith('data:image/'))continue;const b=await(await fetch(url)).blob();await idbSet('traceasset:'+id,{blob:b,name:id,type:b.type,size:b.size})}
+  const p=norm({...raw,id:uid('t'),title:String(raw.title||'Imported trace'),updated:Date.now()});traceStore.set([p,...traceStore.all()]);return p})()}
 export async function projectFromBlob(blob:Blob,meta:Partial<Ref>&{title?:string},kind:'trace'|'logo'='trace'){const m=await importRefFile(blob,meta.title||'image');const p=createProject({title:meta.title||m.title,kind,brand:kind==='logo'?(meta.title||m.title):undefined});if(kind==='logo')p.exp={...p.exp,crop:true};const k=1000/Math.max(m.natW,m.natH);p.w=Math.round(m.natW*k);p.h=Math.round(m.natH*k);const l=addReference(p,m,{source:meta.source,creator:meta.creator,license:meta.license});p.layers.splice(p.layers.indexOf(l),1);p.layers.unshift(l);l.opacity=.35;touch(p);return p}

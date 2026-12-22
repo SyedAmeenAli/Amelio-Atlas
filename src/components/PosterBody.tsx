@@ -1,4 +1,4 @@
-import {useEffect,useId,useState} from 'react';
+import {memo,useEffect,useId,useState} from 'react';
 import {O,Page} from '../lib/posterTemplates';
 import {loadFont,fontRec,pickW} from '../lib/pack';
 // Shared poster renderer: the editor canvas, page thumbnails, template previews and every export use this one component.
@@ -27,7 +27,7 @@ export default function Body({page,W,H,idp,onDown}:{page:Page;W:number;H:number;
    </g>})}
  </>}
 
-/** Live preview of an editable page, drawn with the same renderer as the canvas and exports. */
-export function PThumb({page,W,H,width,label}:{page:Page;W:number;H:number;width:number;label:string}){
+/** Live preview of an editable page, drawn with the same renderer as the canvas and exports. Drawn again only when its own page changes. */
+export const PThumb=memo(function PThumb({page,W,H,width,label}:{page:Page;W:number;H:number;width:number;label:string}){
  const id=useId().replace(/:/g,'');useFonts([page]);const h=Math.round(width*H/W);
- return <svg className="pho-svg" viewBox={`0 0 ${W} ${H}`} width={width} height={h} role="img" aria-label={label}><Body page={page} W={W} H={H} idp={'t'+id}/></svg>}
+ return <svg className="pho-svg" viewBox={`0 0 ${W} ${H}`} width={width} height={h} role="img" aria-label={label}><Body page={page} W={W} H={H} idp={'t'+id}/></svg>});

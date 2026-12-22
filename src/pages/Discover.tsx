@@ -1,8 +1,9 @@
+import {useCols} from '../lib/collections';import {keep} from '../lib/ls';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {loadPages,thumb,Page} from '../lib/data';import GalleryCanvas,{CanvasApi} from '../components/GalleryCanvas';import RefViewer from '../components/RefViewer';import '../gallery.css';
+import {loadPages,thumb,Page} from '../lib/data';import GalleryCanvas,{CanvasApi} from '../components/GalleryCanvas';import RefViewer from '../components/RefViewer';import {Found,imageSources,blend,getJson,pausedUntil} from '../lib/openSources';import '../gallery.css';
 // Discover: an infinite, filterable visual gallery. Two honest sources: AMELIO's own 405 book pages (local, no network)
 // and Openverse (openly licensed images, live, anonymous). Nothing is bundled or copied; boards keep link + credit only.
-type Card={id:string;src:'book'|'openverse'|'wikimedia'|'pexels'|'unsplash';cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;at?:number;tags?:string[];desc?:string};
+type Card={id:string;src:'book'|'openverse'|'wikimedia'|'museum'|'pexels'|'unsplash';cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;at?:number;tags?:string[];desc?:string};
 const LIC:Record<string,string>={by:'CC BY','by-sa':'CC BY-SA','by-nd':'CC BY-ND','by-nc':'CC BY-NC','by-nc-sa':'CC BY-NC-SA','by-nc-nd':'CC BY-NC-ND',cc0:'CC0',pdm:'Public domain'};
 const CATS:[string,string,string,string][]=[ // id, label, openverse query, openverse category
  ['all','Everything','design inspiration',''],['book','AMELIO book pages','',''],['posters','Posters','poster design',''],['branding','Branding & logos','logo branding identity',''],['type','Typography','typography lettering',''],
@@ -31,13 +32,11 @@ export function analyse(items:Card[]){
  for(const c of uniq){const t=topicOf(c);if(weak(c)||t==='review'){review.push(c);continue}if(near.has(c.id))continue;
   if(c.src!=='book'){const k=t+'|'+c.src+'|'+c.creator.toLowerCase();const n=perCreator.get(k)||0;if(n>=2)continue;perCreator.set(k,n+1)}curated.push(c)}
  return{uniq,exact,near:near.size,nearGroups,curated,review}}
-const BKEY='atlas.boards';const PKEY='atlas.discover';
-type Boards=Record<string,any[]>;const loadB=():Boards=>{try{return JSON.parse(localStorage.getItem(BKEY)||'{}')}catch{return{}}};
+const PKEY='atlas.discover';
 const strip=(h:string)=>(new DOMParser().parseFromString(h||'','text/html').body.textContent||'').trim();
 async function openverse(q:string,cat:string,orient:string,use:string,page:number,tag:string):Promise<Card[]>{
  const p=new URLSearchParams({q,page:String(page),page_size:'20',mature:'false'});if(cat)p.set('category',cat);if(orient)p.set('aspect_ratio',orient);if(use)p.set('license_type',use);
- const r=await fetch('https://api.openverse.org/v1/images/?'+p);if(r.status===429)throw new Error('Openverse’s free anonymous allowance is used up for now (it resets after a while). AMELIO book pages still load. A free Openverse key raises the limit: see API_SETUP.md.');if(!r.ok)throw new Error('Openverse returned HTTP '+r.status+'.');
- const j=await r.json();return(j.results||[]).map((x:any):Card=>({id:'ov:'+x.id,src:'openverse',cat:tag,title:strip(x.title)||'Untitled',creator:x.creator||'Unknown creator',license:(LIC[x.license]||String(x.license).toUpperCase())+(x.license_version&&x.license!=='cc0'&&x.license!=='pdm'?' '+x.license_version:''),licenseUrl:x.license_url||'',source:x.foreign_landing_url||x.url,thumb:x.thumbnail||x.url,full:x.url,tags:(x.tags||[]).map((t:any)=>String(t.name||'')).filter(Boolean).slice(0,8),ratio:x.width&&x.height?Math.min(2.4,Math.max(.4,x.width/x.height)):1}))}
+ const j=await getJson('openverse','Openverse','https://api.openverse.org/v1/images/?'+p);return(j.results||[]).map((x:any):Card=>({id:'ov:'+x.id,src:'openverse',cat:tag,title:strip(x.title)||'Untitled',creator:x.creator||'Unknown creator',license:(LIC[x.license]||String(x.license).toUpperCase())+(x.license_version&&x.license!=='cc0'&&x.license!=='pdm'?' '+x.license_version:''),licenseUrl:x.license_url||'',source:x.foreign_landing_url||x.url,thumb:x.thumbnail||x.url,full:x.url,tags:(x.tags||[]).map((t:any)=>String(t.name||'')).filter(Boolean).slice(0,8),ratio:x.width&&x.height?Math.min(2.4,Math.max(.4,x.width/x.height)):1}))}
 async function wikimedia(q:string,off:number,use:string,tag:string):Promise<{cards:Card[];raw:number}>{
  const p=new URLSearchParams({action:'query',generator:'search',gsrnamespace:'6',gsrsearch:q+' filetype:bitmap',gsrlimit:'20',gsroffset:String(off),prop:'imageinfo',iiprop:'url|size|extmetadata',iiurlwidth:'480',format:'json',origin:'*'});
  const r=await fetch('https://commons.wikimedia.org/w/api.php?'+p);if(!r.ok)throw new Error('Wikimedia Commons returned HTTP '+r.status+'.');
@@ -46,6 +45,10 @@ async function wikimedia(q:string,off:number,use:string,tag:string):Promise<{car
   return{id:'wm:'+x.pageid,src:'wikimedia',cat:tag,title:String(x.title).replace(/^File:/,'').replace(/\.[a-z0-9]+$/i,''),creator:(strip(m.Artist?.value)||'Unknown creator').slice(0,80),license:lic,licenseUrl:m.LicenseUrl?.value||'',source:i.descriptionurl,thumb:i.thumburl||i.url,full:i.url,desc:strip(m.ImageDescription?.value).slice(0,240)||undefined,ratio:i.width&&i.height?Math.min(2.4,Math.max(.4,i.width/i.height)):1}});
  const ok=cards.filter(c=>use==='commercial'?!/NC/i.test(c.license):use==='modification'?!/ND/i.test(c.license):true);
  return{cards:ok,raw:pg.length}}
+// Museums and Openverse through the shared search engine. One of them being limited never empties the gallery.
+const asCard=(f:Found,tag:string):Card=>({id:f.id.replace(/^wc:/,'wm:'),src:f.kind==='Commons'?'wikimedia':f.kind==='Openverse'?'openverse':'museum',cat:tag,title:f.title,creator:f.creator,license:f.license,licenseUrl:f.licenseUrl,source:f.source,thumb:f.thumb,full:f.full,desc:f.desc,tags:f.tags,ratio:f.w&&f.h?Math.min(2.4,Math.max(.4,f.w/f.h)):1});
+async function museums(q:string,page:number,use:string,tag:string):Promise<Card[]>{const r=await Promise.allSettled(imageSources().filter(s=>['cleveland','wellcome'].includes(s.id)).map(s=>s.find(q,page)));if(r.every(x=>x.status==='rejected'))throw (r[0] as PromiseRejectedResult).reason;
+ return blend(q,r.flatMap(x=>x.status==='fulfilled'?[x.value.items]:[])).filter(f=>use==='commercial'?!/NC/.test(f.license):use==='modification'?!/ND/.test(f.license):true).map(f=>asCard(f,tag))}
 const KKEY='atlas.keys';const loadK=():{pexels?:string;unsplash?:string}=>{try{return JSON.parse(localStorage.getItem(KKEY)||'{}')}catch{return{}}};
 const ORI:Record<string,[string,string]>={tall:['portrait','portrait'],wide:['landscape','landscape'],square:['square','squarish']};
 async function pexels(q:string,key:string|undefined,orient:string,color:string,page:number,tag:string):Promise<Card[]>{
@@ -59,7 +62,7 @@ async function unsplash(q:string,key:string|undefined,orient:string,color:string
  const r=await fetch('https://api.unsplash.com/search/photos?'+p,{headers:{Authorization:'Client-ID '+key}});if(r.status===401)throw new Error('Unsplash rejected that key.');if(r.status===403)throw new Error('Unsplash rate limit reached for now (demo keys allow about 50 requests an hour).');if(!r.ok)throw new Error('Unsplash returned HTTP '+r.status+'.');
  const j=await r.json();return(j.results||[]).map((x:any):Card=>({id:'un:'+x.id,src:'unsplash',cat:tag,title:x.alt_description||x.description||'Photo '+x.id,creator:x.user?.name||'Unknown',license:'Unsplash licence',licenseUrl:'https://unsplash.com/license',source:(x.links?.html||'https://unsplash.com')+'?utm_source=amelio_atlas&utm_medium=referral',thumb:x.urls?.small,full:x.urls?.regular,ratio:x.width&&x.height?Math.min(2.4,Math.max(.4,x.width/x.height)):1}))}
 // Filters. Sources do not tag images by colour/style/industry, so for Openverse and Wikimedia these add words to the search; Pexels and Unsplash get their native colour option.
-const SRCS:[string,string][]=[['mix','Open mix (Openverse + Wikimedia)'],['ov','Openverse only'],['wm','Wikimedia Commons only'],['px','Pexels (needs free key)'],['un','Unsplash (needs free key)']];
+const SRCS:[string,string][]=[['mix','Open mix (all free sources)'],['ov','Openverse only'],['wm','Wikimedia Commons only'],['mu','Museums (Cleveland, Wellcome)'],['px','Pexels (needs free key)'],['un','Unsplash (needs free key)']];
 const COLOURS:[string,string,string,string][]=[['','Any colour','',''],['red','Red','red','red'],['orange','Orange','orange','orange'],['yellow','Yellow','yellow','yellow'],['green','Green','green','green'],['blue','Blue','blue','blue'],['purple','Purple','violet','purple'],['pink','Pink','pink','magenta'],['black','Black','black','black'],['white','White','white','white']];
 const ERAS:[string,string][]=[['mid-century','Mid-century'],['modernist','Modernist'],['art deco','Art Deco'],['victorian','Victorian'],['1990s','1990s'],['contemporary','Contemporary']];
 const STYLES=['minimal','brutalist','retro','vintage','swiss','risograph','grainy','gradient','geometric','hand-drawn','maximalist','monochrome'];
@@ -77,13 +80,12 @@ export default function Discover(){
  const[qIn,setQIn]=useState(R0?.qIn||'');const[q,setQ]=useState(R0?.q||'');const[orient,setOrient]=useState(R0?.orient||'');const[use,setUse]=useState(R0?.use||'');
  const[src,setSrc]=useState<string>(R0?.src||'mix');const[colour,setColour]=useState<string>(R0?.colour||'');const[style,setStyle]=useState<string>(R0?.style||'');const[ind,setInd]=useState<string>(R0?.ind||'');const[era,setEra]=useState<string>(R0?.era||'');const[keys,setKeys]=useState(loadK);
  const[items,setItems]=useState<Card[]>(R0?.items||[]);const[busy,setBusy]=useState(false);const[err,setErr]=useState('');const[done,setDone]=useState(!!R0?.done);
- const[sel,setSel]=useState<Card|null>(null);const[boards,setBoards]=useState<Boards>(loadB);const[toast,setToast]=useState('');const[width,setWidth]=useState(1000);
+ const[sel,setSel]=useState<Card|null>(null);const[boards,setBoards]=useCols();const[toast,setToast]=useState('');const[width,setWidth]=useState(1000);
  const cur=useRef<any>({ov:1,wm:0,px:1,un:1,bk:0,tp:0,key:''});const seen=useRef(new Set<string>());const tok=useRef(0);const loading=useRef(false);const errRef=useRef(false);const off=useRef(new Set<string>());const snap=useRef<any>({});const sy=useRef(0);const pages=useRef<Page[]|null>(null);const box=useRef<HTMLDivElement>(null);const sentinel=useRef<HTMLDivElement>(null);
 snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,items:items.slice(0,400),cur:cur.current,done};
  const an=useMemo(()=>analyse(items),[items]);const[bad,setBad2]=useState<Set<string>>(()=>new Set());const onBad=useCallback((id:string)=>setBad2(b=>b.has(id)?b:new Set(b).add(id)),[]);
  useEffect(()=>{const el=scrollRef.current;const f=()=>{sy.current=el?.scrollTop||0};el?.addEventListener('scroll',f,{passive:true});return()=>{el?.removeEventListener('scroll',f);try{sessionStorage.setItem(SKEY,JSON.stringify({...snap.current,scroll:sy.current}))}catch{}}},[]);
- useEffect(()=>{localStorage.setItem(PKEY,JSON.stringify({cat,layout}))},[cat,layout]);
- useEffect(()=>{localStorage.setItem(BKEY,JSON.stringify(boards))},[boards]);
+ useEffect(()=>{keep(PKEY,{cat,layout})},[cat,layout]);
  useEffect(()=>{const el=box.current;if(!el)return;const ro=new ResizeObserver(()=>setWidth(el.clientWidth));ro.observe(el);setWidth(el.clientWidth);return()=>ro.disconnect()},[layout]);
  const col=COLOURS.find(x=>x[0]===colour)||COLOURS[0];const key=[cat,q,orient,use,src,colour,style,ind,era].join('|');
  const next=useCallback(async(auto=false)=>{
@@ -96,7 +98,7 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,items:items.slice(0,
     const n=cat==='book'?BATCH:(cur.current.bk===0?14:6);const sl=list.slice(cur.current.bk,cur.current.bk+n);cur.current.bk+=n;
     add.push(...sl.map((p):Card=>({id:'bk:'+p.pdfPage,src:'book',cat:'book',title:p.title,creator:'AMELIO Design Encyclopedia',license:'Own work',licenseUrl:'',source:'#/book/'+p.pdfPage,thumb:thumb(p.pdfPage),ratio:210/297,href:'/book/'+p.pdfPage})));
     bookDone=cur.current.bk>=list.length}
-   const topicMode=cat==='all'&&!q&&!style&&!ind&&!era&&!colour&&(src==='mix'||src==='ov');const act=cat==='book'?[]:(topicMode?['ov']:src==='mix'?['ov','wm']:[src]);const errs:string[]=[];
+   const topicMode=cat==='all'&&!q&&!style&&!ind&&!era&&!colour&&(src==='mix'||src==='ov');const act=cat==='book'?[]:(topicMode?['ov']:src==='mix'?[...(pausedUntil('openverse')?[]:['ov']),'wm','mu']:[src]);const errs:string[]=[];
    const words=[q||c[2],style,ind,era,(src==='px'||src==='un')?'':col[2]].filter(Boolean).join(' ');
    for(const sname of act){if(off.current.has(sname))continue;
     try{let r:Card[]=[];
@@ -105,6 +107,7 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,items:items.slice(0,
       if(!jobs.length)off.current.add('ov');else{(await Promise.allSettled(jobs)).forEach(x=>{if(x.status==='fulfilled')r.push(...x.value);else errs.push((x.reason as Error)?.message||'Openverse error')})}}
      else if(sname==='ov')r=await openverse(words,c[3],orient,use,cur.current.ov++,cat);
      else if(sname==='wm'){const w=await wikimedia(words,cur.current.wm,use,cat);cur.current.wm+=20;r=w.cards;if(!w.raw)off.current.add('wm')}
+     else if(sname==='mu')r=await museums(words,cur.current.mu=(cur.current.mu||0)+1,use,cat);
      else if(sname==='px')r=await pexels(words,keys.pexels,orient,col[2],cur.current.px++,cat);
      else r=await unsplash(words,keys.unsplash,orient,col[3],cur.current.un++,cat);
      add.push(...r);if(!r.length&&sname!=='wm'&&!(sname==='ov'&&topicMode))off.current.add(sname)}
@@ -117,8 +120,8 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,items:items.slice(0,
   const fresh=add.filter(x=>!seen.current.has(x.id));fresh.forEach(x=>seen.current.add(x.id));
   setItems(a=>[...a,...fresh]);if(finished)setDone(true);if(msg)setErr(msg);errRef.current=!!msg&&!fresh.length;setBusy(false);loading.current=false;
  },[cat,q,orient,use,done,src,colour,style,ind,era,keys]);
- // reset when the query changes
- useEffect(()=>{if(rs.current){const r=rs.current;rs.current=null;cur.current=r.cur||cur.current;seen.current=new Set((r.items||[]).map((x:Card)=>x.id));setTimeout(()=>scrollRef.current?.scrollTo(0,r.scroll||0),60);setTimeout(()=>scrollRef.current?.scrollTo(0,r.scroll||0),400);return}
+ // reset when the query changes. A saved visit is only resumed if it had results (or had finished); one left before the first batch arrived keeps its filters and loads again.
+ useEffect(()=>{const r=rs.current;rs.current=null;if(r&&(r.items?.length||r.done)){cur.current=r.cur||cur.current;seen.current=new Set((r.items||[]).map((x:Card)=>x.id));setTimeout(()=>scrollRef.current?.scrollTo(0,r.scroll||0),60);setTimeout(()=>scrollRef.current?.scrollTo(0,r.scroll||0),400);return}
   tok.current++;errRef.current=false;off.current=new Set();cur.current={ov:1,wm:0,px:1,un:1,bk:0,tp:0,key};seen.current=new Set();loading.current=false;setItems([]);setDone(false);setErr('');setBusy(false);setTimeout(()=>{next()},0)},[key]);
  // infinite scroll: observe a sentinel near the end
  useEffect(()=>{const el=sentinel.current;if(!el||layout==='canvas')return;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loading.current&&items.length)next(true)},{root:scrollRef.current,rootMargin:'900px 0px'});io.observe(el);return()=>io.disconnect()},[next,items.length,layout]);
@@ -126,7 +129,7 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,items:items.slice(0,
  const cols=useMemo(()=>{const c:Card[][]=Array.from({length:colsN},()=>[]);const h=new Array(colsN).fill(0);const cw=(width-14*(colsN-1))/colsN;
   for(const it of an.uniq){let m=0;for(let i=1;i<colsN;i++)if(h[i]<h[m])m=i;c[m].push(it);h[m]+=(layout==='grid'?cw:cw/it.ratio)+52}return c},[an,colsN,width,layout]);
  const flash=(m:string)=>{setToast(m);setTimeout(()=>setToast(''),2200)};
- const save=(c:Card,board='Moodboard')=>{setBoards(b=>{const l=b[board]||[];if(l.some((x:any)=>x.id===c.id)){flash('Already on '+board);return b}flash('Saved to '+board);return{...b,[board]:[...l,{id:c.id,kind:c.src==='book'?'AMELIO':c.src==='wikimedia'?'Commons':c.src==='pexels'?'Pexels':c.src==='unsplash'?'Unsplash':'Openverse',title:c.title,creator:c.creator,license:c.license,licenseUrl:c.licenseUrl,source:c.source,thumb:c.thumb,full:c.full,w:Math.round(c.ratio*100),h:100,at:Date.now()}]}})};
+ const save=(c:Card,board='Moodboard')=>{if((boards[board]||[]).some(x=>x.id===c.id)){flash('Already on '+board);return}flash('Saved to '+board);setBoards(b=>{const l=b[board]||[];return{...b,[board]:[...l,{id:c.id,kind:c.src==='book'?'AMELIO':c.src==='wikimedia'?'Commons':c.src==='museum'?'Museum':c.src==='pexels'?'Pexels':c.src==='unsplash'?'Unsplash':'Openverse',title:c.title,creator:c.creator,license:c.license,licenseUrl:c.licenseUrl,source:c.source,thumb:c.thumb,full:c.full,w:Math.round(c.ratio*100),h:100,at:Date.now()}]}})};
  const credit=(c:Card)=>`"${c.title}" by ${c.creator}, ${c.license}${c.licenseUrl?' ('+c.licenseUrl+')':''}. Source: ${c.source}`;
  const [newB,setNewB]=useState('');const[pick,setPick]=useState('Moodboard');
  const scrollRef=useRef<HTMLDivElement>(null);const searchRef=useRef<HTMLInputElement>(null);const apiRef=useRef<CanvasApi|null>(null);
@@ -136,14 +139,14 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,items:items.slice(0,
  const[openG,setOpenG]=useState<Record<string,boolean>>({topic:true});
  // Ctrl K belongs to the one global search. In the Gallery, / focuses the Gallery's own reference search.
  useEffect(()=>{const k=(e:KeyboardEvent)=>{if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!sel&&!(e.target as HTMLElement).closest('input,textarea,select,[contenteditable]')){e.preventDefault();searchRef.current?.focus()}if(e.key==='Escape'&&fo&&!sel)setFo(false)};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[sel,fo]);
- const savedAll=useMemo(()=>{const out:Card[]=[];const sn=new Set<string>();for(const l of Object.values(boards))for(const x of l as any[]){if(sn.has(x.id))continue;sn.add(x.id);out.push({id:x.id,src:x.kind==='AMELIO'?'book':x.kind==='Commons'?'wikimedia':x.kind==='Pexels'?'pexels':x.kind==='Unsplash'?'unsplash':'openverse',cat:'all',title:x.title,creator:x.creator,license:x.license,licenseUrl:x.licenseUrl||'',source:x.source||'',thumb:x.thumb,full:x.full,ratio:x.w&&x.h?x.w/x.h:1,href:String(x.id).startsWith('bk:')?'/book/'+String(x.id).slice(3):undefined,at:x.at||0})}return out},[boards]);
+ const savedAll=useMemo(()=>{const out:Card[]=[];const sn=new Set<string>();for(const l of Object.values(boards))for(const x of l as any[]){if(sn.has(x.id))continue;sn.add(x.id);out.push({id:x.id,src:x.kind==='AMELIO'?'book':x.kind==='Commons'?'wikimedia':/Museum|Met|Wellcome|NASA/.test(x.kind)?'museum':x.kind==='Pexels'?'pexels':x.kind==='Unsplash'?'unsplash':'openverse',cat:'all',title:x.title,creator:x.creator,license:x.license,licenseUrl:x.licenseUrl||'',source:x.source||'',thumb:x.thumb,full:x.full,ratio:x.w&&x.h?x.w/x.h:1,href:String(x.id).startsWith('bk:')?'/book/'+String(x.id).slice(3):undefined,at:x.at||0})}return out},[boards]);
  const savedIds=useMemo(()=>new Set(savedAll.map(x=>x.id)),[savedAll]);
  const recent=useMemo(()=>[...savedAll].map((x,i)=>({x,i})).sort((a,b)=>(b.x.at||0)-(a.x.at||0)||b.i-a.i).slice(0,24).map(o=>o.x),[savedAll]);
  const shown=mode==='saved'?savedAll:mode==='recent'?recent:an.uniq;
  // The canvas shows a curated neighbourhood: unique, classified, attributed references with a variety cap. Everything else stays in Grid, Feed and List.
- const canvasItems=useMemo(()=>mode==='all'?an.curated.filter(x=>!bad.has(x.id)):shown.filter(x=>!bad.has(x.id)),[mode,an,bad,shown]);
+ const canvasItems=useMemo(()=>mode==='all'?(q?[...an.curated,...an.review.filter(x=>!weak(x))]:an.curated).filter(x=>!bad.has(x.id)):shown.filter(x=>!bad.has(x.id)),[mode,an,bad,shown,q]);
  const navList=layout==='canvas'?canvasItems:shown;const tl=(id:string)=>TOPICS_ORDER.find(t=>t[0]===id)?.[1]||'';
- const withTopic=(c:Card):Card&{topic:string;topicLabel:string}=>{const t=topicOf(c);return{...c,topic:t,topicLabel:tl(t)}};
+ const withTopic=(c:Card):Card&{topic:string;topicLabel:string}=>{const t=topicOf(c);return{...c,topic:t,topicLabel:t==='review'?'More matches':tl(t)}};
  const idx=sel?navList.findIndex(x=>x.id===sel.id):-1;const step=(d:number)=>{if(!navList.length)return;const n=navList[((idx<0?0:idx)+d+navList.length)%navList.length];if(n)setSel(n)};
  const clearAll=()=>{setCat('all');setQ('');setQIn('');setOrient('');setUse('');setSrc('mix');setColour('');setStyle('');setInd('');setEra('');setMode('all')};
  const nAct=(cat!=='all'?1:0)+(colour?1:0)+(era?1:0)+(src!=='mix'?1:0)+(orient?1:0)+(use?1:0)+(style?1:0)+(ind?1:0)+(q?1:0);

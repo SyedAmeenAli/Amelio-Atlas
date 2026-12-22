@@ -1,3 +1,4 @@
+import {keep} from '../lib/ls';
 import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
 const PdfPageView=lazy(()=>import('../lib/PdfPageView'));
 type PdfStatus={state:'loading'|'ready'|'error';msg?:string;hits?:number;pages?:number};import {col,getStore,loadPages,loadText,Page,pad,pageImg,pdfAt,PDF_URL,setStore,thumb,TOTAL} from '../lib/data';import {useStore} from '../lib/useStore';
@@ -5,7 +6,7 @@ export default function Book({page,folio}:{page?:number;folio?:string}){
  const[pages,setPages]=useState<Page[]>([]);const[text,setText]=useState<Record<number,string>>({});const st=useStore();
  const[zoom,setZoom]=useState<'width'|'page'|number>('page');const[go,setGo]=useState('');const[copied,setCopied]=useState(false);const[txt,setTxt]=useState(false);
  const[reader,setReader]=useState<'pdf'|'img'>(()=>localStorage.getItem('atlas.reader')==='img'?'img':'pdf');const[ps,setPs]=useState<PdfStatus>({state:'loading'});const[fq,setFq]=useState('');const[fin,setFin]=useState('');const[side,setSide]=useState<'thumbs'|'contents'>('thumbs');
- useEffect(()=>localStorage.setItem('atlas.reader',reader),[reader]);
+ useEffect(()=>{keep('atlas.reader',reader)},[reader]);
  const found=useMemo(()=>{const q=fin.trim().toLowerCase();if(q.length<2)return[];const out:{p:number;n:number;s:string}[]=[];for(const k of Object.keys(text)){const t=text[+k]||'';const l=t.toLowerCase();let i=l.indexOf(q),c=0,first=-1;while(i>=0){if(first<0)first=i;c++;i=l.indexOf(q,i+1)}if(c)out.push({p:+k,n:c,s:t.slice(Math.max(0,first-30),first+60).replace(/\s+/g,' ')})}return out.sort((a,b)=>a.p-b.p)},[fin,text]);
  const contents=useMemo(()=>{const g:{part:string;items:{p:number;t:string}[]}[]=[];pages.forEach((p,i)=>{if(i&&pages[i-1].title===p.title&&pages[i-1].partName===p.partName)return;let G=g[g.length-1];if(!G||G.part!==p.partName){G={part:p.partName,items:[]};g.push(G)}G.items.push({p:p.pdfPage,t:p.title})});return g},[pages]);
  useEffect(()=>{loadPages().then(setPages);loadText().then(setText)},[]);

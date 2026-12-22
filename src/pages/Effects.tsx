@@ -2,6 +2,7 @@ import {ReactNode,useEffect,useRef,useState} from 'react';
 import {FACETS,Meta,a11yNote,metaFor,perfNote} from '../lib/effectMeta';
 import {EXTRA_BUTTONS,EXTRA_TRANS,XSTYLE} from './effectsExtra';
 import {EXTRA_P4,P4STYLE} from './effectsP4';
+import {REEL_FX} from './effectsReels';
 export type P={dur:number;ease:string;k:number;rm:boolean};
 export type D={id:string;group:string;name:string;desc:string;code:string;r:(p:P)=>ReactNode;live?:boolean;tall?:boolean};
 const sv=(p:P):React.CSSProperties=>({['--dur' as any]:(p.rm?1:p.dur)+'ms',['--ease' as any]:p.ease});
@@ -78,7 +79,7 @@ const D:D[]=[
 const N0=D.length;
 D.push(...EXTRA_BUTTONS,...EXTRA_TRANS);
 const N1=D.length;
-D.push(...EXTRA_P4);
+D.push(...EXTRA_P4,...REEL_FX);
 const GROUPS=['',...Array.from(new Set(D.map(d=>d.group)))];
 export const EFFECTS_ALL=D;
 export const EFFECT_COUNTS={original:N0,extended:N1};

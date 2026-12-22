@@ -1,7 +1,8 @@
 // Moodboard Studio data layer. Everything a project needs lives in one board record; uploaded files live in IndexedDB (never inside the JSON).
-// Storage: localStorage 'atlas.mb.v1' = { v:1, boards: Board[] }  (this browser only, no sync).  IndexedDB 'mbasset:<id>' = { blob, name, type, size }.
+// Storage: IndexedDB 'mb-proj:<id>' = Board (this browser only, no sync). The older localStorage entry 'atlas.mb.v1' is copied over once.  IndexedDB 'mbasset:<id>' = { blob, name, type, size }.
 import {useEffect,useState} from 'react';
 import {idbDel,idbGet,idbSet} from './io';
+import {recStore} from './recStore';
 import {hex2rgb,rgb2hsl} from './colour';
 
 export type Kind='color'|'palette'|'font'|'image'|'text'|'link'|'file'|'logo'|'pattern'|'section'|'label';
@@ -23,25 +24,27 @@ export const uid=(p='i')=>p+Math.random().toString(36).slice(2,9)+Date.now().toS
 const K='atlas.mb.v1';
 export const emptyBrief=():Brief=>({goals:'',audience:'',keywords:'',feeling:'',constraints:'',deliverables:'',competitors:'',deadline:''});
 
-// ---- store (one in-memory copy, shared by every component, saved with a short delay) ----
-let boards:Board[]=[];let loaded=false;let state:'saved'|'saving'|'error'='saved';let timer=0;const subs=new Set<()=>void>();
-function load(){if(loaded)return;loaded=true;try{const j=JSON.parse(localStorage.getItem(K)||'null');if(j&&Array.isArray(j.boards))boards=j.boards.map(migrate)}catch{boards=[]}}
+// ---- store (one in-memory copy, shared by every component, saved with a short delay; see recStore) ----
 const migrate=(b:any):Board=>({layout:'freeform',decisions:[],checks:[],items:[],cam:{x:40,y:40,k:1},status:'Draft',...b,brief:{...emptyBrief(),...(b.brief||{})}});
-const emit=()=>subs.forEach(f=>f());
-function flush():boolean{try{localStorage.setItem(K,JSON.stringify({v:1,boards}));state='saved';emit();return true}catch{state='error';emit();return false}}
-export function commit(){boards=[...boards];state='saving';emit();clearTimeout(timer);timer=window.setTimeout(flush,350)}
-export const retrySave=()=>flush();
-export function useMB(){load();const[,n]=useState(0);useEffect(()=>{const f=()=>n(x=>x+1);subs.add(f);return()=>{subs.delete(f)}},[]);return{boards,state}}
-export const getAllBoards=()=>{load();return boards};
-export const getBoard=(id:string)=>{load();return boards.find(b=>b.id===id)};
+export const mbStore=recStore<Board>({pre:'mb-proj:',old:K,list:'boards',norm:migrate});
+export const commit=mbStore.commit;export const retrySave=mbStore.retry;
+export function useMB(){const{items,state}=mbStore.use();return{boards:items,state}}
+export const getAllBoards=()=>mbStore.all();
+export const getBoard=(id:string)=>mbStore.all().find(b=>b.id===id);
 export function patchBoard(id:string,p:Partial<Board>,touch=true){const b=getBoard(id);if(!b)return;Object.assign(b,p);if(touch)b.updated=Date.now();commit()}
 export function createBoard(o:{title:string;type?:string;desc?:string;client?:string;template?:string}):Board{
- load();const now=Date.now();const b:Board={id:uid('b'),title:o.title.trim(),type:o.type||'Custom project',desc:o.desc||'',client:o.client||'',status:'Draft',created:now,updated:now,opened:now,layout:'freeform',items:[],brief:emptyBrief(),decisions:[],checks:[],cam:{x:40,y:40,k:1}};
- const t=TEMPLATES[o.template||'blank'];if(t)applyTemplate(b,t);boards.unshift(b);commit();return b}
-export function duplicateBoard(id:string){const s=getBoard(id);if(!s)return;const now=Date.now();const c:Board=JSON.parse(JSON.stringify(s));c.id=uid('b');c.title=s.title+' copy';c.created=c.updated=c.opened=now;c.archived=false;c.items.forEach(i=>{i.id=uid()});boards.unshift(c);commit();return c}
-export async function deleteBoard(id:string){const b=getBoard(id);if(!b)return;boards=boards.filter(x=>x.id!==id);commit();for(const a of assetIds(b))if(!boards.some(o=>assetIds(o).includes(a)))await idbDel('mbasset:'+a).catch(()=>{})}
+ const now=Date.now();const b:Board={id:uid('b'),title:o.title.trim(),type:o.type||'Custom project',desc:o.desc||'',client:o.client||'',status:'Draft',created:now,updated:now,opened:now,layout:'freeform',items:[],brief:emptyBrief(),decisions:[],checks:[],cam:{x:40,y:40,k:1}};
+ const t=TEMPLATES[o.template||'blank'];if(t)applyTemplate(b,t);mbStore.set([b,...mbStore.all()]);return b}
+/** Deep copies of items with new ids. A link to a section that is copied too points at the copied section; `outside` says what happens to other links. */
+export function copyItems(items:Item[],outside:'keep'|'drop',ids=new Map<string,string>()):Item[]{items.forEach(i=>ids.set(i.id,uid()));
+ return items.map(i=>{const c:Item=JSON.parse(JSON.stringify(i));c.id=ids.get(i.id)!;const sec=i.sec&&(ids.get(i.sec)||(outside==='keep'?i.sec:undefined));if(sec)c.sec=sec;else delete c.sec;return c})}
+/** A separate copy of a board. Its section links and its chosen cover point inside the copy, never back at the original. */
+export function copyBoard(s:Board,now=Date.now()):Board{const ids=new Map<string,string>();const items=copyItems(s.items,'drop',ids);const c:Board=JSON.parse(JSON.stringify({...s,items:[]}));
+ return{...c,items,id:uid('b'),title:s.title+' copy',created:now,updated:now,opened:now,archived:false,cover:s.cover&&(ids.get(s.cover)||s.cover)}}
+export function duplicateBoard(id:string){const s=getBoard(id);if(!s)return;const c=copyBoard(s);mbStore.set([c,...mbStore.all()]);return c}
+export async function deleteBoard(id:string){const b=getBoard(id);if(!b)return;mbStore.set(mbStore.all().filter(x=>x.id!==id));for(const a of assetIds(b))if(!mbStore.all().some(o=>assetIds(o).includes(a)))await idbDel('mbasset:'+a).catch(()=>{})}
 export const assetKeys=(b:Board)=>assetIds(b);
-export function restoreBoard(b:Board){load();if(boards.some(x=>x.id===b.id))return;boards=[migrate(b),...boards];commit()}
+export function restoreBoard(b:Board){if(getBoard(b.id))return;mbStore.set([migrate(b),...mbStore.all()])}
 const assetIds=(b:Board)=>b.items.map(i=>i.data?.asset).filter(Boolean) as string[];
 export const addItem=(bid:string,it:Partial<Item>&{type:Kind;data:any})=>{const b=getBoard(bid);if(!b)return;const z=Math.max(0,...b.items.map(i=>i.z))+1;const d=DEFSIZE[it.type];const n:Item={id:uid(),title:'',tags:[],note:'',at:Date.now(),x:0,y:0,w:d[0],h:d[1],z,...it} as Item;b.items.push(n);b.updated=Date.now();commit();return n};
 export const DEFSIZE:Record<Kind,[number,number]>={color:[180,200],palette:[360,230],font:[360,240],image:[320,240],text:[280,180],link:[320,200],file:[260,110],logo:[260,200],pattern:[240,240],section:[760,520],label:[260,56]};
@@ -50,10 +53,17 @@ export const DEFSIZE:Record<Kind,[number,number]>={color:[180,200],palette:[360,
 export const ACCEPT_IMG=['image/png','image/jpeg','image/webp','image/svg+xml'];
 export const MAXMB=25;
 export async function saveAsset(f:File):Promise<string>{if(f.size>MAXMB*1048576)throw new Error('“'+f.name+'” is '+(f.size/1048576).toFixed(1)+' MB. The limit is '+MAXMB+' MB per file.');const id=uid('a');await idbSet('mbasset:'+id,{blob:f,name:f.name,type:f.type,size:f.size});return id}
-const urlCache=new Map<string,string>();
-export async function assetUrl(id:string):Promise<string|null>{if(urlCache.has(id))return urlCache.get(id)!;const r=await idbGet<{blob:Blob}>('mbasset:'+id);if(!r)return null;const u=URL.createObjectURL(r.blob);urlCache.set(id,u);return u}
+// One address per file, shared by everything that shows it. It is given back half a minute after the last one stops, so opened boards do not pile up in memory.
+const urlCache=new Map<string,string>(),shown=new Map<string,number>();
+const letGo=(id:string)=>{setTimeout(()=>{const u=urlCache.get(id);if(u&&!shown.get(id)){URL.revokeObjectURL(u);urlCache.delete(id)}},30000)};
+export async function assetUrl(id:string):Promise<string|null>{if(urlCache.has(id))return urlCache.get(id)!;const r=await idbGet<{blob:Blob}>('mbasset:'+id);if(!r)return null;if(urlCache.has(id))return urlCache.get(id)!;const u=URL.createObjectURL(r.blob);urlCache.set(id,u);letGo(id);return u}
 export const getAsset=(id:string)=>idbGet<{blob:Blob;name:string;type:string;size:number}>('mbasset:'+id);
-export function useAssetUrl(id?:string){const[u,setU]=useState<string|null>(null);useEffect(()=>{let on=true;if(id)assetUrl(id).then(x=>on&&setU(x));else setU(null);return()=>{on=false}},[id]);return u}
+export function useAssetUrl(id?:string){const[u,setU]=useState<string|null>(null);useEffect(()=>{let on=true;if(!id){setU(null);return}shown.set(id,(shown.get(id)||0)+1);assetUrl(id).then(x=>on&&setU(x),()=>{});return()=>{on=false;shown.set(id,shown.get(id)!-1);letGo(id)}},[id]);return u}
+
+// ---- tags ----
+export const parseTags=(t:string)=>t.split(',').map(x=>x.trim()).filter(Boolean);
+/** What a tags field shows: the typed text while it still means the same tags (so a comma or space stays put), otherwise the tags written out. */
+export const tagsField=(typed:string|null,tags:string[])=>typed!=null&&JSON.stringify(parseTags(typed))===JSON.stringify(tags)?typed:tags.join(', ');
 
 // ---- colour ----
 export const normHex=(s:string):string|null=>{let h=s.trim().replace(/^#/,'');if(/^[0-9a-f]{3}$/i.test(h))h=h.split('').map(c=>c+c).join('');return /^[0-9a-f]{6}$/i.test(h)?'#'+h.toUpperCase():null};

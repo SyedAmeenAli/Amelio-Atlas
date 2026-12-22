@@ -1,5 +1,6 @@
 import {useEffect,useMemo,useState} from 'react';
-import {confirmDialog} from '../lib/feedback';
+import {confirmDialog,toast} from '../lib/feedback';
+import {keep} from '../lib/ls';
 import {ANATOMY,REAL,DS_REVIEWED,FONTS,RATIOS,NEW,Sys,tokens,cssOf,jsonOf,fam,valid} from '../lib/dsystems';
 import {ratio,grade} from '../lib/colour';
 // Design Systems: learn what one is, study real public systems (links only), and build your own token set with live contrast checks.
@@ -35,7 +36,7 @@ function Col({l,v,set}:{l:string;v:string;set:(c:string)=>void}){const[t,setT]=u
  return <label className="dsf"><span>{l}</span><span className="row" style={{gap:6,flexWrap:'nowrap'}}><input type="color" value={valid(v)?v:'#000000'} onChange={e=>set(e.target.value)} aria-label={l+' picker'}/><input type="text" value={t} maxLength={7} aria-invalid={!valid(t)} onChange={e=>{setT(e.target.value);if(valid(e.target.value))set(e.target.value)}} style={{width:92}}/></span></label>}
 function Build(){
  const[list,setList]=useState<Sys[]>(()=>{const r=rd();return r.length?r:[NEW()]});const[cur,setCur]=useState(()=>list[0].id);const[dark,setDark]=useState(false);const[msg,setMsg]=useState('');const[fmt,setFmt]=useState<'css'|'json'>('css');
- useEffect(()=>{localStorage.setItem(K,JSON.stringify(list))},[list]);
+ useEffect(()=>{if(!keep(K,list))toast({msg:'This browser’s small storage is full, so your design system was not saved. Free some space in My Projects, then change anything to save again.',kind:'error',ms:12000,action:{label:'Free up space',run:()=>{location.hash='#/projects'}}})},[list]);
  const s=list.find(x=>x.id===cur)||list[0];const up=(p:Partial<Sys>)=>setList(l=>l.map(x=>x.id===s.id?{...x,...p,updated:Date.now()}:x));
  const t=useMemo(()=>tokens(s,dark),[s,dark]);const c=Object.fromEntries(t.colors) as Record<string,string>;
  const pairs:[string,string,string,boolean][]=[['Text on background',c.text,c.bg,false],['Muted text on background',c['text-muted'],c.bg,false],['Text on surface',c.text,c.surface,false],['Button text on brand',c['on-brand'],c.brand,false],['Brand on background (icons, borders)',c.brand,c.bg,true]];

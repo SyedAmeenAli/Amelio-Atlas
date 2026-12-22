@@ -1,4 +1,5 @@
-import {useEffect,useMemo,useRef,useState} from 'react';import {search,Hit} from '../lib/search';
+import {keep} from '../lib/ls';
+import {useEffect,useMemo,useRef,useState} from 'react';import {search,Hit} from '../lib/search';import {openCapture} from './planner/CaptureHost';
 type H=Hit&{snippet:string};
 const RK='atlas.recentq';
 const POP=['glass','hero section','poster','serif','button hover','dashboard','grid','halftone','logo','palette'];
@@ -12,7 +13,7 @@ export default function Palette({onClose}:{onClose:()=>void}){
  // grouped: best-ranked kind first, at most 4 per kind unless one kind is chosen
  const flat=useMemo(()=>{const pool=kind?hits.filter(h=>h.kind===kind):hits;const order:string[]=[];pool.forEach(h=>{if(!order.includes(h.kind))order.push(h.kind)});const cap=kind?30:4;return order.flatMap(k=>pool.filter(h=>h.kind===k).slice(0,cap))},[hits,kind]);
  const groups=useMemo(()=>{const g:{k:string;items:{h:H;i:number}[]}[]=[];flat.forEach((h,i)=>{let x=g.find(y=>y.k===h.kind);if(!x){x={k:h.kind,items:[]};g.push(x)}x.items.push({h,i})});return g},[flat]);
- const remember=()=>{const t=q.trim();if(!t)return;const n=[t,...recent.filter(x=>x!==t)].slice(0,6);setRecent(n);localStorage.setItem(RK,JSON.stringify(n))};
+ const remember=()=>{const t=q.trim();if(!t)return;const n=[t,...recent.filter(x=>x!==t)].slice(0,6);setRecent(n);keep(RK,n)};
  const open=(h:Hit)=>{remember();location.hash=h.href;onClose()};
  const key=(e:React.KeyboardEvent)=>{
   if(e.key==='ArrowDown'){e.preventDefault();setSel(s=>Math.min(s+1,flat.length-1))}
@@ -32,5 +33,6 @@ export default function Palette({onClose}:{onClose:()=>void}){
     {groups.map(g=><div key={g.k}><div className="hgrp">{g.k}</div>{g.items.map(({h,i})=><a key={h.id} id={'hit-'+i} href={'#'+h.href} className={'hit'+(i===sel?' sel':'')} onClick={()=>{remember();onClose()}} onMouseMove={()=>setSel(i)} role="option" aria-selected={i===sel}>
       {h.thumb?<img src={h.thumb} alt="" loading="lazy"/>:<span style={{width:36}}/>}
       <span style={{minWidth:0}}><span className="t">{h.title}</span> <span className="tag o">{h.kind}</span>{h.pdf&&<span className="note"> · PDF p.{h.pdf}{h.folio&&h.folio!=='unlabelled'?` · folio ${h.folio}`:''}</span>}<span className="s">{h.sub}{h.snippet?` — ${h.snippet}`:''}</span></span></a>)}</div>)}
+    {q.trim()&&<a className="hit" href={'#/find?q='+encodeURIComponent(q.trim())} onClick={()=>{remember();onClose()}}><span style={{width:36}}/><span><span className="t">Find “{q.trim()}” in free pictures, icons, fonts and code</span></span></a>}
     {q&&flat.length>0&&<a className="hit" href={'#/search?q='+encodeURIComponent(q)} onClick={()=>{remember();onClose()}}><span style={{width:36}}/><span><span className="t">See all {hits.length} results for “{q}”</span></span></a>}
-   </div></div></div>}
+   </div><button className="hit" style={{width:'100%',border:0,background:'transparent',color:'inherit',font:'inherit',textAlign:'left',cursor:'pointer'}} onClick={()=>{onClose();setTimeout(()=>openCapture(q.trim()),0)}}><span style={{width:36}}/><span><span className="t">{q.trim()?`Save “${q.trim().slice(0,60)}” to your Planner Inbox`:'Save a quick thought'}</span><span className="s">Alt + N on any page</span></span></button></div></div>}

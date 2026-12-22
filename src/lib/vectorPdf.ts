@@ -84,7 +84,7 @@ const bbox=(s:Seg[]):[number,number,number,number]=>{let a=1e18,b=1e18,c=-1e18,d
 type FK={unitsPerEm:number;ascent:number;descent:number;layout:(s:string,features?:Record<string,boolean>)=>{glyphs:{path:{commands:{command:string;args:number[]}[]}}[];positions:{xAdvance:number;xOffset:number;yOffset:number}[]};getVariation?:(v:Record<string,number>)=>FK};
 const fontCache=new Map<string,Promise<FK|null>>();
 async function loadFk(family:string,weight:number):Promise<FK|null>{
- const rec=A.fonts.find(x=>x.name===family);if(!rec)return null;
+ const want=family.toLowerCase();const rec=A.fonts.find(x=>x.name===family)||A.fonts.find(x=>x.name.toLowerCase()===want);if(!rec)return null;
  let file=rec.files[0];if(!rec.variable){const ws=rec.files.map(fl=>({fl,w:+(fl.match(/-(\d+)-normal/)?.[1]||400)}));file=ws.reduce((a,b)=>Math.abs(b.w-weight)<Math.abs(a.w-weight)?b:a).fl}
  const key=file+(rec.variable?'@'+weight:'');
  if(!fontCache.has(key))fontCache.set(key,(async()=>{try{const fk=await import('fontkit');const buf=new Uint8Array(await (await fetch('./fonts/'+file)).arrayBuffer());let font:any=fk.create(buf as any);if(rec.variable&&font.getVariation)font=font.getVariation({wght:Math.min(900,Math.max(100,weight))});return font as FK}catch{return null}})());
@@ -192,9 +192,10 @@ function applyClip(pc:PageCtx,root:Element,id:string):string|null{
  return out.length?out.join('\n')+'\nW n':null}
 
 async function loadImage(pc:PageCtx,src:string,gray:number):Promise<Img|null>{
- const key=src.length+':'+src.slice(-64)+':'+src.slice(0,64)+'|'+gray;let im=pc.imgs.get(key);if(im)return im;
+ const key=src+'|'+gray;let im=pc.imgs.get(key);if(im)return im;
  try{const img=new Image();await new Promise((res,rej)=>{img.onload=()=>res(0);img.onerror=rej;img.src=src});
-  const w=img.naturalWidth||1,h=img.naturalHeight||1;const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true})!;if(gray)x.filter=`saturate(${Math.max(0,1-gray)})`;x.drawImage(img,0,0);
+  // a placed logo is an SVG and may be small on paper: draw it large enough to print sharply
+  const nw=img.naturalWidth||1,nh=img.naturalHeight||1,k=/^data:image\/svg/.test(src)?Math.max(1,2400/Math.max(nw,nh)):1;const w=Math.round(nw*k),h=Math.round(nh*k);const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true})!;if(gray)x.filter=`saturate(${Math.max(0,1-gray)})`;x.drawImage(img,0,0,w,h);
   const px=x.getImageData(0,0,w,h).data;let alpha=false;for(let i=3;i<px.length;i+=4)if(px[i]<255){alpha=true;break}
   im={id:0,w,h};
   if(!alpha){const b:Blob=await new Promise(r=>c.toBlob(b=>r(b!),'image/jpeg',.92));im.jpg=new Uint8Array(await b.arrayBuffer())}
@@ -266,7 +267,7 @@ export async function svgToVectorPdf(pages:VPage[],title='AMELIO design'):Promis
   const sx=p.wPt/vb[2],sy=p.hPt/vb[3];const base:M=[sx,0,0,-sy,-vb[0]*sx,p.hPt+vb[1]*sy];
   const pc=new PageCtx(doc,warnings,imgs);
   pc.ops.push(`${base.map(f).join(' ')} cm`);
-  for(const k of kids(svg))await walk(pc,svg,k,S0,base,doc);
+  const root0=inherit(svg,S0);for(const k of kids(svg))await walk(pc,svg,k,root0,base,doc);
   const raw=new TextEncoder().encode(pc.ops.join('\n'));const cd=canDeflate?await deflate(raw):raw;
   const cid=doc.add(`<< /Length ${cd.length}${canDeflate?' /Filter /FlateDecode':''} >>`,cd);
   const ext=[...pc.gs.entries()].map(([a,n])=>`/${n} << /ca ${a} /CA ${a} >>`).join(' ');
@@ -284,7 +285,7 @@ export async function svgToShapes(svgText:string):Promise<{shapes:FlatShape[];bo
  if(svg.localName!=='svg'||dom.querySelector('parsererror'))throw new Error('That is not valid SVG.');
  const vbA=(svg.getAttribute('viewBox')||'').split(/[\s,]+/).map(Number);
  const warnings:string[]=[];const pc=new PageCtx(new Doc(),warnings,new Map());pc.collect=[];
- for(const k of kids(svg))await walk(pc,svg,k,S0,I,pc.d);
+ const root0=inherit(svg,S0);for(const k of kids(svg))await walk(pc,svg,k,root0,I,pc.d);
  const shapes:FlatShape[]=[];
  let ga=1e18,gb=1e18,gc=-1e18,gd=-1e18;for(const c of pc.collect)for(const g of c.segs)for(let i=1;i+1<g.length;i+=2){const x=g[i] as number,y=g[i+1] as number;if(x<ga)ga=x;if(y<gb)gb=y;if(x>gc)gc=x;if(y>gd)gd=y}
  const diag=Math.max(1e-6,Math.hypot(gc-ga,gd-gb));

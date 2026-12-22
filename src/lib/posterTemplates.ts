@@ -1,6 +1,6 @@
 import {PALS} from './posterData';
 export type Kind='text'|'rect'|'ellipse'|'image'|'poly';
-export type O={id:number;k:Kind;name:string;x:number;y:number;w:number;h:number;rot:number;fill:string;stroke:string;sw:number;op:number;r:number;t:string;font:string;fs:number;fw:number;ls:number;lh:number;al:'left'|'center'|'right';up:boolean;src:string;fit:'cover'|'contain';gray:number;lock:boolean;hide?:boolean;sh?:number;bl?:number;sty?:string;n?:number;star?:boolean};
+export type O={id:number;k:Kind;name:string;x:number;y:number;w:number;h:number;rot:number;fill:string;stroke:string;sw:number;op:number;r:number;t:string;font:string;fs:number;fw:number;ls:number;lh:number;al:'left'|'center'|'right';up:boolean;src:string;fit:'cover'|'contain';gray:number;lock:boolean;hide?:boolean;sh?:number;bl?:number;sty?:string;n?:number;star?:boolean;/** the project a placed picture came from */from?:import('./shelf').SrcRef};
 export type Bg={c1:string;c2:string;grad:boolean;ang:number};
 export type Ref={src:string;op:number;show:boolean;lock:boolean;x:number;y:number;w:number;h:number};
 export type Page={id:number;bg:Bg;objs:O[];ref?:Ref;role?:string;name?:string};

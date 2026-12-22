@@ -1,6 +1,13 @@
-import {useEffect,useMemo,useState} from 'react';import {LESSONS,Lesson,Box} from '../lib/lessons';
-const lum=(h:string)=>{const m=/^#?([0-9a-f]{6})$/i.exec(h);if(!m)return NaN;const v=[0,2,4].map(i=>parseInt(m[1].slice(i,i+2),16)/255).map(c=>c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4);return 0.2126*v[0]+0.7152*v[1]+0.0722*v[2]};
-const ratio=(a:string,b:string)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)};
+import {keep} from '../lib/ls';
+import {useEffect,useState} from 'react';import {LESSONS,Lesson,Box} from '../lib/lessons';
+import {NEW_LESSONS} from '../lib/lessons4';
+import {OLDER,itemFor,setDone,setLast,useProgress} from '../lib/lessonsPaths';
+import {openFor} from '../lib/lessonsOpen';
+import {ratio} from '../lib/colour';
+import {setIntent} from '../lib/startIntent';
+import LessonHub from '../components/lessons/LessonHub';
+import LessonPage,{PathNav} from '../components/lessons/LessonPage';
+import StudioButton from '../components/lessons/StudioButton';
 const Sl=({l,v,set,min,max,step=1,u=''}:{l:string;v:number;set:(n:number)=>void;min:number;max:number;step?:number;u?:string})=><label className="f">{l} {v}{u}<input type="range" min={min} max={max} step={step} value={v} onChange={e=>set(+e.target.value)}/></label>;
 const P='A person scans a page before reading it. What they see first, second and third decides whether they understand it in time.';
 function Demo({k}:{k:string}){
@@ -40,22 +47,21 @@ function Demo({k}:{k:string}){
 function Wire({boxes,filled}:{boxes:Box[];filled:boolean}){return <div style={{position:'relative',aspectRatio:'3/4',width:'100%',maxWidth:260,background:filled?'#fbf8f2':'var(--card)',border:'1px solid var(--bd)',borderRadius:6,overflow:'hidden',color:filled?'#1c1b19':'inherit'}}>{boxes.map((b,i)=><div key={i} style={{position:'absolute',left:b.x+'%',top:b.y+'%',width:b.w+'%',height:b.h+'%',border:filled?(b.fill?'none':'none'):'1px dashed var(--mut)',background:filled&&b.fill?b.fill:filled?'transparent':'transparent',color:filled&&b.fill?'#fff':undefined,fontSize:filled?(b.size||10):9,fontWeight:filled&&b.bold?700:400,lineHeight:1.15,padding:2,overflow:'hidden',fontFamily:filled?'var(--read)':'var(--mono)'}}>{filled?(b.text||''):b.label}</div>)}</div>}
 const Tag=({t}:{t:string})=><span className="tag" style={{marginRight:6}}>{t==='published'?'Published':t==='analysis'?'My analysis':'Illustrative'}</span>;
 function Sec({t,children}:{t:string;children:any}){return <section style={{margin:'22px 0'}}><h2 style={{fontSize:26,margin:'0 0 8px'}}>{t}</h2>{children}</section>}
-function View({l}:{l:Lesson}){const[done,setDone]=useState<number[]>([]);useEffect(()=>{try{localStorage.setItem('atlas.lastlesson',l.id)}catch{}},[l.id]);return <div className="wrap" style={{maxWidth:880}}>
- <a href="#/learn" className="chip">← All lessons</a><div className="kicker" style={{marginTop:14}}>Lesson</div><h1 className="h-page">{l.title}</h1><p className="lead">{l.job}.</p>
+function View({l}:{l:Lesson}){const key='/learn/'+l.id;const{st}=useProgress();const done=st(key)==='done';const older=OLDER.some(x=>x.key===key);
+ useEffect(()=>{keep('atlas.lastlesson',l.id);setIntent(null);if(!OLDER.some(x=>x.key==='/learn/'+l.id))setLast('/learn/'+l.id)},[l.id]);return <div className="wrap" style={{maxWidth:880}}>
+ <a href="#/rules" className="chip">← All lessons</a><div className="kicker" style={{marginTop:14}}>Lesson</div><h1 className="h-page">{l.title}</h1><p className="lead">{l.job}.</p>{older&&<p className="note">This is the older written version. <a href={'#/rules/'+l.id}>Open the interactive lesson “{itemFor('/rules/'+l.id)?.title}”</a>.</p>}
  <Sec t="What it is"><p>{l.define}</p></Sec><Sec t="Why it exists"><p>{l.why}</p><p><b>Problem it solves:</b> {l.solves}</p></Sec>
  <Sec t="Try it"><div className="card"><Demo key={l.id} k={l.demo}/></div></Sec>
  <Sec t="How to apply it"><ol style={{lineHeight:1.7}}>{l.steps.map((s,i)=><li key={i}>{s}</li>)}</ol></Sec>
  <Sec t="When to use it, and when not to"><p><b>Use it:</b> {l.use}</p><p><b>Be careful:</b> {l.avoid}</p><p><b>Trade-offs:</b> {l.tradeoffs}</p></Sec>
  <Sec t="Case studies and sources"><p className="note">Each item is labelled. “Published” means taken from a named standard, book or paper (listed under Sources). Where a note says “Checked”, I looked it up by web search on that date; the note says how far the check went. “My analysis” is my interpretation. “Illustrative” is fictional.</p>{l.cases.map(c=><div key={c.title} className="card" style={{margin:'8px 0'}}><Tag t={c.tag}/><b>{c.title}</b><p style={{margin:'6px 0 0'}}>{c.text}</p>{c.verified&&<p className="note" style={{margin:'6px 0 0'}}>{c.verified}</p>}</div>)}</Sec>
- <Sec t="Blank template and filled example"><div className="row" style={{gap:18,alignItems:'flex-start'}}><div><div className="note">Blank (structure and rules)</div><Wire boxes={l.template.boxes} filled={false}/></div><div><div className="note">Filled (illustrative content)</div><Wire boxes={l.template.boxes} filled/></div></div><p><a className="btn" href={l.tool[0]}>{l.tool[1]}</a></p></Sec>
+ <Sec t="Blank template and filled example"><div className="row" style={{gap:18,alignItems:'flex-start'}}><div><div className="note">Blank (structure and rules)</div><Wire boxes={l.template.boxes} filled={false}/></div><div><div className="note">Filled (illustrative content)</div><Wire boxes={l.template.boxes} filled/></div></div><p><StudioButton cls="btn" open={openFor(l.tool[0],l.tool[1],l.title)} from={{to:key,label:l.title}}/></p></Sec>
  <Sec t="Common mistakes"><ul style={{lineHeight:1.7}}>{l.mistakes.map((m,i)=><li key={i}>{m}</li>)}</ul></Sec>
- <Sec t="Practice"><div className="card"><p>{l.exercise}</p><label style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={done.includes(1)} onChange={e=>setDone(e.target.checked?[1]:[])}/> I tried this</label>{done.length>0&&<p className="note">Good. Open the related tool and apply it to your own work.</p>}</div></Sec>
+ <Sec t="Practice"><div className="card"><p>{l.exercise}</p><label style={{display:'flex',gap:8,alignItems:'center'}}><input type="checkbox" checked={done} onChange={e=>setDone(key,e.target.checked)}/> I tried this</label>{done&&<p className="note">Good. Open the related tool and apply it to your own work.</p>}</div></Sec>
  <Sec t="Related"><div className="row" style={{gap:8}}>{l.related.map(r=>{const x=LESSONS.find(q=>q.id===r)!;return <a key={r} className="chip" href={'#/learn/'+r}>{x.title}</a>})}<a className="chip" href={'#/search?q='+encodeURIComponent(l.search)}>Search the book for “{l.search}”</a></div></Sec>
- <Sec t="Sources"><ul>{l.sources.map((s,i)=><li key={i}>{s.u?<a href={s.u} target="_blank" rel="noopener noreferrer">{s.t}</a>:s.t}</li>)}</ul></Sec></div>}
-export default function Learn({id}:{id?:string}){const l=LESSONS.find(x=>x.id===id);const[q,setQ]=useState('');
- const list=useMemo(()=>LESSONS.filter(x=>(x.title+x.job+x.define).toLowerCase().includes(q.toLowerCase())),[q]);
- if(l)return <View l={l}/>;
- return <div className="wrap"><div className="kicker">Learn</div><h1 className="h-page">Design lessons</h1><p className="lead">Short practical lessons. Each has a plain definition, a live demo you can adjust, steps, mistakes, a blank template with a filled example, and a practice task.</p>
-  <input className="in" placeholder="Filter lessons…" aria-label="Filter lessons" value={q} onChange={e=>setQ(e.target.value)} style={{maxWidth:360,marginBottom:14}}/>
-  <div className="grid g3" style={{gridTemplateColumns:'repeat(auto-fit,minmax(250px,1fr))'}}>{list.map(x=><a key={x.id} className="card" href={'#/learn/'+x.id} style={{textDecoration:'none'}}><h3>{x.title}</h3><p>{x.job}</p></a>)}</div>
-  {list.length===0&&<p className="note">No lessons match.</p>}<p className="note" style={{marginTop:20}}>{LESSONS.length} lessons so far. Written for AMELIO; the book remains available under Learn for the full 405 pages.</p></div>}
+ <Sec t="Sources"><ul>{l.sources.map((s,i)=><li key={i}>{s.u?<a href={s.u} target="_blank" rel="noopener noreferrer">{s.t}</a>:s.t}</li>)}</ul></Sec><PathNav k={key}/></div>}
+// /learn on its own is the same list as /rules, so there is one way in. Every /learn/<id> address keeps working.
+export default function Learn({id}:{id?:string}){
+ const n=NEW_LESSONS.find(x=>x.id===id),l=LESSONS.find(x=>x.id===id);
+ useEffect(()=>{if(!id)location.replace('#/rules')},[id]);
+ return n?<LessonPage key={n.id} l={n}/>:l?<View key={l.id} l={l}/>:<LessonHub missing={id}/>}

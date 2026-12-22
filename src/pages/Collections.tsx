@@ -1,18 +1,20 @@
+import {download} from '../lib/io';
+import {Cols,useCols as useStore} from '../lib/collections';
 import {useMemo,useRef,useState} from 'react';import Art from '../components/Art';
 import {confirmDialog} from '../lib/feedback';
 import Icon from '../components/Icons';
 // Collections: personal sets of references. Items are saved from the Inspiration Gallery (link + credit only, never the image file).
-// Storage: atlas.boards = { [name]: item[] } (shared with the gallery), atlas.colmeta = { [name]: {desc,tags,cover} }, atlas.colorder = name[].
+// Storage: the shared store in lib/collections = { [name]: item[] } (shared with the gallery), atlas.colmeta = { [name]: {desc,tags,cover} }, atlas.colorder = name[].
 type Item={id:string;kind:string;title:string;creator:string;license:string;licenseUrl?:string;source:string;thumb:string;full?:string};
 type Meta={desc?:string;tags?:string[];cover?:string};
-const B='atlas.boards',M='atlas.colmeta',O='atlas.colorder';
+const M='atlas.colmeta',O='atlas.colorder';
 const rd=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)||'')??d}catch{return d}};
 const wr=(k:string,v:unknown)=>localStorage.setItem(k,JSON.stringify(v));
 function useCols(){
  const[v,setV]=useState(0);const bump=()=>setV(x=>x+1);
- const boards:Record<string,Item[]>=useMemo(()=>rd(B,{}),[v]);const meta:Record<string,Meta>=useMemo(()=>rd(M,{}),[v]);const ord:string[]=useMemo(()=>rd(O,[]),[v]);
+ const[boards,setBoards]=useStore() as unknown as [Record<string,Item[]>,(b:Cols)=>void];const meta:Record<string,Meta>=useMemo(()=>rd(M,{}),[v]);const ord:string[]=useMemo(()=>rd(O,[]),[v]);
  const names=[...ord.filter(n=>n in boards),...Object.keys(boards).filter(n=>!ord.includes(n))];
- const save=(b:Record<string,Item[]>,m:Record<string,Meta>,o:string[])=>{wr(B,b);wr(M,m);wr(O,o);bump()};
+ const save=(b:Record<string,Item[]>,m:Record<string,Meta>,o:string[])=>{setBoards(b);wr(M,m);wr(O,o);bump()};
  return{boards,meta,names,save}}
 const cover=(items:Item[],m?:Meta)=>m?.cover&&items.find(i=>i.id===m.cover)?.thumb||items[0]?.thumb;
 export default function Collections({id}:{id?:string}){
@@ -84,6 +86,7 @@ function Detail({name,c}:{name:string;c:ReturnType<typeof useCols>}){
    <label className="f">Description<textarea className="in" rows={2} value={m.desc||''} onChange={e=>setMeta({desc:e.target.value})} placeholder="What is this set for?"/></label>
    <div><label className="f">Add a tag<span className="row"><input className="in" style={{flex:1}} value={tagIn} onChange={e=>setTagIn(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();const t=tagIn.trim();if(t&&!(m.tags||[]).includes(t))setMeta({tags:[...(m.tags||[]),t]});setTagIn('')}}} placeholder="press Enter"/></span></label>
     <div className="row" style={{gap:4,marginTop:6}}>{(m.tags||[]).map(t=><button key={t} className="tag o" style={{cursor:'pointer'}} onClick={()=>setMeta({tags:(m.tags||[]).filter(x=>x!==t)})} aria-label={'Remove tag '+t}>{t} ×</button>)}</div></div></div>
+  {items.length>0&&<div className="row" style={{gap:8}}><button className="chip" onClick={()=>download(name.replace(/\W+/g,'-')+'-credits.txt',items.map(credit).join('\n\n'))}>Download all credits</button><button className="chip" onClick={()=>download(name.replace(/\W+/g,'-')+'.json',JSON.stringify({board:name,exported:new Date().toISOString(),items},null,1),'application/json')}>Download list (JSON)</button></div>}
   <p className="note" role="status" aria-live="polite" style={{minHeight:20}}>{msg}</p>
   {!items.length&&<div className="card" style={{maxWidth:560}}><b>Nothing here yet.</b><p className="note">Open the gallery, press Save on an image and pick “{name}”.</p><a className="btn" href="#/discover">Open the gallery</a></div>}
   <div className="colitems">{items.map((x,i)=><figure key={x.id} className="pin" style={{margin:0}}>

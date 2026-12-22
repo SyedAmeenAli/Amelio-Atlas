@@ -2,9 +2,11 @@ import {useEffect,useState} from 'react';
 import {A,Page,getStore,loadPages,setStore} from './data';
 import {addTrash,takeTrash} from './trash';
 import {toast} from './feedback';
+import {Cols,getCols,setCols} from './collections';
+import {keep} from './ls';
 // The Saved library: ONE read model over everything the user deliberately keeps. Nothing is copied; each source keeps its own storage key.
 //  pages / resources / palettes / font pairings -> atlas.v1 (existing)   effect presets -> atlas.fxpresets   template favourites -> atlas.tplfav
-//  glossary terms -> atlas.glossfav   references -> atlas.boards (the Collections store)   resource notes -> atlas.resnotes
+//  glossary terms -> atlas.glossfav   references -> the Collections store (lib/collections)   resource notes -> atlas.resnotes
 export type SType='page'|'reference'|'resource'|'effect'|'palette'|'pair'|'template'|'term';
 export const TYPE_LABEL:Record<SType,string>={page:'Page',reference:'Reference',resource:'Resource',effect:'Effect',palette:'Palette',pair:'Font pairing',template:'Template',term:'Glossary term'};
 export const TYPE_TABS:{id:SType|'all';label:string}[]=[{id:'all',label:'All'},{id:'page',label:'Pages'},{id:'reference',label:'References'},{id:'resource',label:'Resources'},{id:'effect',label:'Effects'},{id:'palette',label:'Palettes'},{id:'pair',label:'Font pairings'},{id:'template',label:'Templates'},{id:'term',label:'Glossary'}];
@@ -12,9 +14,9 @@ export type FxPreset={pid?:string;id:string;name:string;dur:number;ease:string;k
 export type SItem={uid:string;type:SType;title:string;sub:string;at?:number;tags:string[];open:string;raw:any};
 const rd=<T,>(k:string,d:T):T=>{try{const v=JSON.parse(localStorage.getItem(k)||'');return v??d}catch{return d}};
 const wr=(k:string,v:unknown)=>{localStorage.setItem(k,JSON.stringify(v));window.dispatchEvent(new Event('atlas-store'))};
-export const FX='atlas.fxpresets',TF='atlas.tplfav',GF='atlas.glossfav',RN='atlas.resnotes',BK='atlas.boards';
+export const FX='atlas.fxpresets',TF='atlas.tplfav',GF='atlas.glossfav',RN='atlas.resnotes';
 export const newPid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-export const loadPresets=():FxPreset[]=>{const a=rd<FxPreset[]>(FX,[]);let ch=false;const o=a.map(p=>{if(p.pid)return p;ch=true;return{...p,pid:newPid(),ts:p.ts||Date.parse(p.at)||undefined}});if(ch)localStorage.setItem(FX,JSON.stringify(o));return o};
+export const loadPresets=():FxPreset[]=>{const a=rd<FxPreset[]>(FX,[]);let ch=false;const o=a.map(p=>{if(p.pid)return p;ch=true;return{...p,pid:newPid(),ts:p.ts||Date.parse(p.at)||undefined}});if(ch)keep(FX,o);return o};
 export const savePresets=(a:FxPreset[])=>wr(FX,a);
 export const tplFavs=()=>rd<string[]>(TF,[]);
 export function toggleTplFav(key:string){const a=tplFavs();const on=a.includes(key);wr(TF,on?a.filter(x=>x!==key):[...a,key]);return !on}
@@ -22,8 +24,7 @@ export const termFavs=()=>rd<string[]>(GF,[]);
 export function toggleTermFav(key:string){const a=termFavs();const on=a.includes(key);wr(GF,on?a.filter(x=>x!==key):[...a,key]);return !on}
 export const resNotes=()=>rd<Record<string,string>>(RN,{});
 export const setResNote=(id:string,t:string)=>{const o=resNotes();if(t.trim())o[id]=t;else delete o[id];wr(RN,o)};
-type Ref={id:string;kind:string;title:string;creator:string;license:string;source:string;thumb:string;full?:string};
-export const boardsOf=()=>rd<Record<string,Ref[]>>(BK,{});
+export const boardsOf=():Cols=>getCols();
 export const pairKey=(p:{h:string;b:string})=>p.h+' / '+p.b;
 export function useSavedTick(){const[n,set]=useState(0);useEffect(()=>{const f=()=>set(x=>x+1);window.addEventListener('atlas-store',f);window.addEventListener('storage',f);return()=>{window.removeEventListener('atlas-store',f);window.removeEventListener('storage',f)}},[]);return n}
 export function useSaved():{items:SItem[];ready:boolean}{
@@ -39,11 +40,15 @@ export function useSaved():{items:SItem[];ready:boolean}{
  Object.entries(boardsOf()).forEach(([name,list])=>list.forEach((r,i)=>items.push({uid:'reference:'+name+':'+r.id,type:'reference',title:r.title||'Reference',sub:`${r.creator||'Unknown creator'} · in ${name}`,tags:[name],open:'/collections/'+encodeURIComponent(name),raw:{name,i,ref:r}})));
  void tick;return{items,ready:pages!==null}}
 export const hostOf=(u:string)=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return''}};
+const sorry=()=>{toast({msg:'We couldn’t remove that. It is still saved.',kind:'error'});return undefined};
 /** Removes a saved item immediately and offers Undo. The item also waits in Trash for 30 days. */
-export async function removeSaved(it:SItem,label?:string){
+export const removeSaved=(it:SItem,label?:string)=>doRemove(it,label).catch(sorry);
+async function doRemove(it:SItem,label?:string){
  const snap=JSON.parse(JSON.stringify(it.raw));
  const s=getStore();
- switch(it.type){
+ // into Trash first, out of Saved second: if either step fails, nothing is lost
+ const t=await addTrash({scope:'saved',kind:it.type,title:it.title,sub:TYPE_LABEL[it.type],payload:{type:it.type,raw:snap}});
+ try{switch(it.type){
   case'page':setStore({bookmarks:s.bookmarks.filter(x=>x!==snap.n)});break;
   case'resource':setStore({resBookmarks:s.resBookmarks.filter(x=>x!==snap.id)});break;
   case'palette':setStore({palettes:s.palettes.filter((_,i)=>i!==snap.i)});break;
@@ -51,8 +56,7 @@ export async function removeSaved(it:SItem,label?:string){
   case'effect':savePresets(loadPresets().filter(p=>p.pid!==snap.pid));break;
   case'template':wr(TF,tplFavs().filter(x=>x!==snap.key));break;
   case'term':wr(GF,termFavs().filter(x=>x!==snap.key));break;
-  case'reference':{const b=boardsOf();b[snap.name]=(b[snap.name]||[]).filter(r=>r.id!==snap.ref.id);wr(BK,b);break}}
- const t=await addTrash({scope:'saved',kind:it.type,title:it.title,sub:TYPE_LABEL[it.type],payload:{type:it.type,raw:snap}});
+  case'reference':{const b=boardsOf();b[snap.name]=(b[snap.name]||[]).filter(r=>r.id!==snap.ref.id);setCols(b);break}}}catch(e){await takeTrash(t.id);throw e}
  toast({msg:label||'Moved to Trash',action:{label:'Undo',run:()=>{void restoreSaved(t.id)}}});return t}
 export async function restoreSaved(id:string){
  const t=await takeTrash(id);if(!t)return false;const{type,raw}=t.payload as{type:SType;raw:any};const s=getStore();
@@ -65,7 +69,7 @@ export async function restoreSaved(id:string){
   case'effect':savePresets([raw,...loadPresets()]);break;
   case'template':if(!tplFavs().includes(raw.key))wr(TF,[...tplFavs(),raw.key]);break;
   case'term':if(!termFavs().includes(raw.key))wr(GF,[...termFavs(),raw.key]);break;
-  case'reference':{const b=boardsOf();const l=b[raw.name]||[];if(!l.some(r=>r.id===raw.ref.id))b[raw.name]=ins(l,raw.i,raw.ref);wr(BK,b);break}}
+  case'reference':{const b=boardsOf();const l=b[raw.name]||[];if(!l.some(r=>r.id===raw.ref.id))b[raw.name]=ins(l,raw.i,raw.ref);setCols(b);break}}
  return true}
 /** Toggle helpers used by the other pages. They save on the spot and show a small toast. */
 export function toggleResource(id:string,name:string){const s=getStore();const on=s.resBookmarks.includes(id);setStore({resBookmarks:on?s.resBookmarks.filter(x=>x!==id):[...s.resBookmarks,id]});toast({msg:on?'Removed “'+name+'” from Saved':'Saved “'+name+'”',action:on?{label:'Undo',run:()=>setStore({resBookmarks:[...getStore().resBookmarks,id]})}:undefined})}

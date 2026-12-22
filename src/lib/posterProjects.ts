@@ -1,4 +1,4 @@
-import {idbGet,idbSet,idbDel} from './io';
+import {idbGet,idbSet,idbDel,idbUpdate} from './io';
 import {Page,O,bumpUid,nid} from './posterTemplates';
 import {PALS} from './posterData';
 // Poster Studio projects. Each payload lives under its own IndexedDB key; the index holds small metadata only.
@@ -14,17 +14,21 @@ export async function listPosters(withArchived=false):Promise<PMeta[]>{
  const a=await rd();
  if(!a.some(p=>p.id==='legacy')){const l=await idbGet<PDoc>(LEGACY);if(l&&Array.isArray(l.pages))a.push({id:'legacy',title:'Earlier saved poster',fmt:'custom',presetId:l.presetId,w:l.w,h:l.h,pages:l.pages.length,updated:0,created:0})}
  return a.filter(p=>withArchived||!p.archived).sort((x,y)=>y.updated-x.updated)}
-export async function putMeta(p:PMeta){const a=(await rd()).filter(x=>x.id!==p.id);a.push(p);await idbSet(IDX,a)}
-export const maxId=(d:PDoc)=>Math.max(0,...d.pages.flatMap(p=>[p.id,...p.objs.map(o=>o.id)]));
-export async function loadDoc(id:string):Promise<PDoc|null>{const d=await idbGet<PDoc>(pkey(id));if(!d||!Array.isArray(d.pages)||!d.w||!d.h)return null;bumpUid(maxId(d));return d}
+const upd=(f:(a:PMeta[])=>PMeta[])=>idbUpdate<PMeta[]>(IDX,a=>f(a||[]));
+export const putMeta=(p:PMeta)=>upd(a=>[...a.filter(x=>x.id!==p.id),p]);
+const ids=(d:PDoc)=>d.pages.flatMap(p=>[p.id,...p.objs.map(o=>o.id)]);
+export const maxId=(d:PDoc)=>Math.max(0,...ids(d).filter(Number.isFinite));
+/** False when a page or layer has no id, or two layers share one (an earlier import could cause that). */
+export const idsOk=(d:PDoc)=>{const o=d.pages.flatMap(p=>p.objs.map(x=>x.id));return ids(d).every(Number.isFinite)&&new Set(o).size===o.length&&new Set(d.pages.map(p=>p.id)).size===d.pages.length};
+export async function loadDoc(id:string):Promise<PDoc|null>{const d=await idbGet<PDoc>(pkey(id));if(!d||!Array.isArray(d.pages)||!d.w||!d.h)return null;bumpUid(maxId(d));return idsOk(d)?d:cloneDoc(d)}
 export async function saveDoc(id:string,d:PDoc,title:string,fmt:string){
- await idbSet(pkey(id),{...d,title,fmt});const a=await rd();const i=a.findIndex(x=>x.id===id);const now=Date.now();
- const m:PMeta={id,title,fmt,presetId:d.presetId,w:d.w,h:d.h,pages:d.pages.length,updated:now,created:i>=0?a[i].created:now,archived:i>=0?a[i].archived:false,famId:d.famId,linked:d.linked};
- if(i>=0)a[i]=m;else a.push(m);await idbSet(IDX,a)}
+ await idbSet(pkey(id),{...d,title,fmt});const now=Date.now();
+ await upd(a=>{const i=a.findIndex(x=>x.id===id);const m:PMeta={id,title,fmt,presetId:d.presetId,w:d.w,h:d.h,pages:d.pages.length,updated:now,created:i>=0?a[i].created:now,archived:i>=0?a[i].archived:false,famId:d.famId,linked:d.linked};
+  if(i>=0)a[i]=m;else a.push(m);return a})}
 export async function createDoc(title:string,fmt:string,d:PDoc):Promise<string>{const id=newId();await saveDoc(id,{...d,title,fmt},title,fmt);return id}
-export async function renamePoster(id:string,title:string){const a=await rd();const i=a.findIndex(x=>x.id===id);if(i<0){if(id==='legacy')a.push({id,title,fmt:'custom',presetId:'custom',w:0,h:0,pages:1,updated:0,created:0});else return}else a[i]={...a[i],title};await idbSet(IDX,a);const d=await idbGet<PDoc>(pkey(id));if(d)await idbSet(pkey(id),{...d,title})}
-export async function archivePoster(id:string,flag:boolean){const a=await rd();const i=a.findIndex(x=>x.id===id);if(i<0)return;a[i]={...a[i],archived:flag};await idbSet(IDX,a)}
-export async function deletePoster(id:string){await idbDel(pkey(id));await idbSet(IDX,(await rd()).filter(x=>x.id!==id))}
+export async function renamePoster(id:string,title:string){await upd(a=>{const i=a.findIndex(x=>x.id===id);if(i<0){if(id==='legacy')a.push({id,title,fmt:'custom',presetId:'custom',w:0,h:0,pages:1,updated:0,created:0})}else a[i]={...a[i],title};return a});const d=await idbGet<PDoc>(pkey(id));if(d)await idbSet(pkey(id),{...d,title})}
+export const archivePoster=(id:string,flag:boolean)=>upd(a=>a.map(x=>x.id===id?{...x,archived:flag}:x));
+export async function deletePoster(id:string){await idbDel(pkey(id));await upd(a=>a.filter(x=>x.id!==id))}
 /** Copies a document. Object and page ids are renewed so they stay unique inside the copy. */
 export const cloneDoc=(d:PDoc):PDoc=>({...d,pages:d.pages.map(p=>({...p,id:nid(),objs:p.objs.map((o:O)=>({...o,id:nid()}))}))});
 export async function duplicatePoster(id:string):Promise<string|null>{const d=await loadDoc(id);if(!d)return null;const m=(await listPosters(true)).find(x=>x.id===id);const title=(m?.title||'Design')+' copy';return createDoc(title,m?.fmt||d.fmt||'custom',{...cloneDoc(d),famId:undefined,linked:undefined})}

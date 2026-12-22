@@ -1,3 +1,5 @@
+import {keep} from '../lib/ls';
+import {useAutosave} from '../lib/autosave';
 import {useEffect,useMemo,useRef,useState} from 'react';
 import '../trace.css';import '../imagestudio.css';import '../uistudio.css';
 import {ThemePalette} from '../components/PaletteApply';import {switchMode} from '../lib/activePalette';
@@ -9,6 +11,8 @@ import {embedCss,rasterize,pdf} from '../lib/pack';
 import {Cmp,FrameD,UPay,defTheme,loadPay,savePay,putMeta,countLinks} from '../lib/uiProjects';
 import {faces,fontRec,visible,resBlock,blockName,htmlFor,known} from '../lib/uiRender';
 import {decorate,audit,projectChecks,CR,View,Finding} from '../lib/uiAudit';
+import SendTo from '../components/SendTo';import PicField from '../components/PicField';
+import {payCheck} from '../lib/paySig';
 import UiThumb,{vpDims} from '../components/UiThumb';import UiFlow from '../components/UiFlow';import UiPlay from '../components/UiPlay';
 type Doc={vp:string;cw:number;ch:number;theme:Theme;blocks:Block[];tpl:string;comps:Cmp[];al?:Al};
 type Mode='design'|'prototype'|'inspect';type Sub='annotate'|'measure'|'contrast'|'responsive'|'checks';type Left='screens'|'add'|'comps'|'style';
@@ -18,6 +22,7 @@ const slug=(s:string)=>(s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-
 const TXS:[string,string][]=[['none','Instant'],['fade','Fade'],['slide','Slide in']];
 const SUBS:[Sub,string,boolean][]=[['annotate','Annotated',false],['measure','Measure',true],['contrast','Contrast',true],['responsive','Responsive',false],['checks','Checks',false]];
 const SHORT:[string,string][]=[['Ctrl+Z','Undo'],['Ctrl+Shift+Z or Ctrl+Y','Redo'],['Ctrl+S','Save now'],['Ctrl+D','Duplicate the selected block'],['Delete','Delete the selected block'],['Arrow up / down','Select the previous or next block'],['Alt+Arrow up / down','Move the selected block up or down'],['Esc','Deselect, or close a dialog or the preview']];
+const tiles=new Map<string,Block[]>();const tileOf=(x:{id:string;def:Props})=>{let b=tiles.get(x.id);if(!b)tiles.set(x.id,b=[{id:1,c:x.id,p:{...x.def},pad:'md',bg:'none'} as Block]);return b};
 export default function UIBuilder({id}:{id:string}){
  const[doc,setDoc]=useState<Doc>({vp:'iphone',cw:480,ch:800,theme:defTheme,blocks:[],tpl:'',comps:[]});const[sel,setSel]=useState<number|null>(null);
  const[frames,setFrames]=useState<FrameD[]>([]);const[aid,setAid]=useState(1);const[startId,setStartId]=useState(1);const[fpos,setFpos]=useState<UPay['fpos']>({});
@@ -35,9 +40,12 @@ export default function UIBuilder({id}:{id:string}){
  const stage=useRef<HTMLDivElement>(null);const fr=useRef<HTMLIFrameElement>(null);const dragB=useRef<number|null>(null);const lastSig=useRef('');const baseSet=useRef(false);const devSel=useRef<HTMLSelectElement>(null);const layersRef=useRef<HTMLElement>(null);
  const vp=doc.vp==='custom'?{id:'custom',name:'Custom',w:doc.cw,h:doc.ch,phone:false}:VPS.find(v=>v.id===doc.vp)||VPS[0];
  const th=doc.theme;const S=doc.blocks.find(b=>b.id===sel);const view:View=overview?'frames':mode==='prototype'?'proto':mode==='inspect'&&sub!=='checks'?sub:'clean';
- const commit=(d:Doc,key?:string)=>{const now=Date.now();if(!(key&&last.current.k===key&&now-last.current.t<900)){hist.current.push(doc);if(hist.current.length>80)hist.current.shift();fut.current=[]}last.current={k:key||'',t:now};setDoc(d)};
+ // the newest screen, also for work that finishes a moment later (placing or updating a picture)
+ const docR=useRef(doc);docR.current=doc;
+ const join=useRef(false);// several changes that belong to one step of Undo
+ const commit=(d:Doc,key?:string)=>{const now=Date.now();if(!join.current&&!(key&&last.current.k===key&&now-last.current.t<900)){hist.current.push(docR.current);if(hist.current.length>80)hist.current.shift();fut.current=[]}last.current={k:key||'',t:now};docR.current=d;setDoc(d)};
  const undo=()=>{const p=hist.current.pop();if(p){fut.current.push(doc);setDoc(p);last.current={k:'',t:0}}};const redo=()=>{const n=fut.current.pop();if(n){hist.current.push(doc);setDoc(n)}};
- const setBlocks=(f:(b:Block[])=>Block[],key?:string)=>commit({...doc,blocks:f(doc.blocks)},key);
+ const setBlocks=(f:(b:Block[])=>Block[],key?:string)=>commit({...docR.current,blocks:f(docR.current.blocks)},key);
  const setP=(bi:number,k:string,v:Pv)=>setBlocks(bs=>bs.map(b=>b.id===bi?{...b,p:{...b.p,[k]:v}}:b),'p'+bi+k);
  const setB=(bi:number,patch:Partial<Block>)=>setBlocks(bs=>bs.map(b=>b.id===bi?{...b,...patch}:b));
  const setTheme=(t:Partial<Theme>,key?:string)=>commit({...doc,theme:{...th,...t}},key||'th'+Object.keys(t)[0]);
@@ -65,13 +73,13 @@ export default function UIBuilder({id}:{id:string}){
   setStartId(fs.some(f=>f.id===d.startId)?d.startId:fs[0].id);setFpos(d.fpos||{});setTitle((d.title||'Untitled project').slice(0,60));setMeta({desc:d.desc,platform:d.platform})};
  const pay=():UPay=>({v:2,frames:snap(),aid,theme:doc.theme,comps:doc.comps,title,desc:meta.desc,platform:meta.platform,startId,fpos});
  const payRef=useRef(pay);payRef.current=pay;
- const sig=useMemo(()=>loaded?JSON.stringify(pay()):'',[loaded,doc,frames,aid,title,startId,fpos]);// eslint-disable-line
- const doSave=async()=>{const p=payRef.current();setSaveS('saving');try{await savePay(id,p);const now=Date.now();await putMeta({id,title:p.title||'Untitled project',desc:p.desc,platform:p.platform,created:now,updated:now,screens:p.frames.length,links:countLinks(p.frames)});lastSig.current=JSON.stringify(p);setSaveS('saved')}catch{setSaveS('failed')}};
- useEffect(()=>{if(!loaded)return;if(!baseSet.current){baseSet.current=true;lastSig.current=sig;return}if(sig===lastSig.current)return;setSaveS('unsaved');const t=setTimeout(doSave,800);return()=>clearTimeout(t)},[sig,loaded]);// eslint-disable-line
+ const check=useRef(payCheck()).current;const sig=useMemo(()=>loaded?check(pay()):'',[loaded,doc,frames,aid,title,startId,fpos]);// eslint-disable-line
+ const doSave=async()=>{const p=payRef.current();setSaveS('saving');try{await savePay(id,p);const now=Date.now();await putMeta({id,title:p.title||'Untitled project',desc:p.desc,platform:p.platform,created:now,updated:now,screens:p.frames.length,links:countLinks(p.frames)});lastSig.current=check(p);setSaveS(s=>s==='saving'?'saved':s);return true}catch{setSaveS('failed');return false}};const auto=useAutosave(doSave);
+ useEffect(()=>{if(!loaded)return;if(!baseSet.current){baseSet.current=true;lastSig.current=sig;return}if(sig===lastSig.current){if(auto.pending()){auto.cancel();setSaveS('saved')}return}setSaveS('unsaved');auto.later()},[sig,loaded]);// eslint-disable-line
  useEffect(()=>{let dead=false;setLoaded(false);baseSet.current=false;(async()=>{const d=await loadPay(id).catch(()=>undefined);if(dead)return;if(!d){setMissing('missing');return}
    try{restoreP(d)}catch(e){setMissing((e as Error).message==='comp'?'comp':'bad');return}
    try{const o=JSON.parse(sessionStorage.getItem('ui-open')||'null');sessionStorage.removeItem('ui-open');if(o){if(o.mode)setMode(o.mode);if(o.flow)setFlow(true);if(o.fresh&&localStorage.getItem('atlas.ui.tour')!=='off')setTour(true)}}catch{/* no pending open */}
-   setLoaded(true)})();return()=>{dead=true}},[id]);// eslint-disable-line
+   setLoaded(true)})();return()=>{dead=true}},[id]);
  useEffect(()=>{const el=stage.current;if(!el)return;const ro=new ResizeObserver(()=>setSsz({w:el.clientWidth,h:el.clientHeight}));ro.observe(el);setSsz({w:el.clientWidth,h:el.clientHeight});return()=>ro.disconnect()},[loaded,flow,overview]);
  useEffect(()=>{if(!menu)return;const c=(e:PointerEvent)=>{if(!(e.target as Element).closest?.('.tv-pop'))setMenu('')};window.addEventListener('pointerdown',c);return()=>window.removeEventListener('pointerdown',c)},[menu]);
  const hot=useMemo(()=>{const m:Record<number,string>={};doc.blocks.forEach(b=>{if(b.go){const f=frames.find(x=>x.id===b.go);if(f)m[b.id]=f.name}});return m},[doc.blocks,frames]);
@@ -86,7 +94,13 @@ export default function UIBuilder({id}:{id:string}){
   const w=(s:string)=>s.replace(/\s+/g,' ');const v:[string,string][]=[['Size',`${Math.round(r.width)} × ${Math.round(r.height)} px`],['Padding',`${cs.paddingTop} ${cs.paddingRight} ${cs.paddingBottom} ${cs.paddingLeft}`],['Background',cs.backgroundColor]];
   if(ts){v.push(['Font',w(ts.fontFamily.split(',')[0])],['Size / weight',`${ts.fontSize} / ${ts.fontWeight}`],['Line height',ts.lineHeight],['Letter spacing',ts.letterSpacing],['Text colour',ts.color])}
   const rad=el.querySelector<HTMLElement>('.btn,.card,input,.in')?getComputedStyle(el.querySelector<HTMLElement>('.btn,.card,input,.in')!).borderRadius:'';if(rad)v.push(['Corner radius',rad]);setVals(v)},[mode,sel,loadN,html]);
- const onLoad=()=>{const d=fr.current?.contentDocument;if(!d)return;d.addEventListener('click',e=>{e.preventDefault();const b=(e.target as Element).closest('.blk') as HTMLElement|null;setSel(b?+(b.dataset.bid||0):null)});(d.fonts?.ready||Promise.resolve()).then(()=>setLoadN(n=>n+1));setLoadN(n=>n+1)};
+ // While you type, only the page content inside the frame is replaced. The frame itself loads again only when its styles or fonts change.
+ const[src,setSrc]=useState(html);const shown=useRef<{d:Document|null;h:string}>({d:null,h:''});
+ const sync=(h:string)=>{const d=fr.current?.contentDocument,s=shown.current;if(d&&s.d===d&&s.h===h)return;const cut=(x:string)=>x.slice(0,x.indexOf('<body'));
+  if(!d?.body||s.d!==d||cut(h)!==cut(s.h)){setSrc(h);return}
+  const n=new DOMParser().parseFromString(h,'text/html');d.body.replaceWith(d.adoptNode(n.body));s.h=h;setLoadN(x=>x+1);const im=[...d.images].filter(i=>!i.complete);if(im.length)void Promise.all(im.map(i=>i.decode().catch(()=>{}))).then(()=>setLoadN(x=>x+1))};
+ useEffect(()=>{sync(html)},[html]);
+ const onLoad=()=>{const d=fr.current?.contentDocument;if(!d)return;shown.current={d,h:src};if(src!==html)sync(html);d.addEventListener('click',e=>{e.preventDefault();const b=(e.target as Element).closest('.blk') as HTMLElement|null;setSel(b?+(b.dataset.bid||0):null)});(d.fonts?.ready||Promise.resolve()).then(()=>setLoadN(n=>n+1));setLoadN(n=>n+1)};
  useEffect(()=>{if(sel!=null&&!rightOpen&&innerWidth<1400)setRightOpen(true)},[sel]);// eslint-disable-line
  useEffect(()=>{const k=(e:KeyboardEvent)=>{const t=e.target as HTMLElement;if(['INPUT','SELECT','TEXTAREA'].includes(t.tagName)||t.isContentEditable)return;const mod=e.ctrlKey||e.metaKey;const key=e.key.toLowerCase();
    if(mod&&key==='z'){e.preventDefault();e.shiftKey?redo():undo();return}if(mod&&key==='y'){e.preventDefault();redo();return}if(mod&&key==='s'){e.preventDefault();doSave();return}
@@ -100,7 +114,7 @@ export default function UIBuilder({id}:{id:string}){
  // components
  const detachB=(b:Block):Block=>({...resBlock(b,doc.comps),ci:undefined,cv:undefined,ov:undefined});
  const cnt=(cid:number)=>snap().reduce((n,f)=>n+f.blocks.filter(b=>b.ci===cid).length,0);
- const setComps=(f:(c:Cmp[])=>Cmp[],key?:string)=>commit({...doc,comps:f(doc.comps)},key);
+ const setComps=(f:(c:Cmp[])=>Cmp[],key?:string)=>commit({...docR.current,comps:f(docR.current.comps)},key);
  const setOv=(bi:number,k:string,v:Pv)=>setBlocks(bs=>bs.map(b=>b.id===bi?{...b,ov:{...(b.ov||{}),[k]:v}}:b),'ov'+bi+k);
  const makeComp=(b:Block)=>{const cid=Math.max(0,...doc.comps.map(c=>c.id))+1;const m:Cmp={id:cid,name:comp(b.c).name+' '+cid,c:b.c,p:{...b.p},vars:[]};commit({...doc,comps:[...doc.comps,m],blocks:doc.blocks.map(x=>x.id===b.id?{...x,ci:cid,cv:undefined,ov:{}}:x)});setEditC(cid);setEdV('base');openL('comps');setMsg('Component created. This block is now an instance of it. Add variants in the Components panel.')};
  const insertInst=(cid:number)=>{const m=doc.comps.find(x=>x.id===cid);if(!m)return;const nb:Block={id:bid(),c:m.c,p:{...m.p},pad:'md',bg:'none',ci:cid,ov:{}};setBlocks(bs=>{const i=bs.findIndex(b=>b.id===sel);if(i<0)return[...bs,nb];const o=[...bs];o.splice(i+1,0,nb);return o});setSel(nb.id)};
@@ -129,11 +143,12 @@ export default function UIBuilder({id}:{id:string}){
   }catch(e){setMsg('Export failed: '+(e as Error).message)}setBusy(false)};
  const replaceFromFile=(e:React.ChangeEvent<HTMLInputElement>)=>{const f=e.target.files?.[0];e.target.value='';f?.text().then(t=>{try{const d=JSON.parse(t);setCf({title:'Replace this project?',body:'The open project is replaced by the file. Download a backup first if you may need the current one.',ok:'Replace project',fn:()=>{try{restoreP(d);setMsg('Project replaced from the file.')}catch{setMsg('That is not a UI / UX Studio project file.')}}})}catch{setMsg('That is not a UI / UX Studio project file.')}})};
  // render helpers
- const fld=(b:Block,f:ReturnType<typeof comp>['fields'][number],set:(k:string,v:Pv)=>void=(k,v)=>setP(b.id,k,v))=>{const v=b.p[f.k];const fid=`f-${b.id}-${f.k}`;
+ const fld=(b:Block,f:ReturnType<typeof comp>['fields'][number],set:(k:string,v:Pv)=>void=(k,v)=>setP(b.id,k,v))=>{const v=b.p[f.k];const fid=`f-${b.id}-${f.k}`;if(f.when&&!f.when(b.p))return null;
+  if(f.t==='img')return <PicField key={f.k} label={f.l} value={v} from={b.p[f.k+'From']} not={{studio:'UI / UX',id}} onSet={(src,from,name)=>{last.current={k:'',t:0};set(f.k,src);join.current=true;set(f.k+'From',from);if(f.k==='pic'&&name&&!b.p.picAlt&&comp(b.c).fields.some(x=>x.k==='picAlt'))set('picAlt',name);join.current=false}}/>;
   if(f.t==='bool')return <label key={f.k} className="row" style={{gap:8}}><input type="checkbox" checked={!!v} onChange={e=>set(f.k,e.target.checked)}/>{f.l}</label>;
   if(f.t==='sel')return <label key={f.k} className="f">{f.l}<select className="in" value={String(v)} onChange={e=>set(f.k,e.target.value)}>{f.o!.map(o=><option key={o}>{o}</option>)}</select></label>;
   if(f.t==='area')return <label key={f.k} className="f">{f.l}<textarea id={fid} className="in" rows={3} value={String(v)} onChange={e=>set(f.k,e.target.value)}/></label>;
-  return <label key={f.k} className="f">{f.l}<input id={fid} className="in" type={f.t==='num'?'number':'text'} value={String(v)} onChange={e=>set(f.k,f.t==='num'?+e.target.value:e.target.value)}/></label>};
+  return <label key={f.k} className="f">{f.l}<input id={fid} className="in" type={f.t==='num'?'number':'text'} value={String(v??'')} onChange={e=>set(f.k,f.t==='num'?+e.target.value:e.target.value)}/></label>};
  const dropOn=(e:React.DragEvent)=>{const cid=e.dataTransfer.getData('text/ui-comp');if(!cid||!known(cid))return;e.preventDefault();const d=fr.current?.contentDocument;let at=doc.blocks.length;if(d&&fr.current){const r=fr.current.getBoundingClientRect();const y=(e.clientY-r.top)/z;const rs=[...d.querySelectorAll<HTMLElement>('.blk')].map(b=>b.getBoundingClientRect());at=rs.filter(b=>b.top+b.height/2<y).length}add(cid,at)};
  const dropLayer=(to:number)=>{const from=dragB.current;dragB.current=null;if(from==null||from===to)return;setBlocks(bs=>{const fi=bs.findIndex(b=>b.id===from),ti=bs.findIndex(b=>b.id===to);if(fi<0||ti<0)return bs;const o=[...bs];const[m]=o.splice(fi,1);o.splice(ti,0,m);return o})};
  const flowIssues=useMemo(()=>projectChecks(snap().map(f=>({id:f.id,name:f.name,blocks:f.blocks})),startId),[frames,doc.blocks,aid,startId]);// eslint-disable-line
@@ -159,10 +174,11 @@ export default function UIBuilder({id}:{id:string}){
    <div className="tv-tr">
     <div className="tv-seg" role="group" aria-label="Mode">{([['design','Design'],['prototype','Prototype'],['inspect','Inspect']] as [Mode,string][]).map(([k,l])=><button key={k} aria-pressed={mode===k} onClick={()=>{setMode(k);setOverview(false);if(k!=='prototype')setFlow(false)}}>{l}</button>)}</div>
     <button className="tv-b" onClick={()=>setPlay(aid)} title="Play the prototype from this screen"><Ic n="play" s={15}/> Preview</button>
+    <SendTo studio="UI / UX" id={id} page={aid} part={frames.length>1?activeF?.name:undefined}/>
     <button className="tv-b pri" onClick={()=>{setFname(title);setDlg('export');setMsg('')}}>Export</button>
     <div className="tv-pop"><button className="tv-ib" aria-label="More" aria-haspopup="menu" aria-expanded={menu==='more'} onClick={()=>setMenu(menu==='more'?'':'more')}><Ic n="more"/></button>
      {menu==='more'&&<div className="tv-menu right" role="menu"><button role="menuitem" onClick={()=>{setMenu('');doSave()}}>Save now<em>Ctrl+S</em></button><button role="menuitem" onClick={()=>{setMenu('');setFmt('json');setFname(title);setDlg('export');setMsg('')}}>Download project backup</button><label role="menuitem" className="uis-mi" tabIndex={0}>Replace with a project file…<input type="file" hidden accept="application/json,.json" onChange={e=>{setMenu('');replaceFromFile(e)}}/></label>
-      <button role="menuitem" onClick={()=>{setMenu('');setDlg('keys')}}>Keyboard shortcuts</button><button role="menuitem" onClick={()=>{setMenu('');setTour(true)}}>Show quick start</button><button role="menuitem" aria-pressed={adv==="advanced"} title="Simple shows the essentials. Advanced adds components, auto layout details, measuring and contrast. Your design does not change." onClick={()=>{const n=adv==='simple'?'advanced':'simple';setAdv(n);localStorage.setItem('atlas.mode.ui',n);setMenu('')}}>Detail level: {adv==='simple'?'Simple (switch to Advanced)':'Advanced (switch to Simple)'}</button><button role="menuitem" onClick={()=>{setMenu('');setEmpty(!empty)}}>{empty?'Show sample data':'Show empty data'}</button><small>Stored in this browser on this device. There is no cloud sync, so keep a backup.</small></div>}</div>
+      <button role="menuitem" onClick={()=>{setMenu('');setDlg('keys')}}>Keyboard shortcuts</button><button role="menuitem" onClick={()=>{setMenu('');setTour(true)}}>Show quick start</button><button role="menuitem" aria-pressed={adv==="advanced"} title="Simple shows the essentials. Advanced adds components, auto layout details, measuring and contrast. Your design does not change." onClick={()=>{const n=adv==='simple'?'advanced':'simple';setAdv(n);keep('atlas.mode.ui',n);setMenu('')}}>Detail level: {adv==='simple'?'Simple (switch to Advanced)':'Advanced (switch to Simple)'}</button><button role="menuitem" onClick={()=>{setMenu('');setEmpty(!empty)}}>{empty?'Show sample data':'Show empty data'}</button><small>Stored in this browser on this device. There is no cloud sync, so keep a backup.</small></div>}</div>
 
     <button className="tv-ib" aria-label={rightOpen?'Hide inspector':'Show inspector'} aria-pressed={rightOpen} title="Layers and inspector" onClick={()=>setRightOpen(!rightOpen)}><Ic n="panel"/></button></div></div>
   <div className="uis-body">
@@ -182,7 +198,7 @@ export default function UIBuilder({id}:{id:string}){
      <p className="uis-n">Select a screen to edit it. Rename, reorder and delete from the ⋯ menu. Moving between screens clears Undo for the screen you leave.</p></>}
     {k==='add'&&<>
      <input className="in" type="search" aria-label="Search components" placeholder="Search components" value={q} onChange={e=>setQ(e.target.value)}/>
-     {CATS.filter(c=>visList.some(x=>x.cat===c)).map(c=><div key={c}><h4 className="uis-gh">{c}</h4><div className="uis-tiles">{visList.filter(x=>x.cat===c).map(x=><button key={x.id} className="uis-tile" draggable onDragStart={e=>{e.dataTransfer.setData('text/ui-comp',x.id);e.dataTransfer.effectAllowed='copy'}} onClick={()=>add(x.id)} title={x.what} aria-label={'Add '+x.name}><span className="uis-tp"><UiThumb blocks={[{id:1,c:x.id,p:{...x.def},pad:'md',bg:'none'}]} theme={defTheme} vp="d1280" width={76} height={40} label={'Preview of '+x.name}/></span><b>{x.name}</b></button>)}</div></div>)}
+     {CATS.filter(c=>visList.some(x=>x.cat===c)).map(c=><div key={c}><h4 className="uis-gh">{c}</h4><div className="uis-tiles">{visList.filter(x=>x.cat===c).map(x=><button key={x.id} className="uis-tile" draggable onDragStart={e=>{e.dataTransfer.setData('text/ui-comp',x.id);e.dataTransfer.effectAllowed='copy'}} onClick={()=>add(x.id)} title={x.what} aria-label={'Add '+x.name}><span className="uis-tp"><UiThumb blocks={tileOf(x)} theme={defTheme} vp="d1280" width={76} height={40} label={'Preview of '+x.name}/></span><b>{x.name}</b></button>)}</div></div>)}
      {!visList.length&&<p className="uis-n">No component matches “{q}”.</p>}
      <p className="uis-n">Click to add after the selected block, or drag a tile onto the screen. Not built yet: date picker, drawer, popover, tooltip, dropdown menu.</p></>}
     {k==='comps'&&<div className="uis-old">
@@ -223,12 +239,12 @@ export default function UIBuilder({id}:{id:string}){
         <div className="uis-frame" style={{width:(w as number)*k,height:(h as number)*k,borderRadius:w===393?20*k:4}}><iframe title={`Preview ${w} px wide`} sandbox="allow-same-origin" srcDoc={html} onLoad={e=>{const d=e.currentTarget.contentDocument;if(d)setOvf(o=>({...o,[w as number]:d.documentElement.scrollWidth>d.documentElement.clientWidth+1}))}} style={{width:w as number,height:h as number,border:0,transform:`scale(${k})`,transformOrigin:'0 0',display:'block'}}/></div></div>})}</div>:
        <div className="uis-fw"><div className="uis-cap uis-chip">{activeF?.name} · {vp.w}×{vp.h} · {dev}</div>
         <div className="uis-frame" style={{width:vp.w*z,height:vp.h*z,borderRadius:vp.phone?22*z:4}}>
-         <iframe ref={fr} title={`Screen ${activeF?.name||''}, ${vp.w} by ${vp.h}`} sandbox="allow-same-origin" srcDoc={html} onLoad={onLoad} style={{width:vp.w,height:vp.h,border:0,transform:`scale(${z})`,transformOrigin:'0 0',display:'block'}}/>
+         <iframe ref={fr} title={`Screen ${activeF?.name||''}, ${vp.w} by ${vp.h}`} sandbox="allow-same-origin" srcDoc={src} onLoad={onLoad} style={{width:vp.w,height:vp.h,border:0,transform:`scale(${z})`,transformOrigin:'0 0',display:'block'}}/>
          {grid&&<div aria-hidden style={{position:'absolute',inset:0,pointerEvents:'none',display:'grid',gridTemplateColumns:`repeat(${cols},1fr)`,gap:16*z,padding:`0 ${gm*z}px`}}>{Array.from({length:cols},(_,i)=><div key={i} style={{background:'rgba(228,94,67,.14)'}}/>)}</div>}
          {safe&&vp.phone&&<><div aria-hidden style={{position:'absolute',left:0,right:0,top:0,height:st*z,background:'rgba(36,72,200,.2)',pointerEvents:'none'}}/><div aria-hidden style={{position:'absolute',left:0,right:0,bottom:0,height:sb*z,background:'rgba(36,72,200,.2)',pointerEvents:'none'}}/></>}
          {!doc.blocks.length&&<div className="uis-empty"><b>This screen is empty</b><p>Add a component to start designing, or begin from a ready-made screen.</p><button className="tv-b pri" onClick={()=>openL('add')}>Add a component</button><select className="in" aria-label="Start this screen from a template" value="" onChange={e=>{const t=TPLS.find(x=>x.id===e.target.value);if(t){const bl=t.build();bump(Math.max(0,...bl.map(b=>b.id)));commit({...doc,blocks:bl,vp:t.vp,tpl:t.id})}}}><option value="">Start from a template…</option>{TPLS.map(t=><option key={t.id} value={t.id}>{t.name}</option>)}</select></div>}</div></div>}</div>}
      {msg&&<div className="uis-msg" role="status"><span>{msg}</span><button className="tv-ic" aria-label="Dismiss message" onClick={()=>setMsg('')}><Ic n="x" s={14}/></button></div>}
-     {tour&&<aside className="uis-tour" aria-label="Quick start"><div className="h"><b>Quick start</b><button className="tv-ic" aria-label="Close quick start" onClick={()=>{setTour(false);localStorage.setItem('atlas.ui.tour','off')}}><Ic n="x" s={14}/></button></div>
+     {tour&&<aside className="uis-tour" aria-label="Quick start"><div className="h"><b>Quick start</b><button className="tv-ic" aria-label="Close quick start" onClick={()=>{setTour(false);keep('atlas.ui.tour','off')}}><Ic n="x" s={14}/></button></div>
       <ol>{([['Add your first screen',()=>openL('screens')],['Choose a device size',()=>devSel.current?.focus()],['Add a text or component',()=>openL('add')],['Arrange elements in Layers',()=>{setRightOpen(true);layersRef.current?.scrollIntoView()}],['Add another screen',()=>{openL('screens');addFrame()}],['Connect an interaction',()=>{setMode('prototype');setRightOpen(true)}],['Preview the flow',()=>setPlay(startId)]] as [string,()=>void][]).map(([t,f])=><li key={t}><button onClick={f}>{t}</button></li>)}</ol></aside>}
     </div>
     <div className="uis-status"><span>{vp.w}×{vp.h} px</span><span>{Math.round(z*100)}%</span><span className="uis-st">{mode==='design'?'Click a block to select it. Drag a component from Add onto the screen.':mode==='prototype'?'Select a block, then choose which screen it opens.':'Inspect measures the rendered screen.'}</span></div></div>

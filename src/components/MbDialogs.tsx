@@ -1,12 +1,16 @@
+import {getCols} from '../lib/collections';
 // Add / edit forms for every moodboard item type. One dialog is used for both adding and editing, so what you add is exactly what you can change later.
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {Cat,CATLABEL,getShort,loadCat,sourceLinks} from '../lib/fontcat';
 import {getActive} from '../lib/activePalette';
 import {KINDS,Kind as HK,harmony} from '../lib/palette';
-import {ACCEPT_IMG,Item,Kind,ROLES,cleanUrl,cssVars,hslStr,inkOn,jsonCols,normHex,parseColour,rgbStr,saveAsset,uid,useAssetUrl} from '../lib/moodboard';
+import {ACCEPT_IMG,Item,Kind,ROLES,cleanUrl,cssVars,hslStr,inkOn,jsonCols,normHex,parseColour,parseTags,rgbStr,saveAsset,tagsField,uid,useAssetUrl} from '../lib/moodboard';
 import {ItemView,TEXT_BLOCKS,useFontFamily} from './MbItems';
 import {download} from '../lib/io';
 
+/** Tags separated by commas. Keeps the text as typed and tidies it when you leave the field. */
+export function TagInput({tags,onTags,...rest}:{tags:string[];onTags:(t:string[])=>void}&Omit<React.InputHTMLAttributes<HTMLInputElement>,'value'|'onChange'>){const[typed,setTyped]=useState<string|null>(null);
+ return <input {...rest} value={tagsField(typed,tags)} onChange={e=>{setTyped(e.target.value);onTags(parseTags(e.target.value))}} onBlur={()=>setTyped(null)}/>}
 export type Draft={type:Kind;title:string;note:string;tags:string[];data:any;w?:number;h?:number};
 export const ADD_MENU:{k:string;label:string;tip:string;icon:string}[]=[
  {k:'color',label:'Colour',tip:'One colour with HEX, RGB and HSL',icon:'●'},{k:'palette',label:'Palette',tip:'A set of colours with roles',icon:'▦'},
@@ -80,7 +84,7 @@ function FontForm({d,set}:{d:any;set:(d:any)=>void}){
 
 // ---- images, logos, patterns, files ----
 type Saved={id:string;kind:string;title:string;creator:string;license:string;licenseUrl?:string;source:string;thumb:string;full?:string};
-const readBoards=():Record<string,Saved[]>=>{try{return JSON.parse(localStorage.getItem('atlas.boards')||'{}')}catch{return{}}};
+const readBoards=():Record<string,Saved[]>=>getCols();
 function UploadPick({accept,multiple,onFiles,label}:{accept:string;multiple?:boolean;onFiles:(f:File[])=>void;label:string}){
  const[over,setOver]=useState(false);
  return <label className={'mb-drop'+(over?' on':'')} onDragOver={e=>{e.preventDefault();setOver(true)}} onDragLeave={()=>setOver(false)} onDrop={e=>{e.preventDefault();setOver(false);onFiles([...e.dataTransfer.files])}}><span>{label}</span><small>Drop here or choose from your device</small><input type="file" accept={accept} multiple={multiple} onChange={e=>{onFiles([...(e.target.files||[])]);e.target.value=''}}/></label>}
@@ -162,7 +166,7 @@ export function ItemDialog({kind,initial,existing,onSave,onMany,onClose}:{kind:s
    {(imageish&&(dr.data.asset||dr.data.url)||['color','palette','link','file'].includes(type)||(edit&&imageish))&&<>
     {['image','logo','pattern'].includes(type)&&<Field l="Title"><input value={dr.title} onChange={e=>setDr({...dr,title:e.target.value})}/></Field>}
     <Field l="Project relevance note" hint="Why this belongs on the board."><input value={dr.note} onChange={e=>setDr({...dr,note:e.target.value})}/></Field>
-    <Field l="Tags (comma separated)"><input value={dr.tags.join(', ')} onChange={e=>setDr({...dr,tags:e.target.value.split(',').map(t=>t.trim()).filter(Boolean)})}/></Field></>}
+    <Field l="Tags (comma separated)"><TagInput tags={dr.tags} onTags={tags=>setDr({...dr,tags})}/></Field></>}
    {err&&<p className="mb-err" role="alert">{err}</p>}
    {!(sav)&&<footer><button type="button" className="mb-b" onClick={onClose}>Cancel</button><button type="submit" className="mb-b pri">{edit?'Save changes':'Add to board'}</button></footer>}
    {sav&&<footer><button type="button" className="mb-b" onClick={onClose}>Close</button></footer>}

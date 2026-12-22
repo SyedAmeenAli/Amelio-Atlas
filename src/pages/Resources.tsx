@@ -2,7 +2,7 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {A,Resource} from '../lib/data';
 import {useStore} from '../lib/useStore';
 import {hostOf,resNotes,setResNote,toggleResource,useSavedTick} from '../lib/savedLib';
-import {toast} from '../lib/feedback';
+import {toast} from '../lib/feedback';import {rank} from '../lib/match';
 import Icon from '../components/Icons';
 // Resources: the 129 records from Appendix A, Appendix C and the Appendix F research library. Status wording only says what the data records.
 function status(r:Resource):{label:string;tone:'ok'|'warn'|'bad';why:string}{
@@ -25,9 +25,8 @@ export default function Resources({q:q0}:{q:string}){
  useEffect(()=>{if(!open)return;const k=(e:KeyboardEvent)=>{if(e.key==='Escape'){e.stopPropagation();close()}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[open]);// eslint-disable-line
  const types=[...new Set(all.map(r=>r.type))];
  const cats=useMemo(()=>[...new Set(all.map(r=>r.category))].sort(),[]);// eslint-disable-line
- const hit=(r:Resource)=>!q.trim()||(r.name+' '+r.description+' '+r.category+' '+r.study+' '+hostOf(r.url)).toLowerCase().includes(q.trim().toLowerCase());
- const L=useMemo(()=>{const l=all.filter(r=>hit(r)&&(!type||r.type===type)&&(!cat||r.category===cat)&&(!st||status(r).label===st)&&(!saved||store.resBookmarks.includes(r.id)));
-  return [...l].sort((a,b)=>sort==='type'?a.type.localeCompare(b.type)||a.name.localeCompare(b.name):a.name.localeCompare(b.name))},[q,type,cat,st,saved,sort,store.resBookmarks]);// eslint-disable-line
+ const L=useMemo(()=>{const l=(q.trim()?rank(q,all,r=>[[r.name,3],[r.category,2],[r.description+' '+r.study,1.2],[hostOf(r.url),1]]):all).filter(r=>(!type||r.type===type)&&(!cat||r.category===cat)&&(!st||status(r).label===st)&&(!saved||store.resBookmarks.includes(r.id)));
+  if(q.trim()&&sort==='name')return l;return [...l].sort((a,b)=>sort==='type'?a.type.localeCompare(b.type)||a.name.localeCompare(b.name):a.name.localeCompare(b.name))},[q,type,cat,st,saved,sort,store.resBookmarks]);// eslint-disable-line
  const nUrl=new Set(all.map(r=>(r.url||'').trim().replace(/^https?:\/\/(www\.)?/i,'').replace(/[\/#?]+$/,'').toLowerCase()).filter(Boolean)).size;
  const copy=async(r:Resource)=>{try{await navigator.clipboard.writeText(r.url);toast({msg:'Link copied'})}catch{toast({msg:'Copy was blocked by the browser. Select the link in the panel and copy it by hand.',kind:'error'})}};
  const clear=()=>{setQ('');setType('');setCat('');setSt('');setSaved(false)};const filtered=!!(q||type||cat||st||saved);
@@ -38,13 +37,13 @@ export default function Resources({q:q0}:{q:string}){
    <aside className="n9-card rs-how"><b className="n9-mono">Reading the status</b><ul><li><span className="n9-tag ok">Checked</span> address answered</li><li><span className="n9-tag warn">Unverified</span> not checked</li><li><span className="n9-tag bad">Not reached</span> a script was refused</li></ul></aside></header>
   <div className="n9-bar"><div className="n9-search"><Icon n="search" s={16}/><input className="n9-in" type="search" aria-label="Search resources" placeholder="Search name, topic, study note or site" value={q} onChange={e=>setQ(e.target.value)}/>{q&&<button className="n9-icon" aria-label="Clear search" onClick={()=>setQ('')}><Icon n="close" s={14}/></button>}</div>
    <label className="n9-note">Category <select className="n9-in" value={cat} onChange={e=>setCat(e.target.value)} aria-label="Category"><option value="">All categories</option>{cats.map(c=><option key={c}>{c}</option>)}</select></label>
-   <label className="n9-note">Sort <select className="n9-in" value={sort} onChange={e=>setSort(e.target.value as any)} aria-label="Sort"><option value="name">A to Z</option><option value="type">Type, then A to Z</option></select></label>
+   <label className="n9-note">Sort <select className="n9-in" value={sort} onChange={e=>setSort(e.target.value as any)} aria-label="Sort"><option value="name">{q.trim()?'Best match':'A to Z'}</option><option value="type">Type, then A to Z</option></select></label>
    <button className="n9-chip" aria-pressed={saved} onClick={()=>setSaved(!saved)}><Icon n="bookmark" s={14}/> Saved only</button></div>
   <div className="n9-chips" role="group" aria-label="Type and status">
    <button className="n9-chip" aria-pressed={!type} onClick={()=>setType('')}>All types <span className="n9-mono">{all.length}</span></button>{types.map(x=><button key={x} className="n9-chip" aria-pressed={type===x} onClick={()=>setType(type===x?'':x)}>{tl(x)} <span className="n9-mono">{all.filter(r=>r.type===x).length}</span></button>)}
    <span className="n9-sep" aria-hidden="true"/>{['Checked','Checked on GitHub','Unverified','Not reached by script'].map(s=><button key={s} className="n9-chip" aria-pressed={st===s} onClick={()=>setSt(st===s?'':s)}>{s} <span className="n9-mono">{all.filter(r=>status(r).label===s).length}</span></button>)}</div>
   <p className="n9-note" role="status" style={{margin:'12px 0'}}>{L.length} of {all.length} resources{filtered&&<> · <button className="n9-link" onClick={clear}>Clear all</button></>}</p>
-  {!L.length?<div className="n9-empty"><b>{saved&&!filtered?'':'No resources match these filters.'}{saved&&' Nothing saved here yet.'}</b><p>Use the bookmark on a card to keep it in Saved.</p><button className="n9-btn" onClick={clear}>Clear filters</button></div>
+  {!L.length?<div className="n9-empty"><b>{saved&&!filtered?'':'No resources match these filters.'}{saved&&' Nothing saved here yet.'}</b><p>{q?<>These are only the sources from the book. <a className="n9-link" href={'#/find?q='+encodeURIComponent(q)}>Search “{q}” in the Open Source Finder</a>.</>:'Use the bookmark on a card to keep it in Saved.'}</p><button className="n9-btn" onClick={clear}>Clear filters</button></div>
   :<div className="rs-grid">{L.map(r=>{const s=status(r);const bm=store.resBookmarks.includes(r.id);return <article key={r.id} className="n9-card rs-card">
    <div className="rs-top"><span className="n9-tag">{tl(r.type)}</span><span className={'n9-tag '+s.tone}>{s.label}</span><button className="n9-icon rs-bm" aria-pressed={bm} aria-label={(bm?'Remove ':'Save ')+r.name+(bm?' from Saved':'')} onClick={()=>toggleResource(r.id,r.name)}><Icon n="bookmark" s={16}/></button></div>
    <h3><button className="rs-open" onClick={()=>show(r)}>{r.name}</button></h3><p className="n9-note">{r.category}{r.url&&' · '+hostOf(r.url)}</p>

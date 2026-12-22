@@ -1,11 +1,11 @@
 // How each moodboard item type is drawn on the canvas and in the Organise list. Pure display: all editing happens in the inspector or the add dialogs.
 import React,{useEffect,useState} from 'react';
-import {Cat,fam,loadRemote} from '../lib/fontcat';
+import {Cat,fam,loadForText,scriptsFor} from '../lib/fontcat';
 import {Item,hslStr,inkOn,rgbStr,useAssetUrl} from '../lib/moodboard';
 
 export function useFontFamily(d:any,weight?:number){
- const[ok,setOk]=useState(false);const c:Cat|undefined=d?.remote;
- useEffect(()=>{let on=true;setOk(false);if(c){const w=weight&&c.weights.length?c.weights.reduce((a,b)=>Math.abs(b-weight)<Math.abs(a-weight)?b:a):undefined;loadRemote(c,w).then(r=>on&&setOk(r))}return()=>{on=false}},[c?.id,weight]);
+ const[ok,setOk]=useState(false);const c:Cat|undefined=d?.remote;const text=String(d?.text||'');const need=c?scriptsFor(text,c.subsets).join():'';
+ useEffect(()=>{let on=true;setOk(false);if(c)loadForText(c,text,weight).then(r=>on&&setOk(r));return()=>{on=false}},[c?.id,weight,need]);// eslint-disable-line
  return c?(ok?`'${fam(c)}', ${c.category==='serif'||c.category==='slab-serif'?'serif':'sans-serif'}`:'inherit'):(d?.css||'inherit')}
 export const fontOk=(d:any)=>!d?.remote||true;
 
@@ -23,6 +23,8 @@ function Img({d,alt}:{d:any;alt?:string}){
  if(bad||!src)return <div className="mb-ph">Image could not be loaded.{d.source&&<a href={d.source} target="_blank" rel="noreferrer noopener" onPointerDown={e=>e.stopPropagation()}>Open source ↗</a>}</div>;
  return <img src={src} alt={alt||d.alt||''} draggable={false} onError={()=>setBad(true)} style={{objectFit:d.fit||'cover'}}/>}
 
+/** For the canvas: redrawn only when the item's own content changes, so moving one item does not redraw the whole board. Items are edited in place, so what they show is passed separately. */
+export const ItemStill=React.memo(function ItemStill({it}:{it:Item;data:unknown;title:string}){return <ItemView it={it}/>});
 export function ItemView({it,compact}:{it:Item;compact?:boolean}){
  const d=it.data;const t=it.type;const ff=useFontFamily(t==='font'?d:null,t==='font'?d.weight:undefined);
  if(t==='color')return <div className="mb-color"><div className="sw" style={{background:d.hex}}/><div className="meta"><b>{d.name||d.hex}</b><code>{d.hex}</code><code>{rgbStr(d.hex)}</code><code>{hslStr(d.hex)}</code>{d.role&&<span className="mb-tag">{d.role}</span>}</div></div>;

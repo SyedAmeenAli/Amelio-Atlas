@@ -1,3 +1,4 @@
+import {keep} from '../lib/ls';
 import {useEffect,useRef,useState} from 'react';
 import {isHex,nativeOk,normHex,pickNative,sampleAt} from '../lib/eyedrop';
 import {ratio} from '../lib/colour';
@@ -9,7 +10,7 @@ let lastField:HTMLInputElement|null=null;
 export default function EyedropperTray(){
  const[open,setOpen]=useState(false);const[list,setList]=useState<string[]>(load);const[mode,setMode]=useState(false);const[msg,setMsg]=useState('');const[typed,setTyped]=useState('');const[field,setField]=useState('');
  const panel=useRef<HTMLDivElement>(null);
- useEffect(()=>localStorage.setItem(KEY,JSON.stringify(list.slice(0,16))),[list]);
+ useEffect(()=>{keep(KEY,list.slice(0,16))},[list]);
  useEffect(()=>{const on=(e:Event)=>{const t=e.target as HTMLElement|null;if(t instanceof HTMLInputElement&&t.type==='color'){lastField=t;const lab=t.getAttribute('aria-label')||t.closest('label')?.textContent?.trim().slice(0,30)||'colour box';setField(lab)}};
   document.addEventListener('focusin',on);document.addEventListener('pointerdown',on,true);return()=>{document.removeEventListener('focusin',on);document.removeEventListener('pointerdown',on,true)}},[]);
  useEffect(()=>{if(!mode)return;const k=(e:KeyboardEvent)=>{if(e.key==='Escape'){setMode(false);setMsg('Cancelled.')}};window.addEventListener('keydown',k);return()=>window.removeEventListener('keydown',k)},[mode]);
@@ -32,7 +33,7 @@ export default function EyedropperTray(){
    <div className="note" style={{margin:0}}>Apply sends a colour to: <b>{field||'none yet (click a colour box in the tool first)'}</b></div>
    <div style={{display:'grid',gap:6,maxHeight:260,overflow:'auto'}} role="list" aria-label="Picked colours">{list.map(h=>{const w=ratio(h,'#FFFFFF'),k=ratio(h,'#000000');return <div key={h} role="listitem" className="row" style={{gap:6,alignItems:'center'}}>
      <span aria-hidden style={{width:26,height:26,borderRadius:6,background:h,border:'1px solid var(--bd)',flex:'none'}}/><code style={{minWidth:64}}>{h}</code>
-     <span className="note" style={{margin:0,flex:1,fontSize:11}}>white {w.toFixed(1)} {grade(w)} · black {k.toFixed(1)} {grade(k)}</span>
+     <span className="note" style={{margin:0,flex:1,fontSize:12}}>white {w.toFixed(1)} {grade(w)} · black {k.toFixed(1)} {grade(k)}</span>
      <button className="chip" style={{padding:'2px 8px'}} onClick={()=>apply(h)} aria-label={`Apply ${h}`}>Apply</button><button className="chip" style={{padding:'2px 8px'}} onClick={()=>copy(h)} aria-label={`Copy ${h}`}>Copy</button></div>})}
     {!list.length&&<div className="note" style={{margin:0}}>No colours picked yet.</div>}</div>
    {list.length>0&&<button className="chip" onClick={()=>{setList([]);setMsg('Cleared.')}}>Clear list</button>}

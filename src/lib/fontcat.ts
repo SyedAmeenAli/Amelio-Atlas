@@ -31,12 +31,36 @@ export const COLLECTIONS:Record<string,string[]>={
  'Devanagari (Hindi, Marathi)':['noto-sans-devanagari','hind','mukta','tiro-devanagari-hindi','baloo-2','yatra-one','poppins','kalam','martel','rozha-one'],
  'Arabic & Urdu':['noto-nastaliq-urdu','noto-naskh-arabic','amiri','cairo','tajawal','lateef','scheherazade-new','aref-ruqaa','reem-kufi','almarai','changa'],
  'Other Indic scripts':['noto-sans-bengali','noto-sans-tamil','noto-sans-telugu','noto-sans-kannada','noto-sans-malayalam','noto-sans-gujarati','noto-sans-gurmukhi','hind-siliguri','hind-madurai','hind-vadodara','hind-guntur']};
+// Which script files a text needs. Fontsource splits every family into one file per script, and the Latin file has no Arabic or Devanagari letters.
+// The ranges follow the ones Fontsource publishes; they also tell the browser which file to use for which letters.
+export const RANGE:Record<string,string>={
+ arabic:'U+0600-06FF,U+0750-077F,U+0870-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FEFC',
+ devanagari:'U+0900-097F,U+1CD0-1CFF,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF',
+ bengali:'U+0964-0965,U+0980-09FF,U+200C-200D,U+20B9,U+25CC',gurmukhi:'U+0964-0965,U+0A00-0A7F,U+200C-200D,U+20B9,U+25CC,U+262C,U+A830-A839',gujarati:'U+0964-0965,U+0A80-0AFF,U+200C-200D,U+20B9,U+25CC,U+A830-A839',
+ oriya:'U+0964-0965,U+0B00-0B7F,U+200C-200D,U+20B9,U+25CC',tamil:'U+0964-0965,U+0B80-0BFF,U+200C-200D,U+20B9,U+25CC',telugu:'U+0964-0965,U+0C00-0C7F,U+200C-200D,U+25CC',kannada:'U+0964-0965,U+0C80-0CFF,U+200C-200D,U+20B9,U+25CC',
+ malayalam:'U+0964-0965,U+0D00-0D7F,U+200C-200D,U+20B9,U+25CC',sinhala:'U+0964-0965,U+0D80-0DFF,U+200C-200D,U+25CC',hebrew:'U+0590-05FF,U+200C-2010,U+20AA,U+25CC,U+FB1D-FB4F',thai:'U+0E00-0E7F,U+200C-200D,U+25CC',
+ cyrillic:'U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116',greek:'U+0370-03FF'};
+const LETTERS:Record<string,RegExp>={arabic:/[\u0600-\u06ff\u0750-\u077f\u0870-\u08ff\ufb50-\ufdff\ufe70-\ufefc]/,devanagari:/[\u0900-\u0963\u0966-\u097f]/,bengali:/[\u0980-\u09ff]/,gurmukhi:/[\u0a00-\u0a7f]/,gujarati:/[\u0a80-\u0aff]/,oriya:/[\u0b00-\u0b7f]/,tamil:/[\u0b80-\u0bff]/,telugu:/[\u0c00-\u0c7f]/,kannada:/[\u0c80-\u0cff]/,malayalam:/[\u0d00-\u0d7f]/,sinhala:/[\u0d80-\u0dff]/,hebrew:/[\u0590-\u05ff\ufb1d-\ufb4f]/,thai:/[\u0e00-\u0e7f]/,cyrillic:/[\u0400-\u045f\u0490\u0491\u04b0\u04b1]/,greek:/[\u0370-\u03ff]/};
+/** The non-Latin script files this text needs from this family (only scripts the family really has). */
+/** Loads what this text needs: the font's main script and every other script the text uses (Hindi, Tamil, Arabic ...), in the closest weight. */
+export const loadForText=(c:Cat,text:string,weight?:number)=>{const w=weight&&c.weights.length?c.weights.reduce((a,b)=>Math.abs(b-weight)<Math.abs(a-weight)?b:a):undefined;return Promise.all([undefined,...scriptsFor(text,c.subsets).filter(s=>s!==c.def)].map(s=>loadRemote(c,w,s))).then(r=>r.some(Boolean))};
+export const scriptsFor=(text:string,subsets:string[])=>Object.keys(LETTERS).filter(s=>subsets.includes(s)&&LETTERS[s].test(text));
 const pickW=(c:Cat)=>c.weights.includes(400)?400:c.weights[0];
 export const cdnUrl=(c:Cat,w:number,sub:string,it=false)=>`https://cdn.jsdelivr.net/fontsource/fonts/${c.id}@latest/${sub}-${w}-${it?'italic':'normal'}.woff2`;
+export const cdnVarUrl=(c:Cat,sub:string)=>`https://cdn.jsdelivr.net/fontsource/fonts/${c.id}:vf@latest/${sub}-wght-normal.woff2`;
 export const fam=(c:Cat)=>'cat-'+c.id;
 const done=new Map<string,Promise<boolean>>();
 /** Registers a preview face from the public CDN. Resolves false if offline or the file does not exist. */
-export function loadRemote(c:Cat,w?:number,sub?:string):Promise<boolean>{const ww=w??pickW(c),ss=sub&&c.subsets.includes(sub)?sub:c.def;const k=c.id+ww+ss;let p=done.get(k);if(!p){p=(async()=>{try{const ff=new FontFace(fam(c),`url(${cdnUrl(c,ww,ss)}) format('woff2')`,{weight:String(ww)});await ff.load();document.fonts.add(ff);return true}catch{return false}})();done.set(k,p)}return p}
+export function loadRemote(c:Cat,w?:number,sub?:string):Promise<boolean>{const ww=w??pickW(c),ss=sub&&c.subsets.includes(sub)?sub:c.def;const k=c.id+ww+ss;let p=done.get(k);if(!p){p=(async()=>{try{const ff=new FontFace(fam(c),`url(${cdnUrl(c,ww,ss)}) format('woff2')`,{weight:String(ww),...(RANGE[ss]?{unicodeRange:RANGE[ss]}:{})});await ff.load();document.fonts.add(ff);return true}catch{return false}})();done.set(k,p)}return p}
+/** Adds the script files a text needs to a family that is already on the page, at the weights that family uses. Bundled families ship Latin only, so theirs come from the CDN too. */
+export async function loadScripts(c:Cat,text:string,o:{name?:string;weights:number[];variable?:boolean}):Promise<number>{
+ const name=o.name||fam(c);let n=0;
+ await Promise.all(scriptsFor(text,c.subsets).flatMap(s=>(o.variable?[0]:o.weights).map(w=>{
+  if(!o.name)return loadRemote(c,w,s).then(ok=>{if(ok)n++});
+  const k=name+'|'+w+s;let p=done.get(k);
+  if(!p){p=(async()=>{try{const ff=new FontFace(name,`url(${w?cdnUrl(c,w,s):cdnVarUrl(c,s)}) format('woff2')`,{weight:w?String(w):'100 900',unicodeRange:RANGE[s]});await ff.load();document.fonts.add(ff);return true}catch{done.delete(k);return false}})();done.set(k,p)}
+  return p.then(ok=>{if(ok)n++})})));
+ return n}
 export const toFR=(c:Cat):FR=>({slug:'cat:'+c.id,name:fam(c),label:c.family,cls:c.category==='sans-serif'?'sans':c.category==='slab-serif'?'serif':c.category==='handwriting'?'script / hand':c.category==='monospace'?'mono':c.category==='display'?'display / pixel':c.category,variable:c.variable,weights:c.weights.map(String),files:[],license:c.license,version:'',remote:c});
 const KEY='atlas.fontshort';
 export const getShort=():string[]=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch{return[]}};
