@@ -70,3 +70,14 @@ export const toW3C=(l:string[],d:string[])=>JSON.stringify({color:{light:Object.
 export const toTailwind=(l:string[])=>`// tailwind.config.js (uses the CSS variables above)\nmodule.exports={theme:{extend:{colors:{\n${RKEY.map(k=>`  '${k}':'var(--color-${k})'`).join(',\n')}\n}}}}`;
 /** Expands a classic 5-colour palette (background, surface, text, muted, accent) into the 10 roles. */
 export const extend=(p5:string[]):string[]=>{const[L0,C,h]=toLch(p5[4]);const bg=p5[0];const L=Math.min(.58,Math.max(.4,L0));const dk=toLch(bg)[0]<.5;return[...p5,fit(lch(L,Math.max(.05,C),(h+40)%360),bg,3),fit(lch(L,.14,150),bg,3),fit(lch(dk?.8:.62,.15,80),bg,3),fit(lch(L,.17,28),bg,3),mix(bg,p5[2],.14)]};
+
+/** The harmonies in plain words, for the simple view of the Colour page. */
+export const RULES:Record<Kind,[name:string,why:string]>={analogous:['Neighbours','Colours that sit side by side on the wheel. Calm and natural.'],complementary:['Opposites','Two colours from opposite sides. Strong and lively, so let one lead.'],split:['Soft opposites','One colour and the two beside its opposite. Lively, but easier to balance.'],triadic:['Triangle','Three colours the same distance apart. Playful and balanced.'],tetradic:['Square','Four colours. Rich, so use one a lot and the others a little.'],monochrome:['One colour','Light and dark versions of a single colour. Always tidy.']};
+export const spread=(kind:Kind)=>OFF[kind];
+/** Moves only the colours that are hard to read, as little as possible, and leaves the page and card colours alone. */
+export function readable(p:string[]):string[]{const o=[...p];const go=(i:number,min:number,on:number[])=>{for(const b of [...on,...on])o[i]=fit(o[i],o[b],min)};go(2,4.5,[0,1]);go(3,4.5,[0,1]);go(4,4.5,[0]);for(const i of [5,6,7,8])go(i,3,[0]);return o}
+/** Does the second colour really sit where the rule puts it? False for palettes picked by hand or taken from a photo. */
+export const follows=(main:string,second:string,kind:Kind)=>{const[,c1,a]=toLch(main),[,c2,b]=toLch(second);if(c1<.02||c2<.02)return false;const d=((b-a)%360+360)%360;return OFF[kind].some((o,i)=>(i||OFF[kind].length===1)&&Math.min(Math.abs(d-((o+360)%360)),360-Math.abs(d-((o+360)%360)))<16)};
+export const ruleOf=(p:string[]):Kind=>(['analogous','complementary','split','triadic','tetradic','monochrome'] as Kind[]).find(k=>follows(p[4],p[5],k))||'analogous';
+/** A new palette that keeps every locked role. */
+export const surprise=():{base:string;kind:Kind}=>({base:lch(.42+Math.random()*.22,.08+Math.random()*.12,Math.random()*360),kind:KINDS[Math.floor(Math.random()*KINDS.length)][0]});

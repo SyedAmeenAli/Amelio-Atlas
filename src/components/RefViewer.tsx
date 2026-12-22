@@ -1,10 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import SendTo from './SendTo';
 import {workFromFile} from '../lib/sendWork';
+import {isVam} from '../lib/openSources';
 // The one Gallery reference viewer: a centred dialog over the Gallery. It never resizes the canvas behind it.
 // Image on the left (always object-fit: contain, so portrait pages and wide posters keep their shape), details on the right.
 // Focus moves in, Tab is trapped, Escape closes, focus returns to the card that opened it.
-export type RV={id:string;src:string;cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;desc?:string;tags?:string[];topicLabel?:string};
+export type RV={id:string;src:string;cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;desc?:string;tags?:string[];topicLabel?:string;kind?:string};
 const host=(u:string)=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
 const SRCN:Record<string,string>={book:'AMELIO book page',openverse:'Openverse',wikimedia:'Wikimedia Commons',pexels:'Pexels',unsplash:'Unsplash'};
 export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,savedIn,related,onOpenRelated,onMoreLike,flash,tools}:{c:RV;pos:number;total:number;onClose:()=>void;onStep:(d:number)=>void;boards:string[];onSave:(board:string)=>void;savedIn:string[];related:RV[];onOpenRelated:(r:RV)=>void;onMoreLike:()=>void;flash:(m:string)=>void;tools:[string,string][]}){
@@ -33,12 +34,12 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
     <div className="rv-nav"><button onClick={()=>onStep(-1)} disabled={total<2} aria-label="Previous reference" title="Previous (←)">‹</button><span className="rv-mono" aria-live="polite">{pos>0?pos:'–'} / {total}</span><button onClick={()=>onStep(1)} disabled={total<2} aria-label="Next reference" title="Next (→)">›</button></div>
    </div>
    <div className="rv-side">
-    <p className="rv-kick">{book?'AMELIO book page':SRCN[c.src]||c.src}{c.topicLabel?' · '+c.topicLabel:''}</p>
+    <p className="rv-kick">{book?'AMELIO book page':c.kind||SRCN[c.src]||'Museum'}{c.topicLabel?' · '+c.topicLabel:''}</p>
     <h2 id="rv-t" className="rv-t">{c.title}</h2>
     {c.desc&&<p className="rv-desc">{c.desc}</p>}
     <dl className="rv-f">
      <div><dt>Creator</dt><dd>{book?'AMELIO Design Encyclopedia':c.creator}</dd></div>
-     <div><dt>Source</dt><dd>{book?<a href={'#'+c.href}>Book page {c.id.slice(3)}</a>:<a href={c.source} target="_blank" rel="noreferrer noopener">{host(c.source)||SRCN[c.src]}</a>}</dd></div>
+     <div><dt>Source</dt><dd>{book?<a href={'#'+c.href}>Book page {c.id.slice(3)}</a>:<a href={c.source} target="_blank" rel="noreferrer noopener">{host(c.source)||c.kind||SRCN[c.src]}</a>}</dd></div>
      <div><dt>Licence</dt><dd>{!book&&c.licenseUrl?<a href={c.licenseUrl} target="_blank" rel="noreferrer noopener">{lic}</a>:lic}</dd></div>
     </dl>
     {tags.length>0&&<ul className="rv-tags" aria-label="Tags">{tags.map(t=><li key={t}>{t}</li>)}</ul>}
@@ -49,7 +50,7 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
     <div className="rv-act">{book?<a className="rv-btn" href={'#'+c.href} onClick={onClose}>Open book page</a>:<a className="rv-btn" href={c.source} target="_blank" rel="noreferrer noopener">Open original source</a>}
      <button className="rv-btn" onClick={()=>{navigator.clipboard?.writeText(link);flash('Link copied')}}>Copy link</button>
      <button className="rv-btn" onClick={()=>{navigator.clipboard?.writeText(credit);flash('Credit copied')}}>Copy credit</button>
-     <SendTo studio="Moodboard" get={copy} cls="rv-btn" part="this picture. Check its licence before you publish it"/><button className="rv-btn" onClick={onMoreLike}>More like this</button></div>
+     {!isVam(c.source)&&<SendTo studio="Moodboard" get={copy} cls="rv-btn" part="this picture. Check its licence before you publish it"/>}<button className="rv-btn" onClick={onMoreLike}>More like this</button></div>{isVam(c.source)&&<p className="rv-note">For ideas and study only. The V&A does not allow copies or client work, so this picture cannot be sent to a studio.</p>}
     {related.length>0&&<div className="rv-rel"><h3>Related references</h3><div>{related.map(r=><button key={r.id} onClick={()=>onOpenRelated(r)} aria-label={'Open '+r.title}><img src={r.thumb} alt="" loading="lazy"/></button>)}</div></div>}
     <p className="rv-note rv-use">Study this for composition, colour and type. Reuse the file itself only if its licence allows it.{tools.length>0&&<> Try it in: {tools.map(([to,l],i)=><span key={to}>{i>0&&', '}<a href={'#'+to} onClick={onClose}>{l}</a></span>)}.</>}</p>
    </div>
