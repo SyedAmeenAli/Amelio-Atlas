@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import SendTo from './SendTo';
 import {workFromFile} from '../lib/sendWork';
-import {isVam} from '../lib/openSources';
+import {isVam,unsplashUsed} from '../lib/openSources';
 // The one Gallery reference viewer: a centred dialog over the Gallery. It never resizes the canvas behind it.
 // Image on the left (always object-fit: contain, so portrait pages and wide posters keep their shape), details on the right.
 // Focus moves in, Tab is trapped, Escape closes, focus returns to the card that opened it.
-export type RV={id:string;src:string;cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;desc?:string;tags?:string[];topicLabel?:string;kind?:string};
+export type RV={id:string;src:string;cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;desc?:string;tags?:string[];topicLabel?:string;kind?:string;by?:string;dl?:string};
 const host=(u:string)=>{try{return new URL(u).hostname.replace(/^www\./,'')}catch{return ''}};
 const SRCN:Record<string,string>={book:'AMELIO book page',openverse:'Openverse',wikimedia:'Wikimedia Commons',pexels:'Pexels',unsplash:'Unsplash'};
 export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,savedIn,related,onOpenRelated,onMoreLike,flash,tools}:{c:RV;pos:number;total:number;onClose:()=>void;onStep:(d:number)=>void;boards:string[];onSave:(board:string)=>void;savedIn:string[];related:RV[];onOpenRelated:(r:RV)=>void;onMoreLike:()=>void;flash:(m:string)=>void;tools:[string,string][]}){
@@ -23,7 +23,7 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
  const credit=book?`"${c.title}", AMELIO Design Encyclopedia (AMELIO original work). ${location.origin+location.pathname}#${c.href||''}`:`"${c.title}" by ${c.creator}, ${c.license}${c.licenseUrl?' ('+c.licenseUrl+')':''}. Source: ${c.source}`;
  const link=book?location.origin+location.pathname+'#'+(c.href||''):c.source;
  /** a copy for a studio; the maker and the licence travel in its name */
- const copy=async()=>{const b=await fetch(bad?c.thumb:big,{credentials:'omit'}).then(r=>r.ok?r.blob():null).catch(()=>null);if(!b)throw new Error('The website that holds this picture does not allow copies. Open the original source and download it there.');const w=await workFromFile(new File([b],'reference',{type:b.type}));return{...w,name:book?c.title:`${c.title.slice(0,40)} (${c.creator}, ${c.license})`}};
+ const copy=async()=>{const b=await fetch(bad?c.thumb:big,{credentials:'omit'}).then(r=>r.ok?r.blob():null).catch(()=>null);if(!b)throw new Error('The website that holds this picture does not allow copies. Open the original source and download it there.');const w=await workFromFile(new File([b],'reference',{type:b.type}));unsplashUsed(c.id,c.dl);return{...w,name:book?c.title:`${c.title.slice(0,40)} (${c.creator}, ${c.license})`}};
  const tags=[c.topicLabel,...(c.tags||[]).filter(t=>t&&t.length<24).slice(0,6)].filter(Boolean) as string[];
  const lic=book?'AMELIO original work':c.license;
  return <div className="rv-scrim" onMouseDown={e=>{if(e.target===e.currentTarget)onClose()}}>
@@ -38,7 +38,7 @@ export default function RefViewer({c,pos,total,onClose,onStep,boards,onSave,save
     <h2 id="rv-t" className="rv-t">{c.title}</h2>
     {c.desc&&<p className="rv-desc">{c.desc}</p>}
     <dl className="rv-f">
-     <div><dt>Creator</dt><dd>{book?'AMELIO Design Encyclopedia':c.creator}</dd></div>
+     <div><dt>Creator</dt><dd>{book?'AMELIO Design Encyclopedia':c.by?<a href={c.by} target="_blank" rel="noreferrer noopener">{c.creator}</a>:c.creator}</dd></div>
      <div><dt>Source</dt><dd>{book?<a href={'#'+c.href}>Book page {c.id.slice(3)}</a>:<a href={c.source} target="_blank" rel="noreferrer noopener">{host(c.source)||c.kind||SRCN[c.src]}</a>}</dd></div>
      <div><dt>Licence</dt><dd>{!book&&c.licenseUrl?<a href={c.licenseUrl} target="_blank" rel="noreferrer noopener">{lic}</a>:lic}</dd></div>
     </dl>

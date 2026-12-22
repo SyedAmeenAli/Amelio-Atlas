@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useRef,useState} from 'react';
 import {softDelete} from '../lib/projectsHub';
 import {createPortal} from 'react-dom';
-import {ADD_MENU,Draft,ItemDialog,Modal,TagInput,previewItem} from './MbDialogs';
+import {Draft,ItemDialog,Modal,TagInput,previewItem} from './MbDialogs';
 import {ItemStill,ItemView} from './MbItems';
 import SendTo from './SendTo';
 import FromWork,{FromSource} from './FromWork';
@@ -14,6 +14,12 @@ import {boardPng} from '../lib/mbExport';
 import {download} from '../lib/io';
 import {getAsset,saveAsset} from '../lib/moodboard';
 import {setHandoff} from '../lib/trace';
+import MbAdd,{DND,Tab} from './MbAdd';
+import {fileShape,fromText,palDraft,starter,textDraft,tidy,pack,PW} from '../lib/mbQuick';
+import {extractFrom,rolesFrom} from '../lib/extract';
+import {readable} from '../lib/palette';
+import {ACCEPT_IMG,assetUrl} from '../lib/moodboard';
+import Icon from './Icons';
 
 const KIND_LABEL:Record<string,string>={color:'Colour',palette:'Palette',font:'Font',image:'Image',text:'Note',link:'Link',file:'File',logo:'Logo',pattern:'Pattern',section:'Section',label:'Label'};
 const FILTERS:[string,string,Kind[]][]=[['all','All',[]],['color','Colours',['color','palette']],['font','Fonts',['font']],['image','Images',['image','pattern']],['link','Links',['link']],['text','Notes',['text']],['file','Files',['file']],['logo','Logos',['logo']],['section','Sections',['section']]];
@@ -22,8 +28,8 @@ const inSec=(it:Item,secs:Item[])=>{const cx=it.x+it.w/2,cy=it.y+it.h/2;return s
 
 export default function MbEditor({id}:{id:string}){
  const{state}=useMB();const b=getBoard(id)!;
- const[sel,setSel]=useState<string[]>([]);const[mode,setMode]=useState<'canvas'|'organise'>('canvas');const[tab,setTab]=useState<'board'|'assets'|'brief'|'decisions'>('board');const[panel,setPanel]=useState(()=>innerWidth>1100);
- const[dlg,setDlg]=useState<{kind:string;edit?:Item}|null>(null);const[menu,setMenu]=useState<''|'add'|'layout'|'export'|'more'>('');const[q,setQ]=useState('');const[flt,setFlt]=useState('all');const[toast,setToast]=useState('');const[printing,setPrinting]=useState(false);const[pngTitle,setPngTitle]=useState(true);
+ const[sel,setSel]=useState<string[]>([]);const[mode,setMode]=useState<'canvas'|'organise'>('canvas');const[tab,setTab]=useState<'board'|'assets'|'brief'|'decisions'>('board');const[panel,setPanel]=useState(false);const[shelf,setShelf]=useState(()=>innerWidth>900);const[at,setAt]=useState<Tab>('pics');const[editing,setEditing]=useState<string|null>(null);const[over,setOver]=useState(false);const[find,setFind]=useState(false);
+ const[dlg,setDlg]=useState<{kind:string;edit?:Item}|null>(null);const[menu,setMenu]=useState<''|'export'|'more'|'sel'>('');const[q,setQ]=useState('');const[flt,setFlt]=useState('all');const[toast,setToast]=useState('');const[printing,setPrinting]=useState(false);const[pngTitle,setPngTitle]=useState(true);
  const undo=useRef<string[]>([]);const redo=useRef<string[]>([]);const cvRef=useRef<HTMLDivElement>(null);const drag=useRef<any>(null);const[marq,setMarq]=useState<null|{x:number;y:number;w:number;h:number}>(null);const[,tick]=useState(0);
  const cam=b.cam;const items=b.items;const secs=items.filter(i=>i.type==='section');const selItems=items.filter(i=>sel.includes(i.id));
  const say=(m:string)=>{setToast(m);clearTimeout((say as any).t);(say as any).t=setTimeout(()=>setToast(''),3500)};
@@ -38,16 +44,29 @@ export default function MbEditor({id}:{id:string}){
  const setCam=(c:{x:number;y:number;k:number})=>patchBoard(id,{cam:c},false);
  const view=()=>{const r=cvRef.current?.getBoundingClientRect();return{w:r?.width||800,h:r?.height||500}};
  const fit=(list=items)=>{const l=list.length?list:[];if(!l.length){setCam({x:40,y:40,k:1});return}const x0=Math.min(...l.map(i=>i.x)),y0=Math.min(...l.map(i=>i.y)),x1=Math.max(...l.map(i=>i.x+i.w)),y1=Math.max(...l.map(i=>i.y+i.h));const v=view();const k=Math.max(.1,Math.min(1.5,Math.min((v.w-80)/(x1-x0),(v.h-80)/(y1-y0))));setCam({k,x:(v.w-(x1-x0)*k)/2-x0*k,y:(v.h-(y1-y0)*k)/2-y0*k})};
+ // a board that was never moved opens with everything in sight
+ useEffect(()=>{const n=getBoard(id);if(n&&n.items.length&&n.cam.k===1&&n.cam.x===40&&n.cam.y===40)requestAnimationFrame(()=>fit(getBoard(id)?.items||[]))},[id]);// eslint-disable-line react-hooks/exhaustive-deps
  const zoomAt=(f:number,px?:number,py?:number)=>{const v=view();const cx=px??v.w/2,cy=py??v.h/2;const k=Math.max(.1,Math.min(3,cam.k*f));setCam({k,x:cx-(cx-cam.x)*(k/cam.k),y:cy-(cy-cam.y)*(k/cam.k)})};
  const centreOn=(it:Item)=>{const v=view();setCam({k:cam.k,x:v.w/2-(it.x+it.w/2)*cam.k,y:v.h/2-(it.y+it.h/2)*cam.k})};
  useEffect(()=>{const el=cvRef.current;if(!el)return;const f=(e:WheelEvent)=>{e.preventDefault();const r=el.getBoundingClientRect();const c=getBoard(id)!.cam;if(e.ctrlKey||e.metaKey){const k=Math.max(.1,Math.min(3,c.k*Math.exp(-e.deltaY*.0015)));const px=e.clientX-r.left,py=e.clientY-r.top;patchBoard(id,{cam:{k,x:px-(px-c.x)*(k/c.k),y:py-(py-c.y)*(k/c.k)}},false)}else patchBoard(id,{cam:{...c,x:c.x-e.deltaX,y:c.y-e.deltaY}},false)};el.addEventListener('wheel',f,{passive:false});return()=>el.removeEventListener('wheel',f)},[id,mode]);
 
  // ---- adding ----
- const place=(d:Draft):Item|undefined=>{snap();const v=view();const n=items.length;const w=d.w||undefined;const dd:any={...d};const size=w?[d.w!,d.h!]:undefined;
+ const place=(d:Draft,spot?:{x:number;y:number},quiet=false):Item|undefined=>{if(!quiet)snap();const v=view();const n=items.length;const w=d.w||undefined;const dd:any={...d};const size=w?[d.w!,d.h!]:undefined;
   const wx=(v.w/2-cam.x)/cam.k,wy=(v.h/2-cam.y)/cam.k;const it=addItem(id,{type:d.type,title:d.title,note:d.note,tags:d.tags,data:d.data,...(size?{w:size[0],h:size[1]}:{}),x:0,y:0});if(!it)return;
-  const others=b.items.filter(o=>o!==it&&o.type!=='section'&&o.type!=='label');const hit=(x:number,y:number)=>others.some(o=>x<o.x+o.w+16&&x+it.w+16>o.x&&y<o.y+o.h+16&&y+it.h+16>o.y);
-  let px=Math.round(wx-it.w/2),py=Math.round(wy-it.h/2);if(it.type!=='section'){outer:for(let r=0;r<14;r++)for(let c=-r;c<=r;c++)for(const rr of(Math.abs(c)===r?Array.from({length:2*r+1},(_,i)=>i-r):[-r,r])){const x=px+c*(it.w+24),y=py+rr*(it.h+24);if(!hit(x,y)){px=x;py=y;break outer}}}
-  it.x=px;it.y=py;if(it.type!=='section'){const s=inSec(it,secs);if(s)it.sec=s}patchBoard(id,{});void dd;return it};
+  const others=b.items.filter(o=>o!==it&&o.type!=='label'&&(o.type!=='section'));const hit=(x:number,y:number)=>others.some(o=>x<o.x+o.w+16&&x+it.w+16>o.x&&y<o.y+o.h+16&&y+it.h+16>o.y);
+  let px=Math.round(wx-it.w/2),py=Math.round(wy-it.h/2);if(spot){px=Math.round(spot.x-it.w/2);py=Math.round(spot.y-it.h/2)}else if(it.type!=='section'){outer:for(let r=0;r<14;r++)for(let c=-r;c<=r;c++)for(const rr of(Math.abs(c)===r?Array.from({length:2*r+1},(_,i)=>i-r):[-r,r])){const x=px+c*(it.w+24),y=py+rr*(it.h+24);if(!hit(x,y)){px=x;py=y;break outer}}}
+  it.x=px;it.y=py;if(it.type!=='section'){const s=inSec(it,secs);if(s)it.sec=s}patchBoard(id,{});void dd;const sx=it.x*cam.k+cam.x,sy=it.y*cam.k+cam.y;if(!spot&&(sx<0||sy<0||sx+it.w*cam.k>v.w||sy+it.h*cam.k>v.h))requestAnimationFrame(()=>fit(getBoard(id)!.items));return it};
+ const add=(d:Draft,spot?:{x:number;y:number})=>{const it=place(d,spot);if(!it)return;setSel([it.id]);if(it.type==='text'&&!it.data.content)setEditing(it.id);if(innerWidth<=900)setShelf(false)};
+ /** pictures become cards in their own shape; any other file is kept as a file card */
+ const addFiles=async(fs:File[],spot?:{x:number;y:number})=>{if(!fs.length)return;snap();const errs:string[]=[];let n=0;for(const f of fs)try{const pic=ACCEPT_IMG.includes(f.type);const asset=await saveAsset(f);const r=pic?await fileShape(f):1;const nm=f.name.replace(/\.[^.]+$/,'');
+   place(pic?{type:'image',title:nm,note:'',tags:[],w:PW,h:Math.round(PW/r),data:{ref:'upload',quick:true,asset,alt:f.name,caption:'',fit:'cover',use:'reference'}}:{type:'file',title:f.name,note:'',tags:[],data:{asset,name:f.name,size:f.size,mime:f.type}},spot&&{x:spot.x+n*30,y:spot.y+n*30},true);n++}catch(e){errs.push((e as Error).message||f.name+' could not be added.')}
+  if(n>2&&!spot)requestAnimationFrame(()=>fit(getBoard(id)!.items));say(errs[0]||(n===1?'Added.':n+' files added.'));if(innerWidth<=900)setShelf(false)};
+ const drop=(e:React.DragEvent)=>{e.preventDefault();setOver(false);const w=toWorld(e.clientX,e.clientY);if(e.dataTransfer.files.length){void addFiles([...e.dataTransfer.files],w);return}const c=e.dataTransfer.getData(DND);if(c){try{add(JSON.parse(c),w)}catch{/* not one of our cards */}return}const d=fromText(e.dataTransfer.getData('text/uri-list').split('\n')[0]||e.dataTransfer.getData('text/plain'));if(d)add(d,w)};
+ const pasteR=useRef<(e:ClipboardEvent)=>void>(()=>{});pasteR.current=e=>{if(dlg||editing||mode!=='canvas'||(e.target as HTMLElement)?.closest?.('input,textarea,select,[contenteditable]')||document.querySelector('[role=dialog]'))return;const fs=[...(e.clipboardData?.files||[])];if(fs.length){e.preventDefault();void addFiles(fs);return}const d=fromText(e.clipboardData?.getData('text/plain')||'');if(d){e.preventDefault();add(d);say('Pasted.')}};
+ useEffect(()=>{const f=(e:ClipboardEvent)=>pasteR.current(e);window.addEventListener('paste',f);return()=>window.removeEventListener('paste',f)},[]);
+ const tidyAll=()=>{if(!items.length)return;snap();setItems(tidy(b.items));requestAnimationFrame(()=>fit(getBoard(id)!.items));say('Tidied up. Undo brings the old places back.')};
+ const tidySel=()=>{if(selItems.length<2)return;snap();const l=selItems.filter(i=>i.type!=='section');const x=Math.min(...l.map(i=>i.x)),y=Math.min(...l.map(i=>i.y));const m=new Map(pack([...l].sort((a,c)=>Math.round((a.y-c.y)/200)||a.x-c.x),Math.min(4,Math.max(2,Math.ceil(Math.sqrt(l.length)))),x,y).map(i=>[i.id,i]));setItems(b.items.map(i=>m.get(i.id)||i))};
+ const picColours=async(it:Item)=>{try{const d=it.data;const u=d.asset?await assetUrl(d.asset):(d.thumb||d.full||d.url);if(!u)throw 0;const im=await new Promise<HTMLImageElement>((ok,no)=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=no;i.src=u});const r=extractFrom(im,{count:10,skipWhite:true,skipBlack:false});if(!r.length)throw 0;const n=place(palDraft('From “'+(it.title||'picture').slice(0,28)+'”',readable(rolesFrom(r))),{x:it.x+it.w+24+PW/2,y:it.y+95});if(n)setSel([n.id]);say('Colours added next to the picture.')}catch{say('The website of this picture does not allow its colours to be read. Download the picture and upload it here.')}};
  const onSave=(d:Draft)=>{if(dlg?.edit){snap();const it=dlg.edit;Object.assign(it,{title:d.title,note:d.note,tags:d.tags,data:d.data,at:Date.now()});patchBoard(id,{});say('Saved changes.');setDlg(null);return}const it=place(d);if(it){setSel([it.id]);say('Added '+KIND_LABEL[it.type].toLowerCase()+'.')}setDlg(null)};
  const assetOf=async(w:Work)=>{const p=await forDesign(w);return{p,asset:await saveAsset(new File([p.blob],w.name+'.'+p.kind,{type:mimeOf(p.kind)}))}};
  const placeWork=async(w:Work)=>{const{p,asset}=await assetOf(w);const m=moodItem(p,asset);const it=place({...m,note:'',tags:[]} as Draft);if(it){setSel([it.id]);say(`Added “${w.name}”.`);setTimeout(()=>cvRef.current?.focus({preventScroll:true}),80)}};
@@ -65,7 +84,7 @@ export default function MbEditor({id}:{id:string}){
 
  // ---- pointer ----
  const toWorld=(cx:number,cy:number)=>{const r=cvRef.current!.getBoundingClientRect();return{x:(cx-r.left-cam.x)/cam.k,y:(cy-r.top-cam.y)/cam.k}};
- const down=(e:React.PointerEvent)=>{if(e.button!==0&&e.button!==1)return;const t=e.target as HTMLElement;if(t.closest('input,textarea,select,.mb-tools,.mb-zoom,.mb-tour'))return;const h=t.closest('[data-h]');const n=t.closest('[data-id]') as HTMLElement|null;cvRef.current?.focus();
+ const down=(e:React.PointerEvent)=>{if(e.button!==0&&e.button!==1)return;const t=e.target as HTMLElement;if(t.closest('input,textarea,select,.mb-tools,.mb-zoom,.mb-blank'))return;if(menu)setMenu('');const h=t.closest('[data-h]');const n=t.closest('[data-id]') as HTMLElement|null;cvRef.current?.focus();
   const it=n?b.items.find(x=>x.id===n.dataset.id):undefined;try{(e.currentTarget as HTMLElement).setPointerCapture(e.pointerId)}catch{}
   if(h&&it){drag.current={m:'resize',id:it.id,sx:e.clientX,sy:e.clientY,ow:it.w,oh:it.h,moved:false};return}
   if(it){let ids=sel;if(e.shiftKey)ids=sel.includes(it.id)?sel.filter(x=>x!==it.id):[...sel,it.id];else if(!sel.includes(it.id))ids=[it.id];setSel(ids);const mv=new Set(ids);b.items.forEach(x=>{if(x.sec&&mv.has(x.sec))mv.add(x.id)});drag.current={m:'move',sx:e.clientX,sy:e.clientY,orig:[...mv].map(i=>{const o=b.items.find(x=>x.id===i)!;return[i,o.x,o.y] as [string,number,number]}),moved:false,clicked:it.id,shift:e.shiftKey};return}
@@ -73,7 +92,7 @@ export default function MbEditor({id}:{id:string}){
  const move=(e:React.PointerEvent)=>{const d=drag.current;if(!d)return;const dx=e.clientX-d.sx,dy=e.clientY-d.sy;if(!d.moved&&Math.hypot(dx,dy)<4&&d.m!=='marq')return;
   if(d.m==='pan'){d.moved=true;setCam({k:cam.k,x:d.ox+dx,y:d.oy+dy})}
   else if(d.m==='move'){if(!d.moved){snap();d.moved=true}d.orig.forEach(([i,x,y]:[string,number,number])=>{const it=b.items.find(o=>o.id===i);if(it){it.x=Math.round(x+dx/cam.k);it.y=Math.round(y+dy/cam.k)}});patchBoard(id,{})}
-  else if(d.m==='resize'){if(!d.moved){snap();d.moved=true}const it=b.items.find(o=>o.id===d.id);if(it){it.w=Math.max(60,Math.round(d.ow+dx/cam.k));it.h=e.shiftKey?Math.round(it.w*d.oh/d.ow):Math.max(40,Math.round(d.oh+dy/cam.k));patchBoard(id,{})}}
+  else if(d.m==='resize'){if(!d.moved){snap();d.moved=true}const it=b.items.find(o=>o.id===d.id);if(it){it.w=Math.max(60,Math.round(d.ow+dx/cam.k));it.h=e.shiftKey!==(it.type==='image')?Math.max(40,Math.round(it.w*d.oh/d.ow)):Math.max(40,Math.round(d.oh+dy/cam.k));patchBoard(id,{})}}
   else if(d.m==='marq'){const r=cvRef.current!.getBoundingClientRect();setMarq({x:Math.min(d.sx,e.clientX)-r.left,y:Math.min(d.sy,e.clientY)-r.top,w:Math.abs(dx),h:Math.abs(dy)})}};
  const up=(e:React.PointerEvent)=>{const d=drag.current;drag.current=null;if(!d)return;
   if(d.m==='move'){if(d.moved){d.orig.forEach(([i]:[string])=>{const it=b.items.find(o=>o.id===i);if(it&&it.type!=='section'&&!(it.sec&&d.orig.some(([s]:[string])=>s===it.sec))){it.sec=inSec(it,secs)}});patchBoard(id,{})}else if(!d.shift&&sel.length>1)setSel([d.clicked])}
@@ -82,10 +101,12 @@ export default function MbEditor({id}:{id:string}){
  const key=(e:React.KeyboardEvent)=>{const t=e.target as HTMLElement;if(t.closest('input,textarea,select'))return;const mod=e.ctrlKey||e.metaKey;
   if(mod&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?doRedo():doUndo()}else if(mod&&e.key.toLowerCase()==='y'){e.preventDefault();doRedo()}else if(mod&&e.key.toLowerCase()==='d'){e.preventDefault();dup(sel)}else if(mod&&e.key.toLowerCase()==='a'){e.preventDefault();setSel(items.map(i=>i.id))}
   else if(e.key==='Delete'||e.key==='Backspace'){e.preventDefault();remove(sel)}else if(e.key==='Escape')setSel([]);
-  else if(e.key==='Enter'&&sel.length===1){const it=items.find(i=>i.id===sel[0]);if(it&&it.type!=='label')setDlg({kind:it.type,edit:it})}
+  else if(e.key==='Enter'&&sel.length===1){e.preventDefault();const it=items.find(i=>i.id===sel[0]);if(it)edit(it)}
   else if(e.key.startsWith('Arrow')&&sel.length){e.preventDefault();snap();const s=e.shiftKey?10:1;selItems.forEach(i=>{if(e.key==='ArrowLeft')i.x-=s;if(e.key==='ArrowRight')i.x+=s;if(e.key==='ArrowUp')i.y-=s;if(e.key==='ArrowDown')i.y+=s});patchBoard(id,{})}
   else if(e.key==='+'||e.key==='=')zoomAt(1.2);else if(e.key==='-')zoomAt(1/1.2);else if(e.key==='0')fit()};
- const dbl=(e:React.MouseEvent)=>{const n=(e.target as HTMLElement).closest('[data-id]') as HTMLElement|null;if(!n)return;const it=items.find(x=>x.id===n.dataset.id);if(it&&it.type!=='label')setDlg({kind:it.type,edit:it})};
+ const edit=(it:Item)=>{if(it.type==='text')setEditing(it.id);else setDlg({kind:it.type,edit:it})};
+ /** two clicks on a card edit it; two clicks on empty space start a note there */
+ const dbl=(e:React.MouseEvent)=>{const t=e.target as HTMLElement;if(t.closest('.mb-tools,.mb-zoom,.mb-blank,textarea,button,a'))return;const n=t.closest('[data-id]') as HTMLElement|null;const it=n&&items.find(x=>x.id===n.dataset.id);if(it&&it.type!=='section')edit(it);else if(it)setDlg({kind:it.type,edit:it});else add(textDraft('note'),toWorld(e.clientX,e.clientY))};
 
  // ---- search / filter ----
  const fk=FILTERS.find(f=>f[0]===flt)![2];const ql=q.trim().toLowerCase();
@@ -93,69 +114,76 @@ export default function MbEditor({id}:{id:string}){
 
  const exportPng=async()=>{setMenu('');say('Drawing the board…');try{const r=await boardPng(b,{title:pngTitle});download(b.title.replace(/[^\w]+/g,'-')+'.png',r.blob,'image/png');say('PNG saved.'+(r.missing?' '+r.missing+' image'+(r.missing===1?' was':'s were')+' unavailable and drawn as empty boxes.':''))}catch(e:any){say('Export failed: '+(e.message||e))}};
  const exportPdf=()=>{setMenu('');setPrinting(true)};
+ const toTrace=async(it:Item,logo:boolean)=>{setMenu('');try{const d=it.data;const a=d.ref==='upload'||it.type==='logo'?await getAsset(d.asset):null;await setHandoff({...(logo?{to:'logo' as const}:{}),blob:a?.blob,url:a?undefined:(d.full||d.url||d.thumb),name:it.title||'image',title:(it.title||'Moodboard image')+(logo?' logo':' trace'),source:d.source,creator:d.creator,license:d.license});location.hash='#/trace/handoff'}catch(e:any){say('It could not be opened there: '+String(e.message||e))}};
  useEffect(()=>{if(!printing)return;document.body.classList.add('mb-printing');const done=()=>{setPrinting(false)};addEventListener('afterprint',done,{once:true});const t=setTimeout(()=>window.print(),900);return()=>{clearTimeout(t);document.body.classList.remove('mb-printing');removeEventListener('afterprint',done)}},[printing]);
 
  const one=selItems.length===1?selItems[0]:null;
  const secCollapsed=new Set(secs.filter(s=>s.data.collapsed).map(s=>s.id));
  const ordered=[...items].sort((a,c)=>(a.type==='section'?0:1)-(c.type==='section'?0:1)||a.z-c.z);
- const tools:[string,string,string][]=[['text','¶','Note'],['image','▣','Image'],['color','●','Colour'],['font','Aa','Font'],['link','↗','Link'],['section','▭','Section']];
-
- return <div className="mbp ed-page"><div className="mb-head">
+ const M=({on,children,dng}:{on:()=>void;children:any;dng?:boolean})=><button role="menuitem" className={dng?'dng':''} onClick={()=>{setMenu('');on()}}>{children}</button>;
+ return <div className="mbp ed-page" onKeyDown={e=>{if(e.key==='Escape'&&menu){e.stopPropagation();setMenu('')}}}><div className="mb-head">
   <a className="mb-back" href="#/moodboard" aria-label="Back to Moodboards">←</a>
   <input className="mb-title" aria-label="Moodboard name" value={b.title} onChange={e=>patchBoard(id,{title:e.target.value})} onBlur={e=>{if(!e.target.value.trim())patchBoard(id,{title:'Untitled moodboard'})}}/>
-  <select aria-label="Project type" value={b.type} onChange={e=>patchBoard(id,{type:e.target.value})}>{TYPES.map(t=><option key={t}>{t}</option>)}</select>
   <span className={'mb-save '+state} role="status" aria-live="polite">{state==='saving'?'Saving…':state==='error'?'Save failed':'Saved'}{state==='error'&&<button className="mb-b sm" onClick={()=>retrySave()}>Retry</button>}</span>
   <div className="mb-spacer"/>
   <button className="mb-ic" aria-label="Undo" title="Undo (Ctrl+Z)" disabled={!undo.current.length} onClick={doUndo}>↶</button><button className="mb-ic" aria-label="Redo" title="Redo (Ctrl+Y)" disabled={!redo.current.length} onClick={doRedo}>↷</button>
-  <div className="mb-seg" role="group" aria-label="View"><button aria-pressed={mode==='canvas'} onClick={()=>setMode('canvas')}>Canvas</button><button aria-pressed={mode==='organise'} onClick={()=>setMode('organise')}>Organise</button></div>
-  <div className="mb-pop"><button className="mb-b" aria-expanded={menu==='layout'} onClick={()=>setMenu(menu==='layout'?'':'layout')}>Layout</button>{menu==='layout'&&<div className="mb-menu" role="menu">{[['freeform','Freeform (keep as is)'],['grid','Editorial grid'],['two','Two-column board'],['masonry','Masonry images'],['presentation','Presentation']].map(([k,l])=><button role="menuitem" key={k} onClick={()=>preset(k)}>{l}</button>)}<small>Rearranging is undoable and never deletes anything.</small></div>}</div>
+  {mode==='organise'?<button className="mb-b" onClick={()=>setMode('canvas')}>Back to the board</button>:<button className="mb-b" disabled={items.length<2} title="Puts every loose card into neat columns" onClick={tidyAll}><Icon n="grid" s={15}/> <span>Tidy up</span></button>}
   <SendTo studio="Moodboard" id={id} cls="mb-b" disabled={!items.length}/>
-  <div className="mb-pop"><button className="mb-b" aria-expanded={menu==='export'} onClick={()=>setMenu(menu==='export'?'':'export')}>Export</button>{menu==='export'&&<div className="mb-menu" role="menu"><label className="mb-chk"><input type="checkbox" checked={pngTitle} onChange={e=>setPngTitle(e.target.checked)}/> Include title in PNG</label><button role="menuitem" onClick={exportPng}>Board image (PNG)</button><button role="menuitem" onClick={exportPdf}>Project document (PDF)</button><button role="menuitem" onClick={()=>{setMenu('');download(b.title.replace(/[^\w]+/g,'-')+'.json',boardJSON(b),'application/json')}}>Project data (JSON)</button><small>PDF opens your browser's print window: choose “Save as PDF”. There is no share link: boards are private to this browser.</small></div>}</div>
-  <div className="mb-pop"><button className="mb-ic" aria-label="More actions" aria-expanded={menu==='more'} onClick={()=>setMenu(menu==='more'?'':'more')}>⋯</button>{menu==='more'&&<div className="mb-menu right" role="menu"><button role="menuitem" onClick={()=>{setMenu('');const c=duplicateBoard(id);if(c)location.hash='#/moodboard/'+c.id}}>Duplicate board</button><button role="menuitem" onClick={()=>{setMenu('');patchBoard(id,{archived:true});location.hash='#/moodboard'}}>Archive board</button><button role="menuitem" onClick={()=>{setMenu('');patchBoard(id,{tourDone:false});setMode('canvas');say('Walkthrough reopened.')}}>Show walkthrough</button><button role="menuitem" className="dng" onClick={async()=>{setMenu('');await softDelete('Moodboard',id,b.title);location.hash='#/moodboard'}}>Delete board…</button><small>Saved in this browser only.</small></div>}</div>
-  <button className="mb-b" aria-pressed={panel} onClick={()=>setPanel(!panel)}>Details</button>
+  <div className="mb-pop"><button className="mb-b pri" aria-haspopup="menu" aria-expanded={menu==='export'} disabled={!items.length} onClick={()=>setMenu(menu==='export'?'':'export')}>Download</button>{menu==='export'&&<div className="mb-menu right" role="menu"><button role="menuitem" onClick={exportPng}><b>Picture (PNG)</b><small>The whole board as one image</small></button><button role="menuitem" onClick={exportPdf}><b>Document (PDF)</b><small>Opens the print window. Choose “Save as PDF”</small></button><button role="menuitem" onClick={()=>{setMenu('');download(b.title.replace(/[^\w]+/g,'-')+'.json',boardJSON(b),'application/json')}}><b>Project data (JSON)</b><small>For backup or developers</small></button><label className="mb-chk"><input type="checkbox" checked={pngTitle} onChange={e=>setPngTitle(e.target.checked)}/> Show the title in the picture</label></div>}</div>
+  <div className="mb-pop"><button className="mb-ic" aria-label="More actions" aria-haspopup="menu" aria-expanded={menu==='more'} onClick={()=>setMenu(menu==='more'?'':'more')}>⋯</button>{menu==='more'&&<div className="mb-menu right" role="menu">
+   <M on={()=>{setTab('brief');setPanel(true)}}>Project brief and notes</M><M on={()=>{setTab('decisions');setPanel(true)}}>Decisions and checklist</M><M on={()=>{setTab('board');setPanel(true)}}>Board overview</M><M on={()=>setFind(f=>!f)}>{find?'Hide search':'Search this board'}</M><M on={()=>setMode(mode==='canvas'?'organise':'canvas')}>{mode==='canvas'?'Show as a list':'Show the board'}</M><hr/>
+   <small>Arrange</small>{[['grid','Even grid'],['two','Two columns'],['presentation','One below the other']].map(([k,l])=><M key={k} on={()=>preset(k)}>{l}</M>)}<hr/>
+   <M on={()=>{const c=duplicateBoard(id);if(c)location.hash='#/moodboard/'+c.id}}>Duplicate board</M><M on={()=>{patchBoard(id,{archived:true});location.hash='#/moodboard'}}>Archive board</M><M dng on={()=>{void softDelete('Moodboard',id,b.title).then(()=>{location.hash='#/moodboard'})}}>Move to Trash</M></div>}</div>
  </div>
- <div className="mb-sub"><div className="mb-pop"><button className="mb-b pri" aria-haspopup="menu" aria-expanded={menu==='add'} onClick={()=>setMenu(menu==='add'?'':'add')}>+ Add</button>
-   {menu==='add'&&<div className="mb-menu add" role="menu">{ADD_MENU.map(m=><button role="menuitem" key={m.k} onClick={()=>{setMenu('');setDlg({kind:m.k})}}><i aria-hidden="true">{m.icon}</i><span><b>{m.label}</b><small>{m.tip}</small></span></button>)}</div>}</div>
-  <FromWork cls="mb-b" onPick={placeWork} not={{studio:'Moodboard',id}}/>
-  <label className="mb-search"><span className="sr">Search this board</span><input type="search" placeholder="Search this board: titles, notes, HEX, fonts, URLs" value={q} onChange={e=>setQ(e.target.value)}/></label>
-  <div className="mb-chips" role="group" aria-label="Filter by type">{FILTERS.map(([k,l])=><button key={k} className="mb-chip" aria-pressed={flt===k} onClick={()=>setFlt(k)}>{l}</button>)}</div>
-  {active&&<span className="mb-count">{items.filter(match).length} of {items.length}</span>}</div>
- <div className={'mb-body'+(panel?' with-panel':'')}>
-  {mode==='canvas'?<div className="mb-stage">
-   <div className="mb-rail mb-tools" role="toolbar" aria-label="Quick add">{tools.map(([k,ic,l])=><button key={k} className="mb-ic" aria-label={'Add '+l.toLowerCase()} title={'Add '+l.toLowerCase()} onClick={()=>setDlg({kind:k})}>{ic}</button>)}</div>
+ {(find||mode==='organise')&&<div className="mb-sub"><label className="mb-search"><span className="sr">Search this board</span><input type="search" autoFocus={find} placeholder="Search titles, notes, colours, fonts" value={q} onChange={e=>setQ(e.target.value)}/></label>
+  <div className="mb-chips" role="group" aria-label="Filter by type">{FILTERS.filter(([k,,ks])=>k==='all'||items.some(i=>ks.includes(i.type))).map(([k,l])=><button key={k} className="mb-chip" aria-pressed={flt===k} onClick={()=>setFlt(k)}>{l}</button>)}</div>
+  {active&&<span className="mb-count">{items.filter(match).length} of {items.length}</span>}</div>}
+ <div className={'mb-body'+(panel?' with-panel':'')+(shelf&&mode==='canvas'?' with-shelf':'')}>
+  {mode==='canvas'&&shelf&&<MbAdd id={id} tab={at} setTab={setAt} add={d=>add(d)} files={f=>void addFiles(f)} open={k=>setDlg({kind:k})} placeWork={placeWork} close={()=>setShelf(false)} first=""/>}
+  {mode==='canvas'?<div className="mb-stage" onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';if(!over)setOver(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setOver(false)}} onDrop={drop}>
+   {!shelf&&<button className="mb-b pri mb-fab" onClick={()=>setShelf(true)}>+ Add</button>}{over&&<div className="mb-over" aria-hidden="true">Drop it here</div>}
    <div ref={cvRef} className="mb-cv" tabIndex={0} role="application" aria-label="Moodboard canvas. Arrow keys move the selected item, Delete removes it, plus and minus zoom." onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onKeyDown={key} onDoubleClick={dbl} style={{backgroundSize:24*cam.k+'px '+24*cam.k+'px',backgroundPosition:cam.x+'px '+cam.y+'px'}}>
     <div className="mb-world" style={{transform:`translate(${cam.x}px,${cam.y}px) scale(${cam.k})`}}>
      {ordered.map(it=>{if(it.sec&&secCollapsed.has(it.sec))return null;const s=sel.includes(it.id);const h=it.type==='section'&&it.data.collapsed?46:it.h;
-      return <div key={it.id} data-id={it.id} className={'mb-it t-'+it.type+(s?' sel':'')+(active&&!match(it)?' dim':'')} style={{left:it.x,top:it.y,width:it.w,height:h,zIndex:it.type==='section'?0:1+it.z}} aria-label={KIND_LABEL[it.type]+': '+(it.title||it.data?.text||'')} aria-selected={s}>
-       <ItemStill it={it} data={it.data} title={it.title}/>{it.type==='section'&&<button className="mb-fold" aria-label={it.data.collapsed?'Expand section':'Collapse section'} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();snap();updData(it.id,{collapsed:!it.data.collapsed})}}>{it.data.collapsed?'＋':'−'}</button>}
+      return <div key={it.id} data-id={it.id} className={'mb-it t-'+it.type+(s?' sel':'')+(active&&!match(it)?' dim':'')} style={{left:it.x,top:it.y,width:it.w,height:h,zIndex:it.type==='section'?0:1+it.z}} role="group" aria-label={KIND_LABEL[it.type]+': '+(it.title||it.data?.text||it.data?.content?.slice(0,60)||'')+(s?', selected':'')}>
+       <ItemStill it={it} data={it.data} title={it.title}/>{editing===it.id&&<Write it={it} done={t=>{if(t!==(it.data.content||'')){snap();updData(it.id,{content:t});const n=getBoard(id)!.items.find(x=>x.id===it.id);if(n&&n.data.block!=='heading'){const need=Math.min(700,70+t.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(it.w/7.4))),0)*21);if(need>n.h)upd(it.id,{h:need})}}setEditing(null);cvRef.current?.focus({preventScroll:true})}}/>}{it.type==='section'&&<button className="mb-fold" aria-label={it.data.collapsed?'Expand section':'Collapse section'} onPointerDown={e=>e.stopPropagation()} onClick={e=>{e.stopPropagation();snap();updData(it.id,{collapsed:!it.data.collapsed})}}>{it.data.collapsed?'＋':'−'}</button>}
        {s&&sel.length===1&&<span data-h="se" className="mb-h" aria-hidden="true"/>}</div>})}
     </div>
     {marq&&<div className="mb-marq" style={{left:marq.x,top:marq.y,width:marq.w,height:marq.h}}/>}
-    {!items.length&&<div className="mb-blank"><b>Your board is empty.</b><span>Press <kbd>+ Add</kbd> to add a colour, font, image, note or link. Drag the background to pan and scroll with Ctrl to zoom.</span></div>}
-    {!b.tourDone&&<Tour b={b} open={k=>setDlg({kind:k})} organise={()=>setMode('organise')} done={()=>patchBoard(id,{tourDone:true},false)}/>}
-    {sel.length>0&&<div className="mb-ctx mb-tools" role="toolbar" aria-label="Selected item actions">
-     <b>{sel.length} selected</b>
-     {one&&one.type!=='label'&&<button onClick={()=>setDlg({kind:one.type,edit:one})}>Edit</button>}
-     {(one?.type==='image'||one?.type==='logo')&&<button title="Opens a copy as a faded reference in Logo Studio, ready to trace. This board item is not changed." onClick={async()=>{try{const d=one.data;const a=d.ref==='upload'?await getAsset(d.asset):null;await setHandoff({to:'logo',blob:a?.blob,url:a?undefined:(d.full||d.url||d.thumb),name:one.title||'image',title:(one.title||'Moodboard image')+' logo',source:d.source,creator:d.creator,license:d.license});location.hash='#/trace/handoff'}catch(e:any){say('Could not open in Logo Studio: '+String(e.message||e))}}}>Open in Logo Studio</button>}
-     {(one?.type==='image'||one?.type==='logo')&&<button title="Opens a copy as a faded reference layer in Trace & Vector. This board item is not changed." onClick={async()=>{try{const d=one.data;const a=d.ref==='upload'?await getAsset(d.asset):null;await setHandoff({blob:a?.blob,url:a?undefined:(d.full||d.url||d.thumb),name:one.title||'image',title:(one.title||'Moodboard image')+' trace',source:d.source,creator:d.creator,license:d.license});location.hash='#/trace/handoff'}catch(e:any){say('Could not open in Trace & Vector: '+String(e.message||e))}}}>Open in Trace &amp; Vector</button>}
-     {one?.type==='color'&&<button onClick={()=>navigator.clipboard?.writeText(one.data.hex).then(()=>say('Copied '+one.data.hex))}>Copy HEX</button>}
-     {one?.type==='image'&&<button onClick={()=>{snap();updData(one.id,{fit:one.data.fit==='cover'?'contain':'cover'})}}>{one.data.fit==='cover'?'Fit':'Fill'}</button>}
+    {!items.length&&<Blank id={id} title={b.title} upload={f=>void addFiles(f)} browse={()=>{setShelf(true);setAt('pics')}} done={()=>requestAnimationFrame(()=>fit(getBoard(id)!.items))}/>}
+    {sel.length>0&&!editing&&<div className="mb-ctx mb-tools" role="toolbar" aria-label="Selected card actions">
+     {sel.length>1&&<b>{sel.length} selected</b>}
+     {one&&<button onClick={()=>edit(one)}>{one.type==='text'?'Write':'Edit'}</button>}
+     {(one?.type==='image'||one?.type==='logo')&&<button onClick={()=>void picColours(one)} title="Makes a palette from this picture">Get colours</button>}
+     {one?.type==='color'&&<button onClick={()=>navigator.clipboard?.writeText(one.data.hex).then(()=>say('Copied '+one.data.hex))}>Copy code</button>}
      {one?.type==='link'&&<a href={one.data.url} target="_blank" rel="noreferrer noopener">Open ↗</a>}
-     {sel.length>1&&<><button onClick={()=>align('left')}>Align left</button><button onClick={()=>align('top')}>Align top</button><button onClick={()=>align('hc')}>Centre H</button><button onClick={()=>align('vc')}>Centre V</button><button onClick={()=>align('dh')}>Space across</button><button onClick={()=>align('dv')}>Space down</button></>}
-     <button onClick={group}>Group</button><button onClick={()=>layer(sel,1)}>Forward</button><button onClick={()=>layer(sel,-1)}>Back</button><button onClick={()=>dup(sel)}>Duplicate</button><button className="dng" onClick={()=>remove(sel)}>Remove</button></div>}
+     {sel.length>1&&<><button onClick={tidySel}>Tidy these</button><button onClick={group}>Put in a frame</button></>}
+     <button onClick={()=>dup(sel)}>Duplicate</button><button className="dng" onClick={()=>remove(sel)}>Delete</button>
+     <div className="mb-pop"><button aria-label="More for this card" aria-haspopup="menu" aria-expanded={menu==='sel'} onClick={()=>setMenu(menu==='sel'?'':'sel')}>⋯</button>{menu==='sel'&&<div className="mb-menu right" role="menu">
+      {one&&<M on={()=>{setTab('board');setPanel(true)}}>Notes, tags and exact size</M>}{one?.type==='image'&&<M on={()=>{snap();updData(one.id,{fit:one.data.fit==='cover'?'contain':'cover'})}}>{one.data.fit==='cover'?'Show the whole picture':'Fill the card'}</M>}
+      <M on={()=>layer(sel,1)}>Bring to front</M><M on={()=>layer(sel,-1)}>Send to back</M>{one&&one.type!=='section'&&<M on={group}>Put in a frame</M>}
+      {(one?.type==='image'||one?.type==='logo')&&<><M on={()=>void toTrace(one,true)}>Trace it in Logo Studio</M><M on={()=>void toTrace(one,false)}>Trace it in Trace &amp; Vector</M></>}
+      {sel.length>1&&<><hr/><M on={()=>align('left')}>Line up left</M><M on={()=>align('top')}>Line up top</M><M on={()=>align('hc')}>Centre in a column</M><M on={()=>align('vc')}>Centre in a row</M><M on={()=>align('dh')}>Equal gaps across</M><M on={()=>align('dv')}>Equal gaps down</M></>}</div>}</div></div>}
     <div className="mb-zoom mb-tools"><button aria-label="Zoom out" onClick={()=>zoomAt(1/1.2)}>−</button><span aria-live="polite">{Math.round(cam.k*100)}%</span><button aria-label="Zoom in" onClick={()=>zoomAt(1.2)}>＋</button><button aria-label="Fit board to view" onClick={()=>fit()}>Fit</button></div>
    </div></div>:<Organise b={b} match={match} sel={sel} setSel={setSel} edit={it=>setDlg({kind:it.type,edit:it})} remove={remove} dup={dup} upd={upd} snap={snap} active={active}/>}
-  {panel&&<Details b={b} tab={tab} setTab={setTab} sel={selItems} one={one} items={items} match={match} active={active} pick={it=>{setSel([it.id]);setMode('canvas');centreOn(it)}} edit={it=>setDlg({kind:it.type,edit:it})} upd={upd} updData={updData} remove={remove} layer={layer} snap={snap} openAdd={k=>setDlg({kind:k})} say={say} swap={swapWork}/>}
+  {panel&&<Details close={()=>setPanel(false)} b={b} tab={tab} setTab={setTab} sel={selItems} one={one} items={items} match={match} active={active} pick={it=>{setSel([it.id]);setMode('canvas');centreOn(it)}} edit={it=>setDlg({kind:it.type,edit:it})} upd={upd} updData={updData} remove={remove} layer={layer} snap={snap} openAdd={k=>setDlg({kind:k})} say={say} swap={swapWork}/>}
  </div>
  {dlg&&<ItemDialog key={dlg.edit?.id||dlg.kind} kind={dlg.kind} initial={dlg.edit} existing={items} onSave={onSave} onMany={onMany} onClose={()=>setDlg(null)}/>}
  {toast&&<div className="mb-toast" role="status">{toast}</div>}
  {printing&&createPortal(<PrintSheet b={b}/>,document.body)}
  </div>}
 
-function Tour({b,open,organise,done}:{b:Board;open:(k:string)=>void;organise:()=>void;done:()=>void}){
- const has=(t:string)=>b.items.some(i=>i.type===t);
- const steps:[string,boolean,()=>void][]=[['Add a colour',has('color')||has('palette'),()=>open('color')],['Choose a font',has('font'),()=>open('font')],['Add an image',has('image'),()=>open('image')],['Write a note',has('text'),()=>open('text')],['Organise the board',false,organise]];
- return <aside className="mb-tour" aria-label="Getting started"><div className="h"><b>Get started</b><button aria-label="Dismiss walkthrough" onClick={done}>×</button></div><ol>{steps.map(([l,ok,f],i)=><li key={l} className={ok?'ok':''}><button onClick={f}>{ok?'✓ ':i+1+'. '}{l}</button></li>)}</ol><button className="mb-b sm" onClick={done}>Skip</button></aside>}
+/** Typing straight on a card. */
+function Write({it,done}:{it:Item;done:(t:string)=>void}){const[t,setT]=useState<string>(it.data.content||'');const gone=useRef(false);const end=()=>{if(!gone.current){gone.current=true;done(t)}};
+ return <textarea className={'mb-write b-'+it.data.block} autoFocus aria-label="Write on this card" value={t} placeholder={it.data.block==='heading'?'Your heading':it.data.block==='bullets'?'- first point':'Write here…'} onFocus={e=>{if(it.data.block==='bullets'&&!t)setT('- ');const n=e.target.value.length;e.target.setSelectionRange(n,n)}} onPointerDown={e=>e.stopPropagation()} onDoubleClick={e=>e.stopPropagation()} onChange={e=>setT(e.target.value)} onBlur={end}
+  onKeyDown={e=>{e.stopPropagation();if(e.key==='Escape'||(e.key==='Enter'&&(e.ctrlKey||e.metaKey||it.data.block==='heading'))){e.preventDefault();end()}else if(e.key==='Enter'&&it.data.block==='bullets'&&!e.shiftKey){e.preventDefault();const el=e.currentTarget,p=el.selectionStart;const n=t.slice(0,p)+'\n- '+t.slice(el.selectionEnd);setT(n);requestAnimationFrame(()=>el.setSelectionRange(p+3,p+3))}}}/>}
+/** An empty board asks one question. The answer becomes a real starting board; nothing on it is locked. */
+function Blank({id,title,upload,browse,done}:{id:string;title:string;upload:(f:File[])=>void;browse:()=>void;done:()=>void}){const[t,setT]=useState(/^untitled/i.test(title)?'':title);const[busy,setBusy]=useState(false);const[err,setErr]=useState('');const up=useRef<HTMLInputElement>(null);
+ const go=async(e:React.FormEvent)=>{e.preventDefault();const w=t.trim();if(!w||busy)return;setBusy(true);setErr('');try{const r=await starter(w,id);if(/^untitled/i.test(getBoard(id)?.title||''))patchBoard(id,{title:w.charAt(0).toUpperCase()+w.slice(1,60)});if(!r.pics)setErr('No pictures came back.');done()}catch(x){setErr((x as Error).message||'It could not be made. Try again.')}finally{setBusy(false)}};
+ return <div className="mb-blank"><h2>What is this board about?</h2><form onSubmit={go}><input aria-label="What is this board about?" value={t} onChange={e=>setT(e.target.value)} placeholder="cosy coffee shop" autoFocus={innerWidth>900}/><button className="mb-b pri" disabled={busy||!t.trim()}>{busy?'Collecting…':'Make me a board'}</button></form>
+  <p role="status">{err||(busy?'Finding free pictures, colours and fonts.':'You get pictures, colours and fonts to start with. Change or delete anything.')}</p>
+  <div className="mb-row"><span>Or</span><button className="mb-b sm" onClick={()=>up.current?.click()}>Upload pictures</button><button className="mb-b sm" onClick={browse}>Choose pictures myself</button></div><small>You can also drop or paste pictures, links and colour codes here. Double-click to write.</small>
+  <input ref={up} type="file" hidden multiple accept={ACCEPT_IMG.join(',')} onChange={e=>{upload([...(e.target.files||[])]);e.target.value=''}}/></div>}
 
 function Organise({b,match,sel,setSel,edit,remove,dup,upd,snap,active}:{b:Board;match:(i:Item)=>boolean;sel:string[];setSel:(s:string[])=>void;edit:(i:Item)=>void;remove:(ids:string[])=>void;dup:(ids:string[])=>void;upd:(id:string,p:Partial<Item>)=>void;snap:()=>void;active:boolean}){
  const[group,setGroup]=useState<'type'|'section'|'none'>('section');const[sort,setSort]=useState('added');
@@ -174,9 +202,9 @@ function Organise({b,match,sel,setSel,edit,remove,dup,upd,snap,active}:{b:Board;
    <span className="mb-row"><button className="mb-b sm" onClick={e=>{e.stopPropagation();edit(i)}}>Edit</button><button className="mb-b sm" onClick={e=>{e.stopPropagation();dup([i.id])}}>Duplicate</button><button className="mb-b sm dng" onClick={e=>{e.stopPropagation();remove([i.id])}}>Remove</button></span></li>)}</ul></section>)}
   {void snap}</div>}
 
-function Details(p:{b:Board;tab:string;setTab:(t:any)=>void;sel:Item[];one:Item|null;items:Item[];match:(i:Item)=>boolean;active:boolean;pick:(i:Item)=>void;edit:(i:Item)=>void;upd:(id:string,x:Partial<Item>)=>void;updData:(id:string,x:any)=>void;remove:(ids:string[])=>void;layer:(ids:string[],d:number)=>void;snap:()=>void;openAdd:(k:string)=>void;say:(m:string)=>void;swap:(id:string,w:Work)=>Promise<void>}){
+function Details(p:{close:()=>void;b:Board;tab:string;setTab:(t:any)=>void;sel:Item[];one:Item|null;items:Item[];match:(i:Item)=>boolean;active:boolean;pick:(i:Item)=>void;edit:(i:Item)=>void;upd:(id:string,x:Partial<Item>)=>void;updData:(id:string,x:any)=>void;remove:(ids:string[])=>void;layer:(ids:string[],d:number)=>void;snap:()=>void;openAdd:(k:string)=>void;say:(m:string)=>void;swap:(id:string,w:Work)=>Promise<void>}){
  const{b,tab,one}=p;const id=b.id;const brief=b.brief;const setBrief=(k:string,v:string)=>patchBoard(id,{brief:{...brief,[k]:v}});
- return <aside className="mb-panel" aria-label="Details"><div className="mb-tabs" role="tablist">{[['board','Board'],['assets','Assets'],['brief','Brief'],['decisions','Decisions']].map(([k,l])=><button role="tab" aria-selected={tab===k} key={k} onClick={()=>p.setTab(k)}>{l}</button>)}</div>
+ return <aside className="mb-panel" aria-label="Details"><div className="mb-ptop"><div className="mb-tabs" role="tablist">{[['board','Board'],['assets','Assets'],['brief','Brief'],['decisions','Decisions']].map(([k,l])=><button role="tab" aria-selected={tab===k} key={k} onClick={()=>p.setTab(k)}>{l}</button>)}</div><button className="mb-pclose" aria-label="Close this panel" onClick={p.close}>×</button></div>
   <div className="mb-pb">{tab==='board'&&<BoardTab {...p}/>}
    {tab==='assets'&&<AssetsTab {...p}/>}
    {tab==='brief'&&<><label className="mb-f"><span>Client or brand</span><input value={b.client} onChange={e=>patchBoard(id,{client:e.target.value})}/></label><label className="mb-f"><span>Short description</span><input value={b.desc} onChange={e=>patchBoard(id,{desc:e.target.value})}/></label><label className="mb-f"><span>Status</span><select value={b.status} onChange={e=>patchBoard(id,{status:e.target.value as any})}><option>Draft</option><option>In progress</option><option>Approved</option></select></label>

@@ -1,11 +1,14 @@
 // Logo Studio: Home (start, templates, recent projects) and the editor route. The editor is the Trace & Vector workspace in "logo" mode.
-import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
+import {lazy,Suspense,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
 import {softDelete} from '../lib/projectsHub';
 import {Obj,Project,addReference,createProject,deleteProject,duplicateProject,importRefFile,touch,useTrace} from '../lib/trace';
-import {CATS,Cat,TEMPLATES,Tpl,createLogo,tplById} from '../lib/logoTemplates';
+import {CATS,Cat,TEMPLATES,Tpl,createLogo,initialsOf,tplById} from '../lib/logoTemplates';
 import {loadFont,objEl} from '../lib/traceSvg';
 import {idbGet} from '../lib/io';
+import Icon from '../components/Icons';
 import {Dlg} from '../components/TraceDlg';
+import StudioTop,{Fold} from '../components/StudioTop';
+import {keep,read} from '../lib/ls';
 import '../trace.css';
 import '../logohome.css';
 const Editor=lazy(()=>import('../components/TraceEditor'));
@@ -27,45 +30,34 @@ export default function LogoHome({id}:{id?:string}){
 function Home({projects,missing}:{projects:Project[];missing:boolean}){
  const logos=useMemo(()=>projects.filter(p=>p.kind==='logo').sort((a,b)=>b.updated-a.updated),[projects]);
  const[cat,setCat]=useState<Cat|'All'>('All');const[dlg,setDlg]=useState<null|{tpl?:Tpl}>(null);const[ren,setRen]=useState<Project|null>(null);const[err,setErr]=useState('');const[busy,setBusy]=useState(false);const[legacy,setLegacy]=useState(false);
- const fileRef=useRef<HTMLInputElement>(null);
+ const fileRef=useRef<HTMLInputElement>(null);const[brand,setBrand]=useState(()=>read('atlas.logo.name')||'');const[drag,setDrag]=useState(false);const shown=useDeferredValue(brand.trim()||'Your name');
+ const start=(t?:Tpl)=>{const b=brand.trim();const p=createLogo({title:b||(t&&t.id!=='custom'?t.name:'Untitled logo'),brand:b||undefined,tpl:t&&t.id!=='custom'?t:undefined,w:1200,h:1200});location.hash='#/logo/'+p.id};
  useEffect(()=>{idbGet('logo-project').then(v=>setLegacy(!!v)).catch(()=>{})},[]);
  const list=TEMPLATES.filter(t=>cat==='All'||t.cat===cat);
  const importTrace=async(f?:File|null)=>{if(!f)return;setErr('');setBusy(true);try{const m=await importRefFile(f);const p=createProject({title:m.title+' logo',kind:'logo',brand:m.title});const k=1000/Math.max(m.natW,m.natH);p.w=Math.round(m.natW*k);p.h=Math.round(m.natH*k);const l=addReference(p,m,{});p.layers.splice(p.layers.indexOf(l),1);p.layers.unshift(l);l.opacity=.35;touch(p);location.hash='#/logo/'+p.id}catch(e:any){setErr(String(e.message||e))}setBusy(false)};
- return <div className="lgh" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();void importTrace(e.dataTransfer.files[0])}}>
-  <section className="lgh-hero">
-   <div className="lgh-copy">
-    <p className="tv-eye">CREATE / LOGO STUDIO</p>
-    <h1>Logo Studio<i>.</i></h1>
-    <p className="lgh-lead">Design, trace and build logos with precise vector tools, smart guides and clean exports. Start blank, start from a template, or trace a reference.</p>
-    <div className="tv-cta"><button className="tv-b pri big" onClick={()=>setDlg({})}>+ New Logo</button><button className="tv-b big" disabled={busy} onClick={()=>fileRef.current?.click()}>{busy?'Importing…':'Import & Trace'}</button></div>
-    {err&&<p className="mb-err" role="alert">{err}</p>}
-    {missing&&<p className="mb-err" role="alert">That logo project was not found. It may have been deleted or saved in another browser.</p>}
-    <p className="tv-note">Projects are saved in this browser only. Check ownership, permissions and trademark availability before commercial use.</p>
-   </div>
-   <HeroArt/>
+ return <div className="lgh" onDragOver={e=>{e.preventDefault();if([...e.dataTransfer.types].includes('Files'))setDrag(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDrag(false)}} onDrop={e=>{e.preventDefault();setDrag(false);void importTrace(e.dataTransfer.files[0])}}>
+  <StudioTop name="Logo Studio" lead="Type your name, pick a logo you like, then change any part of it." over={drag&&'Drop the picture to trace it'} last={logos[0]?{title:logos[0].title,on:()=>{location.hash='#/logo/'+logos[0].id}}:null}>
+   <div className="st-name"><label htmlFor="lgh-n">Your brand name</label><input id="lgh-n" value={brand} maxLength={40} autoComplete="off" placeholder="Your name" onChange={e=>{setBrand(e.target.value);keep('atlas.logo.name',e.target.value)}}/></div></StudioTop>
+  {err&&<p className="mb-err" role="alert">{err}</p>}
+  {missing&&<p className="mb-err" role="alert">That logo project was not found. It may have been deleted or saved in another browser.</p>}
+
+  <section className="st-sec" aria-labelledby="lgh-t">
+   <div className="st-h"><h2 id="lgh-t">Pick one to start</h2><div className="tv-row" role="group" aria-label="Kind of logo">{(['All',...CATS.filter(c=>c!=='Custom')] as (Cat|'All')[]).map(c=><button key={c} className={'tv-chip'+(cat===c?' on':'')} aria-pressed={cat===c} onClick={()=>setCat(c)}>{c}</button>)}</div></div>
+   <ul className="lgh-grid quick"><li className="lgh-card"><button className="lgh-thumb go" onClick={()=>start()}><span className="lgh-plus" aria-hidden="true">+</span><b>Draw it myself</b><small>An empty page</small></button></li><li className="lgh-card"><button className="lgh-thumb go" disabled={busy} onClick={()=>fileRef.current?.click()}><Icon n="upload" s={26}/><b>{busy?'Opening…':'Trace a picture'}</b><small>A sketch or an old logo</small></button></li>
+    {list.filter(t=>t.id!=='custom').map(t=><TplCard key={t.id} t={t} brand={shown} onStart={()=>start(t)}/>)}</ul>
   </section>
 
-  <section className="lgh-sec" aria-labelledby="lgh-t">
-   <div className="lgh-h"><h2 id="lgh-t">Start from a template</h2><div className="tv-row" role="group" aria-label="Template category">{(['All',...CATS] as const).map(c=><button key={c} className={'tv-chip'+(cat===c?' on':'')} aria-pressed={cat===c} onClick={()=>setCat(c)}>{c}</button>)}</div></div>
-   <p className="tv-note">Every template is made of real shapes, paths and text on separate layers, so every part stays editable. They are starting points, not finished brands.</p>
-   <ul className="lgh-grid">{list.map(t=><TplCard key={t.id} t={t} onStart={()=>setDlg({tpl:t})}/>)}</ul>
-  </section>
-
-  <section className="lgh-sec" aria-labelledby="lgh-r">
-   <div className="lgh-h"><h2 id="lgh-r">Recent projects</h2></div>
-   {!logos.length&&!legacy?<p className="lgh-empty">Your logo projects will appear here. Start a new mark or import a reference.</p>:
+  {(logos.length>0||legacy)&&<section className="st-sec" aria-labelledby="lgh-r">
+   <div className="st-h"><h2 id="lgh-r">Your logos</h2></div>
     <ul className="lgh-grid proj">
-     {logos.map(p=><li key={p.id} className="lgh-card"><a className="lgh-thumb" href={'#/logo/'+p.id} aria-label={'Open '+p.title}><Thumb p={p}/></a><div className="lgh-meta"><b>{p.title}</b><span className="mono">{p.w}×{p.h} · edited {new Date(p.updated).toLocaleDateString()}</span></div>
-      <div className="tv-row"><a className="tv-b sm" href={'#/logo/'+p.id}>Open</a><button className="tv-b sm" onClick={()=>setRen(p)}>Rename</button><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/logo/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{void softDelete('Logo',p.id,p.title)}}>Delete</button></div></li>)}
+     {logos.map(p=><li key={p.id} className="lgh-card"><a className="lgh-thumb" href={'#/logo/'+p.id} aria-label={'Open '+p.title}><Thumb p={p}/></a><div className="lgh-meta"><b>{p.title}</b><span>Edited {new Date(p.updated).toLocaleDateString()}</span></div>
+      <div className="tv-row"><button className="tv-b sm" onClick={()=>setRen(p)}>Rename</button><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/logo/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{void softDelete('Logo',p.id,p.title)}}>Delete</button></div></li>)}
      {legacy&&<li className="lgh-card"><a className="lgh-thumb legacy" href="#/logo/classic"><span>Earlier Logo Lab project</span></a><div className="lgh-meta"><b>Classic Logo Lab</b><span>Your project from the earlier editor is untouched. Open it there.</span></div><div className="tv-row"><a className="tv-b sm" href="#/logo/classic">Open classic editor</a></div></li>}
-    </ul>}
-   <p className="tv-note">Looking for the earlier editor with concept starters? <a href="#/logo/classic">Open classic Logo Lab</a>.</p>
-  </section>
+    </ul></section>}
 
-  <section className="lgh-sec" aria-labelledby="lgh-l">
-   <div className="lgh-h"><h2 id="lgh-l">Learn the fundamentals</h2></div>
-   <ul className="lgh-learn">{[['grid','Grids and margins','Build marks on a grid and keep spacing consistent.'],['contrast','Contrast and readable colour','Check the mark against light and dark backgrounds.'],['typescale','Type scale','Choose and size type for wordmarks.'],['proximity','Space and grouping','Spacing between symbol, name and tagline.'],['hierarchy','Visual hierarchy','Make the main element read first.']].map(([i,t,d])=><li key={i}><a href={'#/learn/'+i}><b>{t}</b><span>{d}</span></a></li>)}</ul>
-  </section>
+  <Fold t="More ways to start" s="An exact size, or the earlier editor"><p className="tv-row"><button className="tv-b sm" onClick={()=>setDlg({})}>Choose a size first</button><a className="tv-b sm" href="#/logo/classic">Open classic Logo Lab</a></p></Fold>
+  <Fold t="Learn the fundamentals" s="Five short lessons"><ul className="lgh-learn">{[['grid','Grids and margins','Build marks on a grid and keep spacing consistent.'],['contrast','Contrast and readable colour','Check the mark against light and dark backgrounds.'],['typescale','Type scale','Choose and size type for wordmarks.'],['proximity','Space and grouping','Spacing between symbol, name and tagline.'],['hierarchy','Visual hierarchy','Make the main element read first.']].map(([i,t,d])=><li key={i}><a href={'#/learn/'+i}><b>{t}</b><span>{d}</span></a></li>)}</ul></Fold>
+  <Fold t="Before you use a logo" s="Names and trademarks"><p className="tv-note">These are starting points, not finished brands. Check that the name and mark are free to use before you sell with them. Logos are saved in this browser only.</p></Fold>
 
   <input ref={fileRef} type="file" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e=>{void importTrace(e.target.files?.[0]);e.target.value=''}}/>
   {dlg&&<NewLogo tpl={dlg.tpl} onClose={()=>setDlg(null)}/>}
@@ -75,8 +67,8 @@ function Home({projects,missing}:{projects:Project[];missing:boolean}){
 function Thumb({p}:{p:Project}){const vis=new Set(p.layers.filter(l=>l.type==='vector'&&l.visible).map(l=>l.id));const objs=p.objs.filter(o=>vis.has(o.layer));
  return objs.length?<Art objs={objs} w={p.w} h={p.h}/>:<span className="lgh-blank">{p.layers.some(l=>l.ref)?'Reference only':'Empty canvas'}</span>}
 
-function TplCard({t,onStart}:{t:Tpl;onStart:()=>void}){const objs=useMemo(()=>t.make('Nilufer','NI'),[t]);
- return <li className="lgh-card"><button className="lgh-thumb" onClick={onStart} aria-label={'Start with '+t.name}>{objs.length?<Art objs={objs} w={t.w} h={t.h}/>:<span className="lgh-blank">Blank</span>}</button><div className="lgh-meta"><b>{t.name}</b><span>{t.desc}</span><span className="mono">{t.cat} · editable</span></div><button className="tv-b sm" onClick={onStart}>Start with this</button></li>}
+function TplCard({t,brand,onStart}:{t:Tpl;brand:string;onStart:()=>void}){const objs=useMemo(()=>t.make(brand,initialsOf(brand)),[t,brand]);
+ return <li className="lgh-card"><button className="lgh-thumb" onClick={onStart} aria-label={'Start with '+t.name}><Art objs={objs} w={t.w} h={t.h}/></button><div className="lgh-meta"><b>{t.name}</b></div></li>}
 
 function NewLogo({tpl,onClose}:{tpl?:Tpl;onClose:()=>void}){
  const[name,setName]=useState(tpl&&tpl.id!=='custom'?'':'');const[brand,setBrand]=useState('');const[tid,setTid]=useState(tpl?.id||'custom');const[pre,setPre]=useState('square');const[w,setW]=useState(1200);const[h,setH]=useState(1200);const[err,setErr]=useState('');
@@ -95,11 +87,3 @@ function NewLogo({tpl,onClose}:{tpl?:Tpl;onClose:()=>void}){
 
 function Rename({p,onClose}:{p:Project;onClose:()=>void}){const[v,setV]=useState(p.title);
  return <Dlg title="Rename project" onClose={onClose}><form className="tv-form" onSubmit={e=>{e.preventDefault();if(v.trim()){p.title=v.trim();touch(p);onClose()}}}><label className="tv-f"><span>Name</span><input value={v} autoFocus onChange={e=>setV(e.target.value)}/></label><div className="tv-foot"><button type="button" className="tv-b" onClick={onClose}>Cancel</button><button type="submit" className="tv-b pri">Rename</button></div></form></Dlg>}
-
-/** Original construction artwork: guide circles, a quatrefoil mark with visible nodes. Pure SVG, no photo. */
-function HeroArt(){return <svg className="lgh-hero-art" viewBox="0 0 520 420" role="img" aria-label="A four-petal logo mark drawn over construction circles with editable nodes">
- <g fill="none" stroke="currentColor" strokeOpacity=".35" strokeWidth="1"><circle cx="260" cy="210" r="170"/><circle cx="260" cy="210" r="110"/><circle cx="260" cy="210" r="50"/><path d="M260 20V400M70 210H450M125 75L395 345M395 75L125 345" strokeDasharray="4 5"/></g>
- <g fill="currentColor"><ellipse cx="260" cy="130" rx="46" ry="82"/><ellipse cx="340" cy="210" rx="82" ry="46"/><ellipse cx="260" cy="290" rx="46" ry="82"/><ellipse cx="180" cy="210" rx="82" ry="46"/></g>
- <ellipse cx="260" cy="210" rx="22" ry="22" fill="var(--accent)"/>
- <g fill="var(--page-bg)" stroke="var(--accent)" strokeWidth="2"><rect x="254" y="44" width="12" height="12"/><rect x="424" y="204" width="12" height="12"/><rect x="254" y="364" width="12" height="12"/><rect x="84" y="204" width="12" height="12"/></g>
- <g stroke="var(--accent)" strokeWidth="1.5"><path d="M260 50L300 20M430 210L470 180"/></g><g fill="var(--page-bg)" stroke="var(--accent)" strokeWidth="2"><circle cx="300" cy="20" r="6"/><circle cx="470" cy="180" r="6"/></g></svg>}

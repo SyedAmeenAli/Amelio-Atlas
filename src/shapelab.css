@@ -8,7 +8,7 @@
 .sv-sc:hover{border-color:var(--accent)}.sv-sc svg{color:var(--accent)}.sv-sc b{font:600 13px var(--font-body)}.sv-sc small{font-size:12px;color:var(--text-muted)}
 .sv-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .sv-th{display:block;width:100%;height:auto;aspect-ratio:1;background:var(--surface);border-radius:8px;object-fit:contain}.sv-th.ph{background:var(--border)}
-.sv-badge{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--accent);color:#fff;font:600 12px var(--font-mono);margin-right:4px}
+.sv-badge{display:inline-block;padding:1px 7px;border-radius:99px;background:var(--accent);color:#171513;font:600 12px var(--font-mono);margin-right:4px}
 .sv-pv{display:grid;place-items:center;padding:8px}.sv-tb{background:none;border:0;padding:0;cursor:pointer;width:100%}
 .sv-explore{margin-top:26px}
 .pho-chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}.pho-chips button{border:1px solid var(--border);background:var(--surface);color:var(--text-primary);border-radius:99px;padding:5px 12px;font-size:12px;cursor:pointer}.pho-chips button.on{background:var(--text-primary);color:var(--page-bg);border-color:var(--text-primary)}
@@ -77,3 +77,7 @@
 @media(max-width:1099px){.sle-rp{position:absolute;right:0;top:0;bottom:0;z-index:20;box-shadow:-8px 0 24px #00000026;width:min(320px,92vw)}}
 @media(max-width:640px){.sle-body{flex-direction:column}.sle-rail{flex-direction:row;border-right:0;border-bottom:1px solid var(--border);overflow-x:auto;overflow-y:hidden}.sle-stagewrap.v-split{flex-direction:column}.sle-stagewrap.v-split .sle-3d{border-left:0;border-top:1px solid var(--border)}.sle-src{margin-left:0}.sle-presets,.sle-quick{padding:6px 8px}.sle-rp{top:auto;height:62%;width:100%;border-left:0;border-top:1px solid var(--border)}}
 @media(prefers-reduced-motion:reduce){.sle *{transition:none!important;animation:none!important}}
+.sle .sle-rail{width:72px;box-sizing:border-box}.sle .sle-rail .tv-ib{flex:none;width:58px;height:auto;min-height:50px;display:grid;justify-items:center;align-content:center;gap:3px;font:600 12px/1.1 var(--font-body);text-align:center}
+.sle-2d>.sle-empty{top:auto;bottom:0;border:0;background:none;padding:2px 8px;font-size:13px;color:var(--text-secondary);white-space:nowrap}
+.sle.mode-simple .sle-q{display:flex;flex-direction:row;align-items:center;gap:8px;padding:7px 12px}.sle.mode-simple .sle-q small{display:none}
+@media(max-width:640px){.sle .sle-rail{width:auto}}

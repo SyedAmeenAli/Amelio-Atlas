@@ -3,7 +3,7 @@
 import {useEffect,useState} from 'react';
 import {idbDel,idbGet,idbSet} from './io';
 import {recStore} from './recStore';
-import {hex2rgb,rgb2hsl} from './colour';
+import {hex2rgb,ratio,rgb2hsl} from './colour';
 
 export type Kind='color'|'palette'|'font'|'image'|'text'|'link'|'file'|'logo'|'pattern'|'section'|'label';
 export type Item={id:string;type:Kind;title:string;x:number;y:number;w:number;h:number;z:number;sec?:string;tags:string[];note:string;at:number;data:any};
@@ -74,7 +74,8 @@ export const parseColour=(s:string):string|null=>{const t=s.trim();const h=normH
  const n=t.match(/^hsl\(?\s*(\d{1,3})[\s,]+(\d{1,3})%?[\s,]+(\d{1,3})%?\s*\)?$/i);if(n){const H=+n[1]%360,S=+n[2]/100,L=+n[3]/100;if(S<=1&&L<=1){const a=S*Math.min(L,1-L);const f=(k:number)=>{const q=(k+H/30)%12;return L-a*Math.max(-1,Math.min(q-3,9-q,1))};return'#'+[f(0),f(8),f(4)].map(x=>Math.round(x*255).toString(16).padStart(2,'0')).join('').toUpperCase()}}
  return null};
 export const ROLES=['Primary','Secondary','Background','Surface','Text','Accent','Semantic','Other'];
-export const inkOn=(hex:string)=>{const[r,g,b]=hex2rgb(hex);return(r*299+g*587+b*114)/1000>150?'#171513':'#F8F0E7'};
+/** Dark or light letters, whichever reads better; plain black or white when the softer pair is not strong enough. */
+export const inkOn=(hex:string)=>{const d=ratio(hex,'#171513'),l=ratio(hex,'#F8F0E7');return Math.max(d,l)>=4.5?(d>=l?'#171513':'#F8F0E7'):ratio(hex,'#000000')>=ratio(hex,'#FFFFFF')?'#000000':'#FFFFFF'};
 export const cssVars=(cols:{hex:string;name?:string;role?:string}[])=>':root{\n'+cols.map((c,i)=>`  --${(c.name||c.role||'colour-'+(i+1)).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'colour-'+(i+1)}: ${c.hex};`).join('\n')+'\n}';
 export const jsonCols=(cols:{hex:string;name?:string;role?:string}[])=>JSON.stringify(cols.map(c=>({name:c.name||'',role:c.role||'',hex:c.hex,rgb:rgbStr(c.hex),hsl:hslStr(c.hex)})),null,2);
 

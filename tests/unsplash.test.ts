@@ -1,0 +1,21 @@
+import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {blend,connectUnsplash,Found,imageSources,loadKeys,unsplashSpare,unsplashState,unsplashUsed} from '../src/lib/openSources';
+import {ask} from '../src/lib/gallerySupply';
+const KEY='test_only_key_for_the_unit_tests_0001';
+const photo=(i:number)=>({id:'p'+i,width:3000,height:2000,alt_description:'a glass of water',user:{name:'Ada Test',links:{html:'https://unsplash.com/@ada'}},urls:{small:'https://images.unsplash.com/p'+i,regular:'https://images.unsplash.com/p'+i+'?w=1080'},links:{html:'https://unsplash.com/photos/p'+i}});
+const answer=(status:number,left?:number,body:unknown={total_pages:4,results:[photo(1),photo(2)]})=>new Response(JSON.stringify(body),{status,headers:left===undefined?{}:{'x-ratelimit-remaining':String(left)}});
+let net:ReturnType<typeof vi.fn>;
+beforeEach(()=>{localStorage.clear();net=vi.fn(async()=>answer(200,49));vi.stubGlobal('fetch',net)});afterEach(()=>vi.unstubAllGlobals());
+describe('Unsplash',()=>{
+ it('is left out until a key is connected',()=>{expect(imageSources().some(s=>s.id==='unsplash')).toBe(false);expect(unsplashSpare()).toBe(false)});
+ it('keeps a key only after Unsplash accepted it',async()=>{net.mockResolvedValueOnce(answer(401,undefined,{errors:['no']}));await expect(connectUnsplash(KEY)).rejects.toThrow(/Access Key/);expect(loadKeys().unsplash).toBeUndefined();
+  await connectUnsplash('  Client-ID '+KEY+' ');expect(loadKeys().unsplash).toBe(KEY);expect(unsplashState()).toMatchObject({on:true,bad:false,left:49})});
+ it('refuses something that is not a key without asking anyone',async()=>{await expect(connectUnsplash('hello there')).rejects.toThrow(/does not look like/);expect(net).not.toHaveBeenCalled()});
+ it('keeps the other key',async()=>{localStorage.setItem('atlas.keys','{"pexels":"abc"}');await connectUnsplash(KEY);expect(loadKeys()).toEqual({pexels:'abc',unsplash:KEY})});
+ it('sends the key in a header, never in the address',async()=>{await connectUnsplash(KEY);await ask('unsplash','header test',1,{orient:'tall',color:'red'});for(const[u,o]of net.mock.calls){expect(String(u)).not.toContain(KEY);expect((o as any).headers.Authorization).toBe('Client-ID '+KEY)}expect(String(net.mock.calls[1][0])).toMatch(/per_page=30.*orientation=portrait.*color=red/)});
+ it('names and links the photographer and Unsplash',async()=>{await connectUnsplash(KEY);const r=await ask('unsplash','credit test',1);expect(r.items[0]).toMatchObject({creator:'Ada Test',by:'https://unsplash.com/@ada?utm_source=amelio_atlas&utm_medium=referral',title:'A glass of water'});expect(r.items[0].source).toContain('utm_medium=referral');expect(r.more).toBe(true)});
+ it('shows photos whose description lacks the searched word',async()=>{await connectUnsplash(KEY);const r=await ask('unsplash','glassmorphism',1);expect(blend('glassmorphism',[r.items])).toHaveLength(2);const other:Found={...r.items[0],id:'x',kind:'The Met'};expect(blend('glassmorphism',[[other]])).toHaveLength(0)});
+ it('keeps requests for searches when few are left, and rests at the limit',async()=>{await connectUnsplash(KEY);expect(unsplashSpare()).toBe(true);net.mockResolvedValueOnce(answer(200,20));await ask('unsplash','budget one',1);expect(unsplashSpare()).toBe(false);expect(unsplashState().until).toBe(0);
+  net.mockResolvedValueOnce(answer(403,0,'Rate Limit Exceeded'));await expect(ask('unsplash','budget two',1)).rejects.toThrow(/limit/);const n=net.mock.calls.length;expect(unsplashState().until).toBeGreaterThan(Date.now()+60_000);await expect(ask('unsplash','budget three',1)).rejects.toThrow(/limit/);expect(net.mock.calls.length).toBe(n)});
+ it('reports a used photo to Unsplash, and nothing else',async()=>{await connectUnsplash(KEY);net.mockClear();unsplashUsed('wm:1');expect(net).not.toHaveBeenCalled();unsplashUsed('un:p1','https://evil.example/x');expect(String(net.mock.calls[0][0])).toBe('https://api.unsplash.com/photos/p1/download')});
+});

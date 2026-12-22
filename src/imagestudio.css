@@ -70,3 +70,7 @@
 .imx .tv-tg{padding:4px 0}.imx .tv-rail{padding:4px 6px}
 .imx .tv-tool{min-height:42px;padding:5px 2px 3px;gap:1px}.imx .tv-tool span{font-size:12px}
 @media(min-width:701px) and (max-height:820px){.imx .tv-tool{min-height:38px;padding:4px 2px}.imx .tv-tool span{display:none}.imx .tv-tool svg{width:22px;height:22px}}
+.ims-tasks.big{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.ims-tasks.big .ims-task{display:flex;flex-direction:column;gap:12px;align-items:stretch;padding:0 0 14px;border:1px solid var(--border-strong);border-radius:10px;overflow:hidden;background:var(--surface)}.ims-tasks.big .ims-task>div{padding:0 14px;flex:1}.ims-tasks.big .ims-task b{font:700 17px/1.2 var(--font-display)}.ims-tasks.big .ims-task p{margin:4px 0 0;font-size:14px;color:var(--text-secondary)}.ims-tasks.big .ims-task>.tv-b,.ims-tasks.big .ims-task>.tv-row{margin:0 14px}
+.ims-tb{border:0;padding:0;background:var(--surface-muted);cursor:pointer;height:140px;display:block;width:100%;overflow:hidden}.ims-tb img{width:100%!important;height:100%!important;object-fit:cover;border-radius:0!important;display:block}.ims-tb.open{display:grid;place-items:center;color:var(--text-primary)}.ims-tb.open .ims-ic{margin:0}
+/* ready looks sit side by side, as they were meant to */
+.tv-pb>.tv-pre,.tv-pb>.imx-act{display:flex}

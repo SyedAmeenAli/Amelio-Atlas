@@ -70,5 +70,5 @@ const ShapeStage=forwardRef<StageApi,P>(function ShapeStage(p,ref){
   const m=new THREE.Mesh(geo,mat);m.name='AmelioShape';m.castShadow=true;m.receiveShadow=true;t.sc.add(m);t.mesh=m;
   geo.computeBoundingSphere();t.rad=Math.max(6,geo.boundingSphere!.radius);if(!t.fitted){t.fitted=true;setTimeout(fitCam,0)}const sz=size(geo);p.onStats(`${geo.attributes.position.count.toLocaleString()} vertices · ${tris(geo).toLocaleString()} triangles · ${sz.x.toFixed(1)} × ${sz.y.toFixed(1)} × ${sz.z.toFixed(1)} units`)},
   [p.src,p.g,p.vec,p.vlayer,p.vcol,p.depth,p.color,p.wire,o3.surf,o3.bevel,o3.bseg,o3.soft,o3.twist,o3.taper,o3.rough,o3.metal,o3.clear,o3.trans,o3.bump,o3.op3,ready]);
- return <div ref={mount} className="sv-stage3d" aria-label="3D preview. Drag to orbit, scroll to zoom, right-drag to pan.">{noGL&&<div className="sv-nogl">This browser could not create a WebGL context, so the 3D view is off. The grid, vector, SVG and PNG tools still work.</div>}</div>});
+ return <div ref={mount} className="sv-stage3d" role="group" aria-label="3D preview. Drag to orbit, scroll to zoom, right-drag to pan.">{noGL&&<div className="sv-nogl">This browser could not create a WebGL context, so the 3D view is off. The grid, vector, SVG and PNG tools still work.</div>}</div>});
 export default ShapeStage;

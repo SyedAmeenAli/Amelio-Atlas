@@ -130,3 +130,8 @@
 @media(max-width:600px){.uih-sr{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* the decorative glow ran past narrow screens */
 .uih{overflow-x:clip}
+.uih .st-h{justify-content:flex-start}.uih .st-link{flex:none}.uih-tpl .uih-pm b{font-size:15px}.uih-pt-b.tallb{min-height:270px;padding:10px 0;align-items:center}.uih .pho-filters{margin:0}
+.uih-pt-b.empty{border:1.5px dashed var(--border-strong);background:transparent;align-content:center;gap:8px;color:var(--text-primary)}.uih-pt-b.empty span{font:400 40px/1 var(--font-display)}.uih-pt-b.empty b{font:700 16px var(--font-display)}.uih-pt-b.empty:hover{background:var(--surface-raised)}
+/* tools carry their names, as in Logo Studio */
+@media(min-width:701px){.uis .uis-rail{width:86px}.uis .uis-rail .tv-tool{height:auto;min-height:56px;display:grid;justify-items:center;align-content:center;gap:4px}}.uis .uis-rail .tv-tool span{display:block;font:600 12px var(--font-body)}@media(min-width:701px) and (max-width:1399px){.uis .uis-lp{left:86px}}
+.uis .tv-title{min-width:120px}@media(max-width:1700px){.uis .uis-bc,.uis .uis-pen{display:none}}

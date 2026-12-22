@@ -26,3 +26,7 @@
 .tv-checks{list-style:none;margin:0;padding:0;display:grid;gap:5px}.tv-checks li{font-size:12.5px;line-height:1.4;border-left:3px solid var(--border);padding:3px 8px}.tv-checks li.warn{border-color:var(--accent)}.tv-checks li.ok{border-color:#3a8a4f}
 .tv-mock{border-radius:6px;display:grid;place-items:center;aspect-ratio:16/10;padding:10px;overflow:hidden;position:relative}.tv-mock img{max-width:55%;max-height:45%}.tv-mock small{position:absolute;left:6px;bottom:3px;font:500 12px var(--font-mono);opacity:.6}
 .tv-role{font-size:12px;padding:2px 4px;max-width:90px}
+/* pick a logo with your own name on it */
+.lgh-grid.quick{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}.lgh-grid.quick .lgh-meta{padding:8px 2px 0}.lgh-grid.quick .lgh-meta b{font-size:14px}
+.lgh-thumb.go{display:grid;place-content:center;justify-items:center;gap:6px;border-style:dashed;color:var(--text-primary);background:transparent;width:100%}.lgh-thumb.go:hover{background:var(--surface-raised)}.lgh-thumb.go b{font:700 16px var(--font-display)}.lgh-thumb.go small{font:400 13px var(--font-body);color:var(--text-secondary)}.lgh-plus{font:400 38px/1 var(--font-display)}
+@media(max-width:700px){.lgh-grid.quick{grid-template-columns:1fr 1fr;gap:10px}.lgh-grid.quick .lgh-card{padding:7px}}

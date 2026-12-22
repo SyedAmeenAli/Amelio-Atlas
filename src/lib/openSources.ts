@@ -2,9 +2,11 @@ import {rungs,score,tokens} from './match';
 import {keep,read} from './ls';
 // Live searches in free, openly licensed sources. No key and no AMELIO server: the browser asks each source directly.
 // Every source is separate: if one is down or limited, the others still answer.
-export type Found={id:string;kind:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;w?:number;h?:number;desc?:string;type:'photo'|'art'|'vector'|'icon'|'texture'|'3d'|'light';tags?:string[]};
+export type Found={id:string;kind:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;w?:number;h?:number;desc?:string;type:'photo'|'art'|'vector'|'icon'|'texture'|'3d'|'light';tags?:string[];by?:string;dl?:string};
 export type Got={items:Found[];more:boolean;used?:string};
-export type Src={id:string;name:string;home:string;what:string;find:(q:string,page:number)=>Promise<Got>};
+export type Src={id:string;name:string;home:string;what:string;find:(q:string,page:number,o?:Opts)=>Promise<Got>};
+/** Filters that only some sources understand themselves. */
+export type Opts={orient?:string;color?:string};
 export class SrcError extends Error{constructor(m:string,public until=0){super(m)}}
 const cache=new Map<string,unknown>();
 const PK='atlas.srcPause';
@@ -18,8 +20,9 @@ export async function getJson<T=any>(id:string,name:string,url:string,headers?:R
  const u=pausedUntil(id);if(u)throw new SrcError(`${name} has a limit on free searches. It opens again in ${waitText(u)}.`,u);
  const c=new AbortController();const t=setTimeout(()=>c.abort(),ms);let r:Response;
  try{r=await fetch(url,{headers,signal:c.signal})}catch{clearTimeout(t);throw new SrcError(c.signal.aborted?`${name} took too long to answer.`:`${name} could not be reached.`)}
+ if(id==='unsplash')noteUnsplash(r);
  try{
- if(r.status===429||(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0')){const txt=await r.text().catch(()=>'');const s=Number(txt.match(/available in (\d+) second/)?.[1])||Number(r.headers.get('retry-after'))||Math.max(0,Number(r.headers.get('x-ratelimit-reset'))-Date.now()/1000)||60;pause(id,Math.min(s,86400)*1000);throw new SrcError(`${name} has a limit on free searches. It opens again in ${waitText(Date.now()+s*1000)}.`,Date.now()+s*1000)}
+ if(r.status===429||(r.status===403&&r.headers.get('x-ratelimit-remaining')==='0')){const txt=await r.text().catch(()=>'');const s=Number(txt.match(/available in (\d+) second/)?.[1])||Number(r.headers.get('retry-after'))||Math.max(0,Number(r.headers.get('x-ratelimit-reset'))-Date.now()/1000)||(id==='unsplash'?unsplashWait():60);pause(id,Math.min(s,86400)*1000);throw new SrcError(`${name} has a limit on free searches. It opens again in ${waitText(Date.now()+s*1000)}.`,Date.now()+s*1000)}
  if(r.status===401)throw new SrcError(`${name} did not accept the key.`);
  if(!r.ok)throw new SrcError(`${name} answered with an error (${r.status}).`);
  const j=await r.json() as T;if(cache.size>160)cache.delete(cache.keys().next().value!);cache.set(url,j);return j}
@@ -64,11 +67,42 @@ const nasa=(q:string,page:number)=>climb(q,page,IMG,async s=>{const n=14;
 const openverse=(q:string,page:number)=>climb(q,page,IMG,async s=>{
  const j=await getJson('openverse','Openverse',`https://api.openverse.org/v1/images/?q=${encodeURIComponent(s)}&page=${page}&page_size=20&mature=false`);
  return{more:(j.page_count||0)>page,items:(j.results||[]).map((x:any):Found=>({id:'ov:'+x.id,kind:'Openverse',type:x.category==='illustration'||x.category==='digitized_artwork'?'art':'photo',title:strip(x.title)||'Untitled',creator:x.creator||'Unknown creator',license:(LIC[x.license]||String(x.license).toUpperCase())+(x.license_version&&x.license!=='cc0'&&x.license!=='pdm'?' '+x.license_version:''),licenseUrl:x.license_url||'',source:x.foreign_landing_url||x.url,thumb:x.thumbnail||x.url,full:x.url,w:x.width,h:x.height,tags:(x.tags||[]).map((t:any)=>String(t.name||'')).slice(0,10)}))}});
-export const loadKeys=():{pexels?:string;unsplash?:string}=>{try{return JSON.parse(localStorage.getItem('atlas.keys')||'{}')}catch{return{}}};
-const pexels=(q:string,page:number)=>climb(q,page,IMG,async s=>{const j=await getJson('pexels','Pexels',`https://api.pexels.com/v1/search?query=${encodeURIComponent(s)}&page=${page}&per_page=20`,{Authorization:loadKeys().pexels!});
- return{more:!!j.next_page,items:(j.photos||[]).map((x:any):Found=>({id:'px:'+x.id,kind:'Pexels',type:'photo',title:x.alt||'Photo '+x.id,creator:x.photographer||'Unknown',license:'Pexels licence',licenseUrl:'https://www.pexels.com/license/',source:x.url,thumb:x.src?.medium,full:x.src?.large2x||x.src?.original,w:x.width,h:x.height}))}});
-const unsplash=(q:string,page:number)=>climb(q,page,IMG,async s=>{const j=await getJson('unsplash','Unsplash',`https://api.unsplash.com/search/photos?query=${encodeURIComponent(s)}&page=${page}&per_page=20`,{Authorization:'Client-ID '+loadKeys().unsplash!});
- return{more:(j.total_pages||0)>page,items:(j.results||[]).map((x:any):Found=>({id:'un:'+x.id,kind:'Unsplash',type:'photo',title:x.alt_description||x.description||'Photo '+x.id,creator:x.user?.name||'Unknown',license:'Unsplash licence',licenseUrl:'https://unsplash.com/license',source:(x.links?.html||'https://unsplash.com')+'?utm_source=amelio_atlas&utm_medium=referral',thumb:x.urls?.small,full:x.urls?.regular,w:x.width,h:x.height}))}});
+const KEYS='atlas.keys';export type Keys={pexels?:string;unsplash?:string};
+export const loadKeys=():Keys=>{try{return JSON.parse(read(KEYS)||'{}')||{}}catch{return{}}};
+export const saveKeys=(k:Keys)=>keep(KEYS,JSON.stringify(k));
+const SHAPE:Record<string,[string,string]>={tall:['portrait','portrait'],wide:['landscape','landscape'],square:['square','squarish']};
+const plain=(q:string)=>rungs(q,IMG)[0]||q;const cap1=(t:string)=>t.charAt(0).toUpperCase()+t.slice(1);
+const pexels=async(q:string,page:number,o:Opts={}):Promise<Got>=>{const p=new URLSearchParams({query:plain(q),page:String(page),per_page:'20'});if(o.orient)p.set('orientation',SHAPE[o.orient][0]);if(o.color)p.set('color',o.color==='magenta'?'pink':o.color==='purple'?'violet':o.color);
+ const j=await getJson('pexels','Pexels','https://api.pexels.com/v1/search?'+p,{Authorization:loadKeys().pexels!});
+ return{more:!!j.next_page,items:(j.photos||[]).map((x:any):Found=>({id:'px:'+x.id,kind:'Pexels',type:'photo',title:x.alt||'Photo by '+(x.photographer||'Unknown'),creator:x.photographer||'Unknown',by:x.photographer_url,license:'Pexels licence',licenseUrl:'https://www.pexels.com/license/',source:x.url,thumb:x.src?.medium,full:x.src?.large2x||x.src?.original,w:x.width,h:x.height}))}};
+// Unsplash, with the person's own free key. Its rules (API guidelines, read in December 2026) and what AMELIO does:
+// pictures come from Unsplash's own address; the photographer and Unsplash are named and linked; a copy made for a studio is reported as a download; the key stays private.
+// A free key has 50 requests an hour, so one request asks for 30 photos and browsing leaves KEEP of them for typed searches.
+const UN='https://api.unsplash.com/',UTM='utm_source=amelio_atlas&utm_medium=referral',UST='atlas.unsplash',HOUR=3600e3,KEEP=25;
+type Budget={left?:number;from?:number;bad?:boolean};const budget=():Budget=>{try{return JSON.parse(read(UST)||'{}')||{}}catch{return{}}};
+function noteUnsplash(r:Response){const b=budget(),h=r.headers.get('x-ratelimit-remaining'),old=!b.from||Date.now()-b.from>HOUR;const left=h===null||h===''?(r.status===401||old||b.left===undefined?b.left:Math.max(0,b.left-1)):Number(h);keep(UST,JSON.stringify({left,from:old||(b.left!==undefined&&left!==undefined&&left>b.left)?Date.now():b.from,bad:r.status===401}))}
+/** Seconds until the counted hour is over. Unsplash does not say when it restarts, so this is a careful guess. */
+const unsplashWait=()=>{const b=budget();return Math.max(120,Math.ceil(((b.from||Date.now())+HOUR-Date.now())/1000))};
+export function unsplashState(){const b=budget(),on=!!loadKeys().unsplash,fresh=!!b.from&&Date.now()-b.from<HOUR;return{on,bad:on&&!!b.bad,until:on?pausedUntil('unsplash'):0,left:fresh&&b.left!==undefined?b.left:null}}
+/** Browsing may use Unsplash only while enough requests are left for searches. */
+export const unsplashSpare=()=>{const s=unsplashState();return s.on&&!s.bad&&!s.until&&(s.left===null||s.left>KEEP)};
+const unHead=(key=loadKeys().unsplash)=>({Authorization:'Client-ID '+key});
+const ref=(u?:string)=>u?u+(u.includes('?')?'&':'?')+UTM:undefined;
+/** Tries a key and keeps it only when Unsplash accepts it. */
+export async function connectUnsplash(raw:string){const key=raw.trim().replace(/^client-id\s+/i,'').replace(/^["']|["']$/g,'');if(!/^[\w-]{20,100}$/.test(key))throw new Error('That does not look like an Access Key. It is one long code without spaces.');
+ let r:Response;try{r=await fetch(UN+'search/photos?query=poster&per_page=1',{headers:unHead(key),signal:AbortSignal.timeout(12000)})}catch{throw new Error('Unsplash could not be reached. Check your connection and try again.')}
+ if(r.status===401)throw new Error('Unsplash did not accept this key. Check that you copied the Access Key, not the Secret Key.');
+ const full=r.status===429||(r.status===403&&(r.headers.get('x-ratelimit-remaining')==='0'||/rate limit/i.test(await r.text().catch(()=>''))));
+ if(!r.ok&&!full)throw new Error(`Unsplash answered with an error (${r.status}). Try again in a few minutes.`);
+ if(!saveKeys({...loadKeys(),unsplash:key}))throw new Error('This browser could not store the key. Its storage is full or switched off.');
+ keep(UST,'{}');noteUnsplash(r);const a=paused();delete a.unsplash;keep(PK,JSON.stringify(a));if(full)pause('unsplash',unsplashWait()*1000)}
+/** Unsplash asks to be told when one of its photos is really used, for example copied into a studio. It counts for the photographer. */
+export function unsplashUsed(id:string,dl?:string){const key=loadKeys().unsplash;if(!key||!id.startsWith('un:'))return;const u=dl&&dl.startsWith(UN)?dl:UN+'photos/'+encodeURIComponent(id.slice(3))+'/download';void fetch(u,{headers:unHead(key)}).then(noteUnsplash,()=>{})}
+const unsplash=async(q:string,page:number,o:Opts={}):Promise<Got>=>{const p=new URLSearchParams({query:plain(q),page:String(page),per_page:'30',content_filter:'high'});if(o.orient)p.set('orientation',SHAPE[o.orient][1]);if(o.color)p.set('color',o.color);
+ const j=await getJson('unsplash','Unsplash',UN+'search/photos?'+p,unHead());
+ return{more:(j.total_pages||0)>page,items:(j.results||[]).filter((x:any)=>x.urls?.small).map((x:any):Found=>({id:'un:'+x.id,kind:'Unsplash',type:'photo',title:cap1(String(x.alt_description||x.description||'Photo by '+(x.user?.name||'an Unsplash photographer')).slice(0,120)),creator:x.user?.name||'Unknown',by:ref(x.user?.links?.html),license:'Unsplash licence',licenseUrl:'https://unsplash.com/license',source:ref(x.links?.html||'https://unsplash.com')!,thumb:x.urls.small,full:x.urls.regular,w:x.width,h:x.height,dl:x.links?.download_location,tags:(x.tags||[]).map((t:any)=>String(t.title||'')).filter(Boolean).slice(0,8)}))}};
+/** Stock sites rank by what is in the photo. Their short descriptions often lack the searched word, so their order is trusted. */
+export const ranksItself=(kind?:string)=>kind==='Unsplash'||kind==='Pexels';
 export const imageSources=():Src[]=>{const k=loadKeys();return[
  ...(k.unsplash?[{id:'unsplash',name:'Unsplash',home:'https://unsplash.com',what:'Photos, with your key',find:unsplash}]:[]),...(k.pexels?[{id:'pexels',name:'Pexels',home:'https://www.pexels.com',what:'Photos, with your key',find:pexels}]:[]),
  {id:'commons',name:'Wikimedia Commons',home:'https://commons.wikimedia.org',what:'Photos and scans',find:commons(false)},{id:'commons-svg',name:'Commons drawings',home:'https://commons.wikimedia.org',what:'Vector drawings',find:commons(true)},
@@ -100,7 +134,7 @@ export function allows(l:string):{client:boolean|null;edit:boolean|null;credit:b
  if(/victoria and albert/.test(x))return{client:false,edit:null,credit:true,say:'For ideas, study and personal work. Not for client or paid work. Credit “© Victoria and Albert Museum, London”.'};
  if(/trademark/.test(x))return{client:null,edit:null,credit:null,say:'The logo belongs to its company. Use it only to refer to that company, and follow its brand rules.'};
  if(/nasa/.test(x))return{client:null,edit:null,credit:true,say:'Usually free to use with credit. Do not suggest that NASA supports your product. Check people and logos in the picture.'};
- if(/pexels|unsplash/.test(x))return{client:true,edit:true,credit:false,say:'Free for client work under the site’s own licence. Do not resell the plain picture.'};
+ if(/pexels|unsplash/.test(x))return{client:true,edit:true,credit:false,say:'Free for client work under the site’s own licence. Naming the photographer is kind. Do not resell the plain picture.'};
  const nc=/\bnc\b|noncommercial/.test(x),nd=/\bnd\b|noderiv/.test(x),sa=/\bsa\b|gfdl|gpl|ofl/.test(x);
  if(/cc[ -]?by|gfdl|attribution/.test(x))return{client:!nc,edit:!nd,credit:true,say:(nc?'Not for client or paid work.':'Fine for client work.')+' You must credit the maker.'+(nd?' You may not change it.':sa?' If you change it, share your version under the same licence.':'')};
  if(/mit|apache|isc|bsd|unlicense|sil|ofl/.test(x))return{client:true,edit:true,credit:/unlicense/.test(x)?false:null,say:'Free for client work. Keep the licence text with the files when you share them.'};
@@ -110,7 +144,7 @@ const SPACE=new Set('space nasa moon planet nebula galaxy star rocket earth mars
 /** Blends the answers of several sources: pictures that contain more of the words come first, sources take turns, and long runs of the same title are cut to two. */
 export function blend(q:string,lists:Found[][],seen=new Map<string,number>()):Found[]{
  const ts=tokens(rungs(q,DROP)[0]||q);const space=ts.some(t=>SPACE.has(t));const o:{f:Found;h:number;t:number;i:number;k:number}[]=[];
- lists.forEach((l,k)=>l.forEach((f,i)=>{const t=score(ts,[[f.title,1]]),all=score(ts,[[f.title,1],[(f.desc||'')+' '+(f.tags||[]).join(' '),.6]]);
-  if(f.kind==='NASA'&&!space&&score(ts,[[f.title,1,true]]).hit<ts.length)return;if(!all.hit&&f.kind!=='Commons'&&f.type!=='icon')return;
-  const key=f.type==='icon'?f.id:f.kind+f.title.toLowerCase().replace(/[^a-z]+/g,' ').trim().slice(0,28);const n=seen.get(key)||0;if(n>1)return;seen.set(key,n+1);o.push({f,h:all.hit,t:t.hit,i,k})}));
+ lists.forEach((l,k)=>l.forEach((f,i)=>{const own=ranksItself(f.kind);const t=score(ts,[[f.title,1]]),all=score(ts,[[f.title,1],[(f.desc||'')+' '+(f.tags||[]).join(' '),.6]]);
+  if(f.kind==='NASA'&&!space&&score(ts,[[f.title,1,true]]).hit<ts.length)return;if(!all.hit&&!own&&f.kind!=='Commons'&&f.type!=='icon')return;
+  const key=f.type==='icon'||own?f.id:f.kind+f.title.toLowerCase().replace(/[^a-z]+/g,' ').trim().slice(0,28);const n=seen.get(key)||0;if(n>1)return;seen.set(key,n+1);o.push({f,h:own?ts.length:all.hit,t:own?ts.length:t.hit,i,k})}));
  return o.sort((a,b)=>b.h-a.h||b.t-a.t||a.i-b.i||a.k-b.k).map(x=>x.f)}

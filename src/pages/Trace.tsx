@@ -3,6 +3,7 @@ import {lazy,Suspense,useEffect,useRef,useState} from 'react';
 import {softDelete} from '../lib/projectsHub';
 import {Project,PRESETS,adoptProject,createProject,deleteProject,duplicateProject,projectFromBlob,takeHandoff,useTrace} from '../lib/trace';
 import {Dlg} from '../components/TraceDlg';
+import StudioTop,{Fold} from '../components/StudioTop';
 import '../trace.css';
 const Editor=lazy(()=>import('../components/TraceEditor'));
 
@@ -22,25 +23,19 @@ export default function Trace({id}:{id?:string}){
 function Start({projects,missing}:{projects:Project[];missing:boolean}){
  const[err,setErr]=useState('');const[busy,setBusy]=useState(false);const[setup,setSetup]=useState<''|'blank'|'sketch'>('');const fileRef=useRef<HTMLInputElement>(null);const projRef=useRef<HTMLInputElement>(null);const[drag,setDrag]=useState(false);
  const trace=async(f?:File|null)=>{if(!f)return;setErr('');setBusy(true);try{const p=await projectFromBlob(f,{title:(f.name||'Reference').replace(/\.[^.]+$/,'')+' trace'});location.hash='#/trace/'+p.id}catch(e:any){setErr(String(e.message||e))}setBusy(false)};
+ const start=(kind:'blank'|'sketch')=>{const p=createProject({title:kind==='sketch'?'Sketch':'Untitled drawing',w:1000,h:1000,units:'px',kind});location.hash='#/trace/'+p.id};
  const openProj=async(f?:File|null)=>{if(!f)return;setErr('');try{const j=JSON.parse(await f.text());if(j.kind!=='amelio-trace')throw new Error('This file is not an AMELIO Trace & Vector project.');const p=await adoptProject(j.project,j.assets||{});location.hash='#/trace/'+p.id}catch(e:any){setErr(e instanceof SyntaxError?'This file could not be read as a project.':String(e.message||e))}};
- return <div className="tv-start" onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={()=>setDrag(false)} onDrop={e=>{e.preventDefault();setDrag(false);void trace(e.dataTransfer.files[0])}}>
+ return <div className="tv-start" onDragOver={e=>{e.preventDefault();setDrag(true)}} onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node))setDrag(false)}} onDrop={e=>{e.preventDefault();setDrag(false);void trace(e.dataTransfer.files[0])}}>
   <div className="tv-wrap">
-   <p className="tv-eye">CREATE / VECTOR</p>
-   <h1>Trace &amp; Vector<i>.</i></h1>
-   <p className="tv-lead">Turn reference images, sketches and rough ideas into clean, editable vector artwork.</p>
+   <StudioTop name="Trace & Vector" lead="Draw over a picture and get clean lines you can resize to any size." over={drag&&'Drop the picture to trace it'} last={projects[0]?{title:[...projects].sort((a,b)=>b.updated-a.updated)[0].title,on:()=>{location.hash='#/trace/'+[...projects].sort((a,b)=>b.updated-a.updated)[0].id}}:null} ways={[
+    {t:busy?'Opening…':'Trace a picture',s:'Choose a photo or sketch. It is faded so you can draw over it',art:<Sketch n={0}/>,main:true,on:()=>fileRef.current?.click()},
+    {t:'Draw by hand',s:'Use the pencil. Wobbly lines are smoothed',art:<Sketch n={1}/>,on:()=>start('sketch')},
+    {t:'Draw with shapes',s:'Circles, squares and exact curves',art:<Sketch n={2}/>,on:()=>start('blank')}]}/>
    {missing&&<p className="mb-err" role="alert">That project was not found. It may have been deleted or saved in another browser.</p>}
-   <div className="tv-cta"><button className="tv-b pri big" disabled={busy} onClick={()=>fileRef.current?.click()}>{busy?'Importing…':'Import image to trace'}</button><button className="tv-b big" onClick={()=>setSetup('blank')}>Start blank canvas</button></div>
-   <p className="tv-note">Keep the original image on a separate reference layer. Your vector drawing remains editable. {drag&&<b>Drop the image to start tracing.</b>}</p>
    {err&&<p className="mb-err" role="alert">{err}</p>}
-   <div className="tv-three">
-    <button className="tv-card" onClick={()=>fileRef.current?.click()}><Sketch n={0}/><b>Trace an image</b><span>Upload a reference, fade it and draw on top. PNG, JPG, WebP or SVG.</span></button>
-    <button className="tv-card" onClick={()=>setSetup('sketch')}><Sketch n={1}/><b>Start with a sketch</b><span>Draw freehand with the Pencil and tidy the curves into clean paths.</span></button>
-    <button className="tv-card" onClick={()=>setSetup('blank')}><Sketch n={2}/><b>Draw from scratch</b><span>An empty artboard with Pen, shapes, grid and symmetry for logos and icons.</span></button>
-   </div>
-   <h2>Your projects</h2>
-   {!projects.length?<p className="tv-note">No projects yet. Projects are saved in this browser only.</p>:<ul className="tv-list">{projects.map(p=><li key={p.id}><a href={'#/trace/'+p.id}><b>{p.title}</b><span className="mono">{p.w} × {p.h} {p.units} · {p.layers.filter(l=>l.ref).length} reference · {p.objs.length} objects · edited {new Date(p.updated).toLocaleDateString()}</span></a><span className="tv-row"><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/trace/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{void softDelete('Trace',p.id,p.title)}}>Delete</button></span></li>)}</ul>}
-   <p className="tv-row"><button className="tv-b sm" onClick={()=>projRef.current?.click()}>Open a project file…</button></p>
-   <p className="tv-note">Trace artwork you own or have permission to adapt. Tracing a logo or image does not give you the right to use it. Images stay on this device; nothing is uploaded anywhere. Related: <a href="#/logo">Logo Studio</a>, <a href="#/moodboard">Moodboard</a>.</p>
+   {projects.length>0&&<section className="st-sec"><div className="st-h"><h2>Your drawings</h2></div><ul className="tv-list">{projects.map(p=><li key={p.id}><a href={'#/trace/'+p.id}><b>{p.title}</b><span className="mono">{p.objs.length} shape{p.objs.length===1?'':'s'}, edited {new Date(p.updated).toLocaleDateString()}</span></a><span className="tv-row"><button className="tv-b sm" onClick={()=>{const c=duplicateProject(p.id);if(c)location.hash='#/trace/'+c.id}}>Duplicate</button><button className="tv-b sm dng" onClick={()=>{void softDelete('Trace',p.id,p.title)}}>Delete</button></span></li>)}</ul></section>}
+   <Fold t="More ways to start" s="An exact size, or a project file"><p className="tv-row"><button className="tv-b sm" onClick={()=>setSetup('blank')}>Choose a canvas size first</button><button className="tv-b sm" onClick={()=>projRef.current?.click()}>Open a project file</button></p></Fold>
+   <Fold t="Good to know" s="Rights and privacy"><p className="tv-note">Trace artwork you own or have permission to adapt. Tracing a logo or image does not give you the right to use it. Pictures and drawings stay in this browser; nothing is uploaded.</p></Fold>
   </div>
   <input ref={fileRef} type="file" hidden accept="image/png,image/jpeg,image/webp,image/svg+xml" onChange={e=>{void trace(e.target.files?.[0]);e.target.value=''}}/>
   <input ref={projRef} type="file" hidden accept="application/json,.json" onChange={e=>{void openProj(e.target.files?.[0]);e.target.value=''}}/>

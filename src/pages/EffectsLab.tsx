@@ -6,12 +6,15 @@ import {EFFECTS_ALL as D,EASE,FX_STYLE,D as Demo,P} from './Effects';
 import {FxPreset,loadPresets,newPid,removeSaved,savePresets} from '../lib/savedLib';
 import {toast} from '../lib/feedback';
 import Icon from '../components/Icons';
+import StudioTop from '../components/StudioTop';
 import {ReelD} from './effectsReels';import {REELS,reelUrl} from '../lib/reels';import {toHtml,toPrompt,toReact} from '../lib/snippet';import {rank} from '../lib/match';
 // Effects Lab. The catalogue is EFFECTS_ALL (pages/Effects.tsx): every count on this page is computed from it.
 const META=new Map(D.map(d=>[d.id,metaFor(d)]));
 const VAL=(m:Meta,f:string):string[]=>f==='level'?[m.level]:f==='perf'?[m.perf]:(m as any)[f];
 const FACET_SHOWN=FACETS.filter(f=>f[0]!=='impl') as [string,string][];
 const FLABEL:Record<string,string>={device:'Device',trigger:'Trigger',material:'Look',location:'Use',level:'Difficulty',perf:'Performance cost',motion:'Motion'};
+/** Effects are added in helpings, so the page opens fast and stays short. */
+const STEP=24;
 const GROUPS=Array.from(new Set(D.map(d=>d.group)));
 type Vals={dur:number;ease:string;k:number;rm:boolean};
 const reelOf=(d:Demo)=>REELS.find(r=>r.id===(d as ReelD).reel);const snipOf=(d:Demo)=>(d as ReelD).snip;
@@ -72,7 +75,7 @@ function Tuner({d,init,onSave,onVals}:{d:Demo;init:Vals;onSave?:(p:Vals)=>void;o
 export default function EffectsLab(){
  const url=()=>new URLSearchParams(location.hash.split('?')[1]||'');const[firstPreset]=useState(()=>url().get('preset'));
  const[dur,setDur]=useState(DEF.dur);const[ease,setEase]=useState(DEF.ease);const[k,setK]=useState(DEF.k);const[rm,setRm]=useState(sysRm());
- const[q,setQ]=useState(()=>url().get('q')||'');const[g,setG]=useState(()=>url().get('cat')||'');const[reel,setReel]=useState(()=>url().get('reel')||'');const vals=useRef<Vals>({...DEF,rm:false});const[sel,setSel]=useState<Record<string,string[]>>({});const[fo,setFo]=useState(false);
+ const[q,setQ]=useState(()=>url().get('q')||'');const[g,setG]=useState(()=>url().get('cat')||'');const[reel,setReel]=useState(()=>url().get('reel')||'');const vals=useRef<Vals>({...DEF,rm:false});const[sel,setSel]=useState<Record<string,string[]>>({});const[fo,setFo]=useState(false);const[so,setSo]=useState(false);const[n,setN]=useState(STEP);const end=useRef<HTMLDivElement>(null);
  const[open,setOpen]=useState<Demo|null>(null);const[openInit,setOpenInit]=useState<{dur:number;ease:string;k:number;rm:boolean}|null>(null);const[cmp,setCmp]=useState<string[]>([]);const[presets,setPresets]=useState<FxPreset[]>(loadPresets);
  const[name,setName]=useState('');const[tags,setTags]=useState('');const[busy,setBusy]=useState(true);const prevFocus=useRef<Element|null>(null);
  useEffect(()=>{const t=setTimeout(()=>setBusy(false),60);return()=>clearTimeout(t)},[]);
@@ -85,6 +88,8 @@ export default function EffectsLab(){
  const hits=useMemo(()=>q.trim()?new Map(rank(q,D,d=>[[d.name,3],[d.group,2],[d.desc,1.2],[Object.values(META.get(d.id)!).flat().join(' '),1]]).map((d,i)=>[d.id,i])):null,[q]);
  const match=(d:Demo,skip?:string)=>inReel(d,reel)&&(!g||d.group===g)&&(!hits||hits.has(d.id))&&Object.entries(sel).every(([f,vs])=>f===skip||!vs.length||vs.some(v=>VAL(META.get(d.id)!,f).includes(v)));
  const L=useMemo(()=>{const l=D.filter(d=>match(d));return hits?l.sort((a,b)=>hits.get(a.id)!-hits.get(b.id)!):l},[q,g,sel,reel]);// eslint-disable-line
+ useEffect(()=>setN(STEP),[q,g,sel,reel]);
+ useEffect(()=>{const el=end.current;if(!el||n>=L.length||n>=STEP*3||typeof IntersectionObserver==='undefined')return;const io=new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))setN(v=>v+STEP)},{rootMargin:'300px'});io.observe(el);return()=>io.disconnect()},[n,L.length,busy]);
  const opts=(f:string)=>{const c=new Map<string,number>();D.filter(d=>match(d,f)).forEach(d=>VAL(META.get(d.id)!,f).forEach(v=>c.set(v,(c.get(v)||0)+1)));D.forEach(d=>VAL(META.get(d.id)!,f).forEach(v=>{if(!c.has(v))c.set(v,0)}));return[...c.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))};
  const tog=(f:string,v:string)=>setSel(s=>{const c=s[f]||[];return{...s,[f]:c.includes(v)?c.filter(x=>x!==v):[...c,v]}});
  const active=Object.entries(sel).flatMap(([f,vs])=>vs.map(v=>[f,v] as const));
@@ -105,36 +110,36 @@ export default function EffectsLab(){
  const cmpD=cmp.map(id=>D.find(x=>x.id===id)!).filter(Boolean);
  const uniqueNames=new Set(D.map(d=>d.name)).size;
  return <div className="wrap n9 fx"><style>{FX_STYLE}</style>
-  <header className="n9-head"><div><p className="n9-eye">Create / Effects Lab</p><h1 className="n9-h1">Motion, behaviour and <em>detail.</em></h1>
-   <p className="n9-lead">Explore working interface effects, transitions, buttons, cards, loaders and visual treatments. Preview them, tune their behaviour and save the ones worth using.</p></div>
-   <p className="n9-mono" style={{margin:0}}>{D.length} working demos{uniqueNames!==D.length?` · ${uniqueNames} unique names`:''} · {GROUPS.length} categories</p></header>
+  <StudioTop name="Effects & Motion Lab" lead={`${D.length} working effects. Try one, then copy its prompt into Claude, Codex or Cursor, or take the code.`}/>
+  <div className="n9-bar fx-find"><div className="n9-search"><Icon n="search" s={16}/><input className="n9-in" type="search" aria-label="Search effects" placeholder="What should move? button, page change, text, loading…" value={q} onChange={e=>setQ(e.target.value)}/>{q&&<button className="n9-icon" aria-label="Clear search" onClick={()=>setQ('')}><Icon n="close" s={14}/></button>}</div>
+   <div className="n9-chips" role="group" aria-label="Category">{['',...GROUPS].filter(x=>!x||x===g||baseCount(x)>0).map(x=><button key={x||'all'} className="n9-chip" aria-pressed={g===x} onClick={()=>setG(x)}>{x||'All'}<small>{baseCount(x)}</small></button>)}</div></div>
+  <div className="n9-bar"><button className="n9-chip" aria-expanded={fo} aria-controls="fx-filters" onClick={()=>setFo(!fo)}><Icon n="filter" s={14}/>Filters{active.length?` (${active.length})`:''}</button>
+   <button className="n9-chip" aria-expanded={so} aria-controls="fx-set" onClick={()=>setSo(!so)}><Icon n="sliders" s={14}/>Speed and strength</button>
+   <button className="n9-chip" aria-pressed={!!reel} onClick={()=>setReel(reel?'':'all')}>From your reels<small>{D.filter(d=>reelOf(d)).length}</small></button>
+   {reel&&<select className="n9-in" style={{width:'auto',maxWidth:260}} aria-label="Which reel" value={reel} onChange={e=>setReel(e.target.value)}><option value="all">All your reels</option>{REELS.filter(r=>D.some(d=>(d as ReelD).reel===r.id)).map(r=><option key={r.id} value={r.id}>{r.title} (@{r.by})</option>)}</select>}
+   {active.map(([f,v])=><button key={f+v} className="n9-chip on" onClick={()=>tog(f,v)} aria-label={`Remove filter ${FLABEL[f]}: ${v}`}>{FLABEL[f]}: {v}<Icon n="close" s={12}/></button>)}
+   {(active.length>0||q||g||reel)&&<button className="n9-btn sm" onClick={clearAll}>Clear all</button>}
+   <span className="n9-mono fx-count" role="status" aria-live="polite">{L.length} of {D.length} effects</span></div>
+  {so&&<div id="fx-set">
   <section className="fx-ctrl n9-card" aria-label="Shared motion settings for the previews below">
    <div className="fx-ctl"><label className="n9-mono" htmlFor="fx-dur">Duration {dur} ms</label><input id="fx-dur" type="range" min={100} max={2000} step={50} value={dur} onChange={e=>setDur(+e.target.value)}/><span className="n9-note">How long one move takes.</span></div>
    <div className="fx-ctl"><label className="n9-mono" htmlFor="fx-ease">Easing</label><select id="fx-ease" className="n9-in" value={ease} onChange={e=>setEase(e.target.value)}>{EASE.map(([n,v])=><option key={n} value={v}>{n}</option>)}</select><span className="n9-note">How speed changes during the move.</span></div>
    <div className="fx-ctl"><label className="n9-mono" htmlFor="fx-k">Intensity {k}</label><input id="fx-k" type="range" min={0} max={100} value={k} onChange={e=>setK(+e.target.value)}/><span className="n9-note">How strong the effect is.</span></div>
    <div className="fx-ctl"><span className="n9-mono">Reduced motion</span><label className="fx-sw"><input type="checkbox" role="switch" checked={rm} onChange={e=>setRm(e.target.checked)}/><span>{rm?'On':'Off'}</span></label><span className="n9-note">Previews how it behaves for people who avoid motion. Your system is set to {sysRm()?'reduce':'allow'} motion.</span></div>
    <button className="n9-btn sm fx-reset" onClick={()=>{setDur(DEF.dur);setEase(DEF.ease);setK(DEF.k);setRm(sysRm())}}><Icon n="reset" s={14}/>Reset settings</button>
-   <p className="n9-note fx-scope">These settings drive every preview. Each demo only responds to the values it actually uses; open one to see which.</p></section>
-  <div className="n9-bar fx-find"><div className="n9-search"><Icon n="search" s={16}/><input className="n9-in" type="search" aria-label="Search effects" placeholder="Search name, trigger, use, tags…" value={q} onChange={e=>setQ(e.target.value)}/>{q&&<button className="n9-icon" aria-label="Clear search" onClick={()=>setQ('')}><Icon n="close" s={14}/></button>}</div>
-   <div className="n9-chips" role="group" aria-label="Category">{['',...GROUPS].filter(x=>!x||x===g||baseCount(x)>0).map(x=><button key={x||'all'} className="n9-chip" aria-pressed={g===x} onClick={()=>setG(x)}>{x||'All'}<small>{baseCount(x)}</small></button>)}</div></div>
-  <div className="n9-bar"><button className="n9-chip" aria-expanded={fo} aria-controls="fx-filters" onClick={()=>setFo(!fo)}><Icon n="filter" s={14}/>Filters{active.length?` (${active.length})`:''}</button>
-   <button className="n9-chip" aria-pressed={!!reel} onClick={()=>setReel(reel?'':'all')}>From your reels<small>{D.filter(d=>reelOf(d)).length}</small></button>
-   {reel&&<select className="n9-in" style={{width:'auto',maxWidth:260}} aria-label="Which reel" value={reel} onChange={e=>setReel(e.target.value)}><option value="all">All your reels</option>{REELS.filter(r=>D.some(d=>(d as ReelD).reel===r.id)).map(r=><option key={r.id} value={r.id}>{r.title} (@{r.by})</option>)}</select>}
-   {active.map(([f,v])=><button key={f+v} className="n9-chip on" onClick={()=>tog(f,v)} aria-label={`Remove filter ${FLABEL[f]}: ${v}`}>{FLABEL[f]}: {v}<Icon n="close" s={12}/></button>)}
-   {(active.length>0||q||g||reel)&&<button className="n9-btn sm" onClick={clearAll}>Clear all</button>}
-   <span className="n9-mono fx-count" role="status" aria-live="polite">{L.length} of {D.length} effects</span></div>
+   <p className="n9-note fx-scope">These settings drive every preview. Each demo only responds to the values it actually uses; open one to see which.</p></section></div>}
   {fo&&<div id="fx-filters" className="fx-filters"><p className="n9-note" style={{gridColumn:'1/-1',width:'100%',margin:0}}>For reduced motion: choose “Still until you act” to hide previews that move by themselves. The Reduced motion switch above also stops them.</p>{FACET_SHOWN.map(([f])=><fieldset key={f}><legend>{FLABEL[f]}{f==='perf'?' (editorial estimate)':''}</legend><div className="n9-chips">{opts(f).map(([v,c])=><button key={v} className="n9-chip" aria-pressed={(sel[f]||[]).includes(v)} disabled={c===0&&!(sel[f]||[]).includes(v)} onClick={()=>tog(f,v)}>{v}<small>{c}</small></button>)}</div></fieldset>)}</div>}
   {cmpD.length>0&&<section className="n9-card fx-cmp" aria-label="Compare two effects"><div className="n9-bar" style={{justifyContent:'space-between'}}><b>Compare</b><button className="n9-btn sm" onClick={()=>setCmp([])}>Exit comparison</button></div>
-   <div className="fx-cmpgrid">{cmpD.map(d=><div key={d.id}><h3 className="fx-cname">{d.name}</h3><Tuner d={d} init={{dur,ease,k,rm}} onSave={v=>addPreset(d,v)}/></div>)}{cmpD.length<2&&<div className="n9-empty" style={{alignSelf:'start'}}><h3>Pick a second effect</h3><p>Use “Compare” on any card to put it beside {cmpD[0].name}.</p></div>}</div></section>}
+   <div className="fx-cmpgrid">{cmpD.map(d=><div key={d.id}><h3 className="fx-cname">{d.name}</h3><Tuner d={d} init={{dur,ease,k,rm}} onSave={v=>addPreset(d,v)}/></div>)}{cmpD.length<2&&<div className="n9-empty" style={{alignSelf:'start'}}><h3>Pick a second effect</h3><p>Press “Compare” on another card to put it beside {cmpD[0].name}.</p></div>}</div></section>}
   {busy?<div className="n9-grid fx-grid" aria-busy="true">{Array.from({length:6}).map((_,i)=><div key={i} className="n9-card"><div className="n9-skel" style={{height:170,borderRadius:'14px 14px 0 0'}}/><div style={{padding:14,display:'grid',gap:8}}><div className="n9-skel" style={{height:16,width:'60%'}}/><div className="n9-skel" style={{height:12}}/></div></div>)}</div>
   :!L.length?<div className="n9-empty"><h3>No effects match these filters</h3><p>Try fewer filters or a broader search word such as “hover” or “card”.</p><button className="n9-btn pri" onClick={clearAll}>Clear all filters</button></div>
-  :<div className="n9-grid fx-grid">{L.map(d=>{const m=META.get(d.id)!;return <article key={d.id} className="n9-card fx-card">
+  :<div className="n9-grid fx-grid">{L.slice(0,n).map(d=>{return <article key={d.id} className="n9-card fx-card">
    <Stage d={d} p={p} gate/>
    <div className="fx-body"><div className="fx-row"><h3 className="fx-name">{d.name}</h3>
     <button className="n9-icon" aria-pressed={hasPreset(d)} aria-label={hasPreset(d)?`Remove saved preset for ${d.name}`:`Save ${d.name} with the current settings`} title={hasPreset(d)?'Saved. Press to remove':'Save preset'} onClick={()=>addPreset(d,{dur,ease,k,rm})}><Icon n="bookmark" s={18}/></button></div>
     <p className="fx-desc">{d.desc}</p>
-    <div className="fx-tags"><span className="n9-tag acc">{d.group}</span><span className="n9-tag">{m.trigger[0]}</span><span className="n9-tag">{m.device[0]}</span><span className="n9-tag">{m.location[0]}</span></div>
-    <div className="fx-act"><button className="n9-btn sm" onClick={()=>openDemo(d)}>Open details</button><button className="n9-btn sm" aria-label={'Copy a prompt for '+d.name} onClick={()=>copyText(promptFor(d,{dur,ease,k,rm}),'Prompt copied. Paste it into Claude, Codex or Cursor.')}><Icon n="copy" s={14}/>Prompt</button><button className="n9-btn sm" aria-pressed={cmp.includes(d.id)} onClick={()=>setCmp(c=>c.includes(d.id)?c.filter(x=>x!==d.id):[...c.slice(-1),d.id])}><Icon n="compare" s={14}/>{cmp.includes(d.id)?'In compare':'Compare'}</button></div></div></article>})}</div>}
+    <div className="fx-act"><button className="n9-btn sm pri" aria-label={'Copy a prompt for '+d.name} onClick={()=>copyText(promptFor(d,{dur,ease,k,rm}),'Prompt copied. Paste it into Claude, Codex or Cursor.')}><Icon n="copy" s={14}/>Copy prompt</button><button className="n9-btn sm" aria-label={'Open '+d.name} onClick={()=>openDemo(d)}>Code and settings</button>{cmp.length>0&&<button className="n9-btn sm" aria-pressed={cmp.includes(d.id)} onClick={()=>setCmp(c=>c.includes(d.id)?c.filter(x=>x!==d.id):[...c.slice(-1),d.id])}>{cmp.includes(d.id)?'In compare':'Compare'}</button>}</div></div></article>})}</div>}
+  {!busy&&n<L.length&&<div className="fx-more" ref={end}><button className="n9-btn" onClick={()=>setN(v=>v+STEP)}>Show more</button><span className="n9-note">{Math.min(n,L.length)} of {L.length}</span></div>}
   <h2 className="n9-sec" id="fx-presets">Your presets</h2>
   {!presets.length?<p className="n9-note">No presets yet. Press the bookmark on any effect to keep its settings. Presets also appear in <a href="#/saved">Saved</a>.</p>
   :<ul className="fx-plist">{presets.map(s=>{const d=D.find(x=>x.id===s.id);return <li key={s.pid} className="n9-card"><div><b>{s.name}</b><div className="n9-note">{d?d.name:'Effect no longer in the catalogue'} · {s.dur} ms · {easeName(s.ease)} · intensity {s.k}{s.rm?' · reduced motion':''}</div></div>

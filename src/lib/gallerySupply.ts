@@ -1,4 +1,4 @@
-import {commonsBest,Found,Got,imageSources,pausedUntil} from './openSources';
+import {commonsBest,Found,Got,imageSources,Opts,pausedUntil} from './openSources';
 import {rungs,tokens,words} from './match';
 // What feeds the Gallery when nothing is searched: a long list of design topics, each asked from the sources that are good at it.
 // The order is shuffled for every visit, so the wall starts somewhere new each time, and pages move on when the list has been used once.
@@ -44,7 +44,7 @@ export function nextAsks(d:Topic[],at:number,n:number,skip:(x:Ask)=>boolean=()=>
  for(let k=0;k<d.length&&asks.length<n;k++,at++){const r=Math.floor(at/d.length),x={...d[at%d.length],page:Math.floor(r/PARTS)+1,part:r%PARTS};if(!skip(x))asks.push(x)}return{asks,at}}
 const pauseId=(x:SrcId)=>x==='best'||x==='commons-svg'?'commons':x;
 export const resting=(x:SrcId)=>pausedUntil(pauseId(x))>0;
-export const ask=(x:SrcId,q:string,page:number):Promise<Got>=>{if(x==='best')return commonsBest(q,page);const f=imageSources().find(z=>z.id===x);return f?f.find(q,page):Promise.resolve({items:[],more:false})};
+export const ask=(x:SrcId,q:string,page:number,o?:Opts):Promise<Got>=>{if(x==='best')return commonsBest(q,page);const f=imageSources().find(z=>z.id===x);return f?f.find(q,page,o):Promise.resolve({items:[],more:false})};
 /** Every source that can answer a typed search, best pictures first. */
 export const forSearch=():SrcId[]=>['best',...imageSources().map(x=>x.id as SrcId)];
 const IDEAS=['Swiss posters','Neon signs','Art deco','Sneakers','Mughal miniatures','Packaging','Brutalism','Butterflies','Chairs','Wallpaper patterns','Vintage cars','Coffee','Ukiyo-e','Staircases','Jewellery','Nebula','Mosaic','Record sleeves','Kimono','Lighthouses','Street food','Lettering','Botanical drawings','Perfume bottles','Sari','Skyscrapers','Masks','Book covers','Old radios','Coral reefs'];

@@ -70,7 +70,7 @@
 .pso-tools{width:48px;flex:none;display:flex;flex-direction:column;gap:4px;align-items:center;padding:8px 0;border-right:1px solid var(--border);background:var(--page-bg)}
 .pso-tb{width:36px;height:36px;display:flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:none;color:var(--text-primary);cursor:pointer}
 .pso-tb:hover{background:var(--surface-muted)}
-.pso-tb.on,.pso-tb[aria-pressed=true]{background:var(--accent);color:#fff}
+.pso-tb.on,.pso-tb[aria-pressed=true]{background:var(--accent);color:#171513}
 .pso-wrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
 .pso-stage{flex:1;min-height:0;overflow:auto;display:block}
 .pso-stage.pan{cursor:grab}.pso-stage.draw{cursor:crosshair}
@@ -192,3 +192,6 @@
 .pso .uis-tour{left:auto;right:12px;top:12px;width:236px}
 .pso .uis-tour li{margin:2px 0}.pso .uis-tour .pso-tl2{white-space:nowrap}
 .pso-pv .tv-b,.pso-pv .tv-ib{color:var(--text-primary)}
+@media(min-width:701px){.pso .pso-tools{width:66px}.pso .pso-tb{width:58px;height:auto;min-height:52px;display:grid;justify-items:center;align-content:center;gap:3px}}.pso .pso-tb span{font:600 12px/1.1 var(--font-body)}@media(max-width:700px){.pso .pso-tb span{display:none}}.pso-st i{font-style:normal}
+.pso-pn2 .pso-st{font:400 13px var(--font-body)}
+.pho-pt{display:grid;place-items:center}

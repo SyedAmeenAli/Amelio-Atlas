@@ -13,7 +13,8 @@ export const PRE:Record<string,(n:number)=>G>={
  Diamond:n=>gen(n,(x,y,c)=>Math.abs(x-c)+Math.abs(y-c)<=n/2-.3),
  Cross:n=>{const t=Math.max(2,Math.round(n/5)),a=Math.floor((n-t)/2);return gen(n,(x,y)=>(x>=a&&x<a+t)||(y>=a&&y<a+t))},
  Arch:n=>gen(n,(x,y,c)=>{const top=Math.hypot(x-c,y-n/2)<=n/2-.4&&y<n/2;return top||(y>=n/2&&Math.abs(x-c)<=n/2-.4)}),
- Heart:n=>gen(n,(x,y)=>{const X=(x-(n-1)/2)/(n/2.3),Y=-(y-(n-1)/2)/(n/2.3)+.15;return Math.pow(X*X+Y*Y-1,3)-X*X*Y*Y*Y<=0}),
+ // Two circles and the lines from them to the tip, so the dip at the top survives on small grids
+ Heart:n=>gen(n,(x,y)=>{const u=Math.abs(x-(n-1)/2)/(n/2),v=(y-(n-1)/2)/(n/2);return (u-.47)**2+(v+.36)**2<=.53**2||(v>=0&&u<=.956*(.9-v))||(v>=-.36&&v<0&&u<=.47)}),
  Star:n=>starG(n,5,.45),
  Checker:n=>gen(n,(x,y)=>(x+y)%2===0),
  Flower:n=>gen(n,(x,y,c)=>{const{r,a}=polar(x,y,c);const R=(n/2-.3)*(.38+.62*Math.pow(Math.abs(Math.cos(2*a)),.7));return r<=R&&r>=n*.1}),
