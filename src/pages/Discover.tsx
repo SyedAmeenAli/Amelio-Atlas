@@ -1,6 +1,6 @@
 import {useCols} from '../lib/collections';import {keep} from '../lib/ls';
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
-import {loadPages,thumb,Page} from '../lib/data';import GalleryCanvas,{CanvasApi} from '../components/GalleryCanvas';import RefViewer from '../components/RefViewer';import {Found,allows,blend,imageSources} from '../lib/openSources';import {SrcId,ask,blunt,deck,exact,forSearch,helping,ideas,nearby,nextAsks,resting} from '../lib/gallerySupply';import {rank} from '../lib/match';import '../gallery.css';
+import {loadPages,thumb,Page} from '../lib/data';import GalleryCanvas,{CanvasApi} from '../components/GalleryCanvas';import RefViewer from '../components/RefViewer';import {Found,allows,blend,imageSources} from '../lib/openSources';import {SrcId,ask,blunt,deck,exact,forSearch,helping,ideas,nearby,nextAsks,resting} from '../lib/gallerySupply';import {rank} from '../lib/match';import '../nine.css';import '../gallery.css';
 // Discover: an endless, filterable visual gallery. AMELIO's own 405 book pages (local, no network) plus free picture collections, asked live from the browser.
 // Nothing is bundled or copied; boards keep link + credit only. What gets asked, and in which order, lives in lib/gallerySupply.ts.
 type Card={id:string;src:'book'|'openverse'|'wikimedia'|'museum'|'pexels'|'unsplash';cat:string;title:string;creator:string;license:string;licenseUrl:string;source:string;thumb:string;full?:string;ratio:number;href?:string;at?:number;tags?:string[];desc?:string;kind?:string;about?:string};
@@ -80,8 +80,9 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,seed,items:items.sli
  useEffect(()=>{const el=box.current;if(!el)return;const ro=new ResizeObserver(()=>setWidth(el.clientWidth));ro.observe(el);setWidth(el.clientWidth);return()=>ro.disconnect()},[layout]);
  const col=COLOURS.find(x=>x[0]===colour)||COLOURS[0];const key=[cat,q,orient,use,src,colour,style,ind,era,seed].join('|');
  const plan=useMemo(()=>deck(cat,seed,[...(keys.unsplash?['unsplash' as SrcId]:[]),...(keys.pexels?['pexels' as SrcId]:[])]),[cat,seed,keys]);
+ const doneR=useRef(done);const end=(d:boolean)=>{doneR.current=d;setDone(d)};
  const next=useCallback(async(auto=false)=>{
-  if(loading.current||done||(auto&&errRef.current))return;loading.current=true;setBusy(true);setErr('');const t=tok.current;const live=()=>t===tok.current;let finished=false,got=0;const errs:string[]=[];
+  if(loading.current||doneR.current||(auto&&errRef.current))return;loading.current=true;setBusy(true);setErr('');const t=tok.current;const live=()=>t===tok.current;let finished=false,got=0,stop=false;const errs:string[]=[];
   const put=(l:Card[])=>{if(!live())return;const fresh=l.filter(x=>!seen.current.has(x.id));fresh.forEach(x=>seen.current.add(x.id));got+=fresh.length;if(fresh.length)setItems(a=>[...a,...fresh])};
   const book:Card[]=[];const u=cur.current;
   try{
@@ -109,13 +110,14 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,seed,items:items.sli
      const sets=q?[show(q,cat,lists.map(x=>x.l))]:lists.map(x=>show(x.q,x.c,[x.l]));const mixd:Card[]=[];for(let i=0;sets.some(z=>i<z.length);i++)for(const z of sets)if(z[i])mixd.push(z[i]);
      if(q){mixd.splice(Math.min(3,mixd.length),0,...book)}else mixd.splice(Math.min(6,mixd.length),0,...book);put(mixd);
      u.dry=got?0:(u.dry||0)+1;const none=!jobs.length;finished=q?bookDone&&forSearch().filter(ok).every(x=>off.current.has(x)):u.dry>7||(none&&!plan.some(x=>ok(x.src)));
-     if(none&&!finished&&!q&&!got)errs.push('The picture sources asked for a short break. New pictures come back in a few minutes.')}}
-  }catch(e){if(live()){errs.push((e as Error).message||'Could not load more.')}}
-  finally{if(live()){if(finished)setDone(true);if(errs.length&&!got)setErr([...new Set(errs)].join(' '));errRef.current=errs.length>0&&!got&&!finished;setBusy(false);loading.current=false}}
- },[cat,q,orient,use,done,src,colour,style,ind,era,keys,plan,seed]);// eslint-disable-line react-hooks/exhaustive-deps
+     if(none&&!finished&&!q){stop=true;errs.push('The free picture collections did not answer. Check your connection, or try again in a few minutes.')}}}
+  }catch(e){if(live()){stop=true;errs.push((e as Error).message||'Could not load more.')}}
+  finally{if(live()){if(finished)end(true);// a source that fails is left out and the others go on; only when none is left does the wall wait for the person
+   if(errs.length&&(stop||(finished&&!got)))setErr([...new Set(errs)].join(' '));errRef.current=stop&&!finished;setBusy(false);loading.current=false}}
+ },[cat,q,orient,use,src,colour,style,ind,era,keys,plan,seed]);// eslint-disable-line react-hooks/exhaustive-deps
  // reset when the query changes. A saved visit is only resumed if it had results (or had finished); one left before the first batch arrived keeps its filters and loads again.
  useEffect(()=>{const r=rs.current;rs.current=null;if(r&&(r.items?.length||r.done)){cur.current=r.cur||cur.current;seen.current=new Set((r.items||[]).map((x:Card)=>x.id));setTimeout(()=>scrollRef.current?.scrollTo(0,r.scroll||0),60);setTimeout(()=>scrollRef.current?.scrollTo(0,r.scroll||0),400);return}
-  tok.current++;errRef.current=false;off.current=new Set();cur.current={px:1,un:1,bk:0,at:0,pg:1,dry:0};seen.current=new Set();titles.current=new Map();loading.current=false;setItems([]);setDone(false);setErr('');setBusy(false);setTimeout(()=>{next()},0)},[key]);
+  tok.current++;errRef.current=false;off.current=new Set();cur.current={px:1,un:1,bk:0,at:0,pg:1,dry:0};seen.current=new Set();titles.current=new Map();loading.current=false;setItems([]);end(false);setErr('');setBusy(false);setTimeout(()=>{next()},0)},[key]);
  // infinite scroll: observe a sentinel near the end
  useEffect(()=>{const el=sentinel.current;if(!el||layout==='canvas')return;const io=new IntersectionObserver(es=>{if(es[0].isIntersecting&&!loading.current&&items.length)next(true)},{root:scrollRef.current,rootMargin:'900px 0px'});io.observe(el);return()=>io.disconnect()},[next,items.length,layout]);
  const wantKeys=!keys.unsplash&&!keys.pexels;const keysRef=useRef<HTMLDetailsElement>(null);
@@ -165,6 +167,7 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,seed,items:items.sli
  const Opt=({on,set,children,dis}:{on:boolean;set:()=>void;children:any;dis?:boolean})=><button className={'gx-o'+(on?' on':'')} aria-pressed={on} disabled={dis} onClick={set}>{children}</button>;
  const book=cat==='book';
  const acts:[string,()=>void][]=[...(cat!=='all'?[[lab(cat),()=>setCat('all')] as [string,()=>void]]:[]),...(colour?[[COLOURS.find(x=>x[0]===colour)![1],()=>setColour('')] as [string,()=>void]]:[]),...(era?[[ERAS.find(x=>x[0]===era)![1],()=>setEra('')] as [string,()=>void]]:[]),...(src!=='mix'?[[SRCS.find(x=>x[0]===src)![1].replace(/ \(.*\)/,''),()=>setSrc('mix')] as [string,()=>void]]:[]),...(orient?[[orient==='tall'?'Portrait':orient==='wide'?'Landscape':'Square',()=>setOrient('')] as [string,()=>void]]:[]),...(use?[[use==='commercial'?'Commercial use':'Can be modified',()=>setUse('')] as [string,()=>void]]:[]),...(q?[['“'+q+'”',()=>{setQ('');setQIn('')}] as [string,()=>void]]:[])];
+ const stalled=mode==='all'&&!!err&&!busy&&!done;const retry=()=>{setErr('');errRef.current=false;off.current=new Set();cur.current.dry=0;next()};
  const emptyMsg=mode==='saved'?'You have not saved anything yet. Press the bookmark on any reference and it will appear here.':mode==='recent'?'Nothing saved recently. References you save will show up here, newest first.':err||'Nothing matched. Try a simpler word, or one word at a time.';
  const cCards=useMemo(()=>canvasItems.map(c=>({...c,topic:topicOf(c),meta:c.src==='book'?'AMELIO book page · Own work':c.creator+' · '+c.license})),[canvasItems]);
  const related=sel?an.uniq.filter(x=>x.id!==sel.id&&topicOf(x)===topicOf(sel)&&x.src!=='book'===(sel.src!=='book')).slice(0,5):[];
@@ -190,13 +193,13 @@ snap.current={cat,src,qIn,q,orient,use,colour,style,ind,era,seed,items:items.sli
    <a className="gx-link" href="#/collections">Collections →</a></div>
   {toast&&<div className="gx-toast" role="status">{toast}</div>}
   <div className="gx-body" ref={scrollRef} style={layout==='canvas'?{overflow:'hidden'}:undefined}>
-   {layout==='canvas'?<GalleryCanvas items={cCards} wallKey={mode+'|'+key} ranked={!!q} few={mode==='all'&&q&&done&&canvasItems.length<24?<><b>{canvasItems.length?`Only ${canvasItems.length} result${canvasItems.length===1?'':'s'} for “${q}” in the free collections.`:`Nothing for “${q}” in the free collections.`}</b><span>{q.trim().includes(' ')?'Try one word less, or look for it here:':'Look for it here:'}</span><span className="gx-else">{ELSE.map(([l,u])=><a key={l} href={u+encodeURIComponent(q)} target="_blank" rel="noreferrer noopener">{l}</a>)}{wantKeys&&<button onClick={connect}>Add Unsplash photos (free key)</button>}</span></>:undefined} busy={mode==='all'&&busy} done={mode!=='all'||done} note={emptyMsg} arrange={tool==='arrange'} apiRef={apiRef} onZoom={setZoom} savedIds={savedIds} onBad={onBad} onOpen={c=>setSel(canvasItems.find(x=>x.id===c.id)||null)} onSave={c=>{const f=canvasItems.find(x=>x.id===c.id);if(f)save(f)}} onMore={()=>{if(mode==='all')next(true)}}/>:
+   {layout==='canvas'?<GalleryCanvas items={cCards} wallKey={mode+'|'+key} ranked={!!q} few={stalled?<><b>{err}</b><button className="n9-btn" onClick={retry}>Try again</button></>:mode==='all'&&q&&done&&canvasItems.length<24?<><b>{canvasItems.length?`Only ${canvasItems.length} result${canvasItems.length===1?'':'s'} for “${q}” in the free collections.`:`Nothing for “${q}” in the free collections.`}</b><span>{q.trim().includes(' ')?'Try one word less, or look for it here:':'Look for it here:'}</span><span className="gx-else">{ELSE.map(([l,u])=><a key={l} href={u+encodeURIComponent(q)} target="_blank" rel="noreferrer noopener">{l}</a>)}{wantKeys&&<button onClick={connect}>Add Unsplash photos (free key)</button>}</span></>:undefined} busy={mode==='all'&&busy} done={mode!=='all'||done||stalled} note={emptyMsg} arrange={tool==='arrange'} apiRef={apiRef} onZoom={setZoom} savedIds={savedIds} onBad={onBad} onOpen={c=>setSel(canvasItems.find(x=>x.id===c.id)||null)} onSave={c=>{const f=canvasItems.find(x=>x.id===c.id);if(f)save(f)}} onMore={()=>{if(mode==='all')next(true)}}/>:
    <div className="gx-flow"><div ref={box} className={layout==='list'?'':'mas'} style={layout==='list'?{display:'grid',gap:10}:undefined}>
     {layout==='list'?shown.map(c=><Tile key={c.id} c={c}/>):cols.map((col,i)=><div key={i}>{(mode==='all'?col:col.filter(x=>shown.some(y=>y.id===x.id))).map(c=><Tile key={c.id} c={c}/>)}</div>)}</div>
     {mode!=='all'&&!shown.length&&<div className="card"><b>{emptyMsg}</b></div>}
     {mode==='all'&&!items.length&&busy&&<p className="note">Loading references…</p>}
     {mode==='all'&&!items.length&&!busy&&!err&&<div className="card"><b>Nothing matched.</b><p className="note">Try a broader word, another topic, or Clear filters.</p></div>}
-    {err&&<div className="card" role="alert" style={{marginTop:12}}><b>{err}</b><div className="row" style={{marginTop:8}}><button className="chip" onClick={()=>{setErr('');errRef.current=false;off.current=new Set();cur.current.dry=0;next()}}>Retry</button></div></div>}
+    {err&&<div className="card" role="alert" style={{marginTop:12}}><b>{err}</b><div className="row" style={{marginTop:8}}><button className="chip" onClick={retry}>Retry</button></div></div>}
     <div ref={sentinel} style={{height:1}}/>
     <div style={{textAlign:'center',padding:'18px 0 40px'}}>{mode!=='all'?null:done?<span className="note">That is everything for this search ({an.uniq.length} unique).</span>:<button className="chip" onClick={()=>next()} disabled={busy}>{busy?'Loading…':'Load more'}</button>}</div></div>}
   </div>
