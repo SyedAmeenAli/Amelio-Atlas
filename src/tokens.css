@@ -3,7 +3,7 @@
    The older variable names (--bg, --fg, --mut, --bd, --card, --bone, --elev, --sans, --head ...) are kept as aliases so existing code follows the new tokens. */
 :root{
  --page-bg:#F8F0E7;--surface:#FBF7F0;--surface-raised:#F2E9DE;--surface-muted:#EAE1D6;
- --text-primary:#171513;--text-secondary:#37332E;--text-muted:#746C63;
+ --text-primary:#171513;--text-secondary:#37332E;--text-muted:#685F57;
  --border:#BFB6AA;--border-strong:#81786D;
  --accent:#F04E18;--accent-soft:#F6D0B7;--highlight:#FFD21E;--success:#286B52;--danger:#B53D2A;
  --font-display:'Archivo',system-ui,sans-serif;--font-editorial:'Archivo',system-ui,sans-serif;--font-body:'DM Sans',system-ui,sans-serif;--font-mono:'IBM Plex Mono',ui-monospace,monospace;

@@ -84,3 +84,6 @@
 @media(max-width:1000px){.cs-two{grid-template-columns:1fr}.cs-steps{grid-template-columns:1fr 1fr}}@media(max-width:620px){.cs-steps{grid-template-columns:1fr}.cs-pair{grid-template-columns:1fr!important}}
 .rl-col{container-type:inline-size}@container (max-width:460px){.rl-pair{grid-template-columns:1fr}}
 .rl-poster{overflow-wrap:break-word}
+
+/* readable accent text (accessibility scan) */
+.ed-go{color:color-mix(in srgb,var(--ed-or) 70%,var(--fg))!important}

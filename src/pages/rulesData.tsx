@@ -11,19 +11,19 @@ const lum=(h:string)=>{const[r,g,b]=hex(h).map(c=>{c/=255;return c<=.03928?c/12.
 export const ratio=(a:string,b:string)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
 const gray=(l:number)=>{const h=Math.round(l/100*255).toString(16).padStart(2,'0');return '#'+h+h+h};
 const mix=(a:string,b:string,t:number)=>'#'+hex(a).map((c,i)=>Math.round(c+(hex(b)[i]-c)*t).toString(16).padStart(2,'0')).join('');
-const PAPER='#F8F0E7',INK='#171513',OR='#F04E18',MUT='#746C63';
+const PAPER='#F8F0E7',INK='#171513',OR='#F04E18',MUT='#685F57',ORT='#B23A0E';
 // ---- Hierarchy poster -------------------------------------------------------------------------------------------------------
 export function Poster({strong,t=1.8,w=700,c=80,s=120}:{strong:boolean;t?:number;w?:number;c?:number;s?:number}){
  const base=13;
  const st=strong?{title:{fontSize:base*t,fontWeight:w,color:mix(MUT,INK,c/100),lineHeight:1,letterSpacing:'-.02em'},gap:12*s/100}:{title:{fontSize:base,fontWeight:400,color:INK,lineHeight:1.3},gap:6};
  const sub=strong?{fontSize:base*1.05,fontWeight:500,color:INK}:{fontSize:base,fontWeight:400,color:INK};
  const det=strong?{fontSize:base*.8,fontWeight:400,color:MUT,letterSpacing:'.08em',textTransform:'uppercase' as const}:{fontSize:base,fontWeight:400,color:INK};
- return <div className="rl-poster" style={{display:'flex',flexDirection:'column',gap:st.gap}}>
-  <div style={{font:"500 9px 'IBM Plex Mono',monospace",letterSpacing:'.14em',color:strong?OR:INK}}>{strong?'12 MAY · STUDIO 4':'DESIGN WORKSHOP'}</div>
+ return <div className="rl-poster" style={{display:'flex',flexDirection:'column',gap:st.gap,background:PAPER,color:INK,padding:16,borderRadius:8}}>
+  <div style={{font:"500 9px 'IBM Plex Mono',monospace",letterSpacing:'.14em',color:strong?ORT:INK}}>{strong?'12 MAY · STUDIO 4':'DESIGN WORKSHOP'}</div>
   <div style={{fontFamily:"'Archivo',sans-serif",...st.title}}>{strong?'DESIGN WORKSHOP':'Design workshop'}</div>
   <div style={{fontFamily:"'DM Sans',sans-serif",...sub}}>Learn the fundamentals of visual design in one practical evening.</div>
   <div style={{fontFamily:"'DM Sans',sans-serif",...det}}>{strong?'Free entry · 6 PM':'12 May, 6 PM, Studio 4. Free entry.'}</div>
-  <div style={{alignSelf:'flex-start',padding:'6px 14px',fontSize:11,fontWeight:700,fontFamily:"'Archivo'",background:strong?OR:'transparent',color:strong?'#fff':INK,border:strong?'0':'1px solid '+INK,marginTop:strong?4:0}}>Register</div></div>}
+  <div style={{alignSelf:'flex-start',padding:'6px 14px',fontSize:11,fontWeight:700,fontFamily:"'Archivo'",background:strong?ORT:'transparent',color:strong?'#fff':INK,border:strong?'0':'1px solid '+INK,marginTop:strong?4:0}}>Register</div></div>}
 const Mini=({t,w,col,pos}:{t:number;w:number;col:string;pos?:'top'|'bottom'})=><div className="rl-mini" style={{justifyContent:pos==='bottom'?'flex-end':'flex-start'}}><div style={{font:`${w} ${t}px 'Archivo'`,color:col,lineHeight:1.05}}>Open studio night</div><div style={{font:"400 9px 'DM Sans'",color:MUT}}>Bring a sketchbook and a friend. Doors at six.</div><div style={{font:"400 9px 'DM Sans'",color:MUT}}>Studio 4 · free entry</div></div>;
 // ---- Contrast ----------------------------------------------------------------------------------------------------------------
 const Card=({fg,bg,size=15}:{fg:string;bg:string;size?:number})=><div className="rl-card" style={{background:bg,color:fg}}><b style={{font:`800 ${size+5}px 'Archivo'`}}>Door opens at six</b><span style={{fontSize:size}}>Bring a sketchbook and a friend. Free entry, all welcome.</span></div>;

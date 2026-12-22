@@ -235,3 +235,7 @@ Not run: real touch, Safari, Firefox, screen reader, automated accessibility sca
 
 ## After the defect-fix round (2026-12-22)
 See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 13: most listed defects fixed and re-tested; unit tests, reduced-motion filter, single-project import, touch/other browsers/screen reader and real-data checks remain open.
+
+
+## Second verification round (2026-12-22)
+See section 14 of `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md`. It supersedes earlier "not built" and "not verified" lines for the reduced-motion filter, project import, unit tests, lint, accessibility scan, Firefox/WebKit, browser restart and the Effects, Client Mode and Trash checks. Still open: real devices, real Safari, screen reader, your own stored data.

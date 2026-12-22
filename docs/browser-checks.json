@@ -1,0 +1,76 @@
+{
+ "firefox": {
+  "routes": 31,
+  "noHeading": [],
+  "overflow": [],
+  "checks": {
+   "menu": "n/a",
+   "effectDrawerAndPreset": true,
+   "theme": true,
+   "importAndReload": true,
+   "trashRestore": true,
+   "bookPageRenders": true,
+   "shapeLabOpens": true,
+   "posterTemplate": true,
+   "clientPdfExport": true
+  },
+  "errors": []
+ },
+ "webkit": {
+  "routes": 31,
+  "noHeading": [],
+  "overflow": [],
+  "checks": {
+   "menu": "n/a",
+   "effectDrawerAndPreset": true,
+   "theme": true,
+   "importAndReload": true,
+   "trashRestore": true,
+   "bookPageRenders": true,
+   "shapeLabOpens": true,
+   "posterTemplate": true,
+   "clientPdfExport": true
+  },
+  "errors": [
+   "/uibuilder: Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set."
+  ]
+ },
+ "touch-webkit-iphone13": {
+  "routes": 31,
+  "noHeading": [],
+  "overflow": [],
+  "checks": {
+   "menu": true,
+   "effectDrawerAndPreset": true,
+   "theme": true,
+   "importAndReload": true,
+   "trashRestore": true,
+   "bookPageRenders": true,
+   "shapeLabOpens": true,
+   "posterTemplate": true,
+   "clientPdfExport": true
+  },
+  "errors": [
+   "/uibuilder: Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set."
+  ]
+ },
+ "touch-chrome-pixel7": {
+  "routes": 31,
+  "noHeading": [],
+  "overflow": [],
+  "checks": {
+   "menu": true,
+   "effectDrawerAndPreset": true,
+   "theme": true,
+   "importAndReload": true,
+   "trashRestore": true,
+   "bookPageRenders": true,
+   "shapeLabOpens": true,
+   "posterTemplate": true,
+   "clientPdfExport": true
+  },
+  "errors": [
+   "/uibuilder: Blocked script execution in 'about:srcdoc' because the document's frame is sandboxed and the 'allow-scripts' permission is not set."
+  ]
+ }
+}

@@ -333,3 +333,10 @@ details.mf summary{list-style:none}details.mf summary::-webkit-details-marker{di
 
 /* while the ink wipe runs, nothing else on the page animates, so every frame is spent on the wipe */
 html.vt-ink *,html.vt-ink *::before,html.vt-ink *::after{animation-play-state:paused!important;transition:none!important}
+
+/* contrast and tab states from the accessibility scan */
+.seg button[aria-selected=true]{background:var(--fg);color:var(--bg)}
+.fl button[aria-pressed=true] .note{color:inherit;opacity:.8}
+.spec .note{color:inherit;opacity:.85}
+/* phones: the first-visit tour must not cover the open navigation drawer */
+body:has(.rail.open) .tourcard{display:none}

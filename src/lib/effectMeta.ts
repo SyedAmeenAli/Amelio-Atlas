@@ -1,8 +1,11 @@
 // Editorial metadata for the effect demos. Tags are assigned by AMELIO from each demo's name, description and code using fixed rules, then read by people.
 // They describe how the technique is normally used. They are not measured benchmarks or device test results.
-export type Meta={device:string[];trigger:string[];material:string[];location:string[];impl:string[];level:'Beginner'|'Intermediate';perf:'Low'|'Medium'};
+export type Meta={device:string[];trigger:string[];material:string[];location:string[];impl:string[];level:'Beginner'|'Intermediate';perf:'Low'|'Medium';motion:string[]};
+// Previews that keep changing without being touched. Measured by comparing frames (tools/report/fxmotion.mjs); with the page's
+// Reduced motion switch on, the same audit found none moving. Re-run it after adding or changing a demo.
+export const SELF_MOVING=['Tile grid','Variable-weight animation','Marquee','Breathing (always on)','Waveform loader','Hairline indeterminate loader','Moving rule','Animated gradient background','Frosted glass','Gooey liquid blobs','Film grain','Spectral orb','Particle sphere repulsion','Flow field','Wave mesh displacement','Text mask gradient','Kinetic wave'];
 type In={id:string;group:string;name:string;desc:string;code:string};
-export const FACETS:[keyof Omit<Meta,'level'|'perf'>|'level'|'perf',string][]=[['device','Device or target'],['trigger','Trigger'],['material','Look or material'],['location','Where it is used'],['impl','Built with'],['level','Difficulty'],['perf','Performance cost']];
+export const FACETS:[keyof Omit<Meta,'level'|'perf'>|'level'|'perf',string][]=[['device','Device or target'],['trigger','Trigger'],['material','Look or material'],['location','Where it is used'],['impl','Built with'],['level','Difficulty'],['perf','Performance cost'],['motion','Motion']];
 const has=(t:string,...k:string[])=>k.some(x=>t.includes(x));
 export function metaFor(d:In):Meta{
  const t=(d.name+' '+d.desc+' '+d.code).toLowerCase();const n=d.name.toLowerCase();
@@ -44,7 +47,7 @@ export function metaFor(d:In):Meta{
  if(!impl.length)impl.push('CSS');
  const level:Meta['level']=js||impl.includes('Web Animations API')&&impl.length>1?'Intermediate':'Beginner';
  const perf:Meta['perf']=has(t,'blur(','filter','tile grid','particle','burst','marquee','backdrop','canvas 2d','requestanimationframe')?'Medium':'Low';
- return{device:[...new Set(device)],trigger:[...new Set(trigger)],material:[...new Set(material)],location:[...new Set(location)],impl:[...new Set(impl)],level,perf}}
+ return{device:[...new Set(device)],trigger:[...new Set(trigger)],material:[...new Set(material)],location:[...new Set(location)],impl:[...new Set(impl)],level,perf,motion:[SELF_MOVING.includes(d.name)?'Moves on its own':'Still until you act']}}
 export function a11yNote(d:In,m:Meta){const o:string[]=[];
  o.push('Provide a calm alternative for people who set “reduce motion”: replace movement with an instant state change or a short fade, and keep the information the effect carries.');
  if(m.trigger.includes('Hover')||m.trigger.includes('Cursor movement'))o.push('Hover and cursor effects do not exist on touch screens. Anything they reveal must also appear on focus and on tap.');

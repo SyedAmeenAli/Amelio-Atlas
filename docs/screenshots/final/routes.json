@@ -164,7 +164,7 @@
    "route": "/book",
    "hash": "#/book",
    "h1": "Book reader: AMELIO — The design encyclopedia",
-   "len": 4993,
+   "len": 4611,
    "notFound": false,
    "errors": []
   },
@@ -204,7 +204,7 @@
    "route": "/projects",
    "hash": "#/projects",
    "h1": "Everything you’ve made.",
-   "len": 1068,
+   "len": 1083,
    "notFound": false,
    "errors": []
   },

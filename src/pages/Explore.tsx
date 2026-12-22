@@ -52,6 +52,6 @@ export default function Explore({part}:{part?:string}){
   :<div className="en-grid">{secs.map(s=>{const L=by.get(s)!;const c=L.filter(p=>p.kind==='content');const pick=(c.length?c:L);const th=[pick[0],pick[Math.floor(pick.length/2)],pick[pick.length-1]].filter((p,i,a)=>a.findIndex(x=>x.pdfPage===p.pdfPage)===i);
    return <a key={s} className="n9-card en-sec" href={'#/explore/'+toRoute(s)} style={{['--tc' as any]:col(s)}}>
     <div className="en-col" aria-hidden="true">{th.map((p,i)=><img key={p.pdfPage} src={thumb(p.pdfPage)} alt="" loading="lazy" style={{transform:`translateX(${i*22}px) rotate(${(i-1)*3}deg)`,zIndex:i}}/>)}</div>
-    <div className="en-body"><span className="n9-tag" style={{color:col(s)}}>{s}</span><h3>{L[0].partName||s}</h3><p className="n9-mono">{L.length} page{L.length===1?'':'s'} · {runText(L)}</p><p className="n9-note">Printed {folios(L)}</p></div></a>})}</div>}
+    <div className="en-body"><span className="n9-tag" style={{color:`color-mix(in srgb,${col(s)} 45%,var(--text-primary))`}}>{s}</span><h3>{L[0].partName||s}</h3><p className="n9-mono">{L.length} page{L.length===1?'':'s'} · {runText(L)}</p><p className="n9-note">Printed {folios(L)}</p></div></a>})}</div>}
   </>}
  </div>}

@@ -10,7 +10,7 @@ import Icon from '../components/Icons';
 const META=new Map(D.map(d=>[d.id,metaFor(d)]));
 const VAL=(m:Meta,f:string):string[]=>f==='level'?[m.level]:f==='perf'?[m.perf]:(m as any)[f];
 const FACET_SHOWN=FACETS.filter(f=>f[0]!=='impl') as [string,string][];
-const FLABEL:Record<string,string>={device:'Device',trigger:'Trigger',material:'Look',location:'Use',level:'Difficulty',perf:'Performance cost'};
+const FLABEL:Record<string,string>={device:'Device',trigger:'Trigger',material:'Look',location:'Use',level:'Difficulty',perf:'Performance cost',motion:'Motion'};
 const GROUPS=Array.from(new Set(D.map(d=>d.group)));
 const DEF={dur:400,ease:EASE[0][1],k:50};
 const sysRm=()=>typeof matchMedia!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -59,7 +59,7 @@ function Tuner({d,init,onSave}:{d:Demo;init:{dur:number;ease:string;k:number;rm:
    <span className="n9-note" id={'u-'+id}>{used?`Detected by running this demo: it reads ${[['dur','duration'],['ease','easing'],['k','intensity'],['rm','reduced motion']].filter(x=>used.has(x[0])).map(x=>x[1]).join(', ')||'none of the shared settings'}.`:'Checking which settings this demo uses…'}</span></div>
  </div>}
 export default function EffectsLab(){
- const url=()=>new URLSearchParams(location.hash.split('?')[1]||'');
+ const url=()=>new URLSearchParams(location.hash.split('?')[1]||'');const[firstPreset]=useState(()=>url().get('preset'));
  const[dur,setDur]=useState(DEF.dur);const[ease,setEase]=useState(DEF.ease);const[k,setK]=useState(DEF.k);const[rm,setRm]=useState(sysRm());
  const[q,setQ]=useState(()=>url().get('q')||'');const[g,setG]=useState(()=>url().get('cat')||'');const[sel,setSel]=useState<Record<string,string[]>>({});const[fo,setFo]=useState(false);
  const[open,setOpen]=useState<Demo|null>(null);const[openInit,setOpenInit]=useState<{dur:number;ease:string;k:number;rm:boolean}|null>(null);const[cmp,setCmp]=useState<string[]>([]);const[presets,setPresets]=useState<FxPreset[]>(loadPresets);
@@ -67,7 +67,7 @@ export default function EffectsLab(){
  useEffect(()=>{const t=setTimeout(()=>setBusy(false),60);return()=>clearTimeout(t)},[]);
  useEffect(()=>{const f=()=>setPresets(loadPresets());window.addEventListener('atlas-store',f);return()=>window.removeEventListener('atlas-store',f)},[]);
  useEffect(()=>{const u=new URLSearchParams();if(q)u.set('q',q);if(g)u.set('cat',g);history.replaceState(null,'','#/effects'+(u.toString()?'?'+u:''))},[q,g]);
- useEffect(()=>{const pid=url().get('preset');if(pid){const s=loadPresets().find(x=>x.pid===pid);const d=s&&D.find(x=>x.id===s.id);if(s&&d)openDemo(d,{dur:s.dur,ease:s.ease,k:s.k,rm:!!s.rm})}},[]);// eslint-disable-line
+ useEffect(()=>{const pid=firstPreset;if(pid){const s=loadPresets().find(x=>x.pid===pid);const d=s&&D.find(x=>x.id===s.id);if(s&&d)openDemo(d,{dur:s.dur,ease:s.ease,k:s.k,rm:!!s.rm})}},[]);// eslint-disable-line
  const p:P={dur,ease,k,rm};
  const match=(d:Demo,skip?:string)=>(!g||d.group===g)&&(!q.trim()||(d.name+' '+d.desc+' '+d.group+' '+Object.values(META.get(d.id)!).flat().join(' ')).toLowerCase().includes(q.trim().toLowerCase()))&&Object.entries(sel).every(([f,vs])=>f===skip||!vs.length||vs.some(v=>VAL(META.get(d.id)!,f).includes(v)));
  const L=useMemo(()=>D.filter(d=>match(d)),[q,g,sel]);// eslint-disable-line
@@ -107,7 +107,7 @@ export default function EffectsLab(){
    {active.map(([f,v])=><button key={f+v} className="n9-chip on" onClick={()=>tog(f,v)} aria-label={`Remove filter ${FLABEL[f]}: ${v}`}>{FLABEL[f]}: {v}<Icon n="close" s={12}/></button>)}
    {(active.length>0||q||g)&&<button className="n9-btn sm" onClick={clearAll}>Clear all</button>}
    <span className="n9-mono fx-count" role="status" aria-live="polite">{L.length} of {D.length} effects</span></div>
-  {fo&&<div id="fx-filters" className="fx-filters">{FACET_SHOWN.map(([f])=><fieldset key={f}><legend>{FLABEL[f]}{f==='perf'?' (editorial estimate)':''}</legend><div className="n9-chips">{opts(f).map(([v,c])=><button key={v} className="n9-chip" aria-pressed={(sel[f]||[]).includes(v)} disabled={c===0&&!(sel[f]||[]).includes(v)} onClick={()=>tog(f,v)}>{v}<small>{c}</small></button>)}</div></fieldset>)}</div>}
+  {fo&&<div id="fx-filters" className="fx-filters"><p className="n9-note" style={{gridColumn:'1/-1',width:'100%',margin:0}}>For reduced motion: choose “Still until you act” to hide previews that move by themselves. The Reduced motion switch above also stops them.</p>{FACET_SHOWN.map(([f])=><fieldset key={f}><legend>{FLABEL[f]}{f==='perf'?' (editorial estimate)':''}</legend><div className="n9-chips">{opts(f).map(([v,c])=><button key={v} className="n9-chip" aria-pressed={(sel[f]||[]).includes(v)} disabled={c===0&&!(sel[f]||[]).includes(v)} onClick={()=>tog(f,v)}>{v}<small>{c}</small></button>)}</div></fieldset>)}</div>}
   {cmpD.length>0&&<section className="n9-card fx-cmp" aria-label="Compare two effects"><div className="n9-bar" style={{justifyContent:'space-between'}}><b>Compare</b><button className="n9-btn sm" onClick={()=>setCmp([])}>Exit comparison</button></div>
    <div className="fx-cmpgrid">{cmpD.map(d=><div key={d.id}><h3 className="fx-cname">{d.name}</h3><Tuner d={d} init={{dur,ease,k,rm}} onSave={v=>addPreset(d,v)}/></div>)}{cmpD.length<2&&<div className="n9-empty" style={{alignSelf:'start'}}><h3>Pick a second effect</h3><p>Use “Compare” on any card to put it beside {cmpD[0].name}.</p></div>}</div></section>}
   {busy?<div className="n9-grid fx-grid" aria-busy="true">{Array.from({length:6}).map((_,i)=><div key={i} className="n9-card"><div className="n9-skel" style={{height:170,borderRadius:'14px 14px 0 0'}}/><div style={{padding:14,display:'grid',gap:8}}><div className="n9-skel" style={{height:16,width:'60%'}}/><div className="n9-skel" style={{height:12}}/></div></div>)}</div>

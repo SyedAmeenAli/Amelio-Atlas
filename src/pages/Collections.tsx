@@ -19,8 +19,8 @@ export default function Collections({id}:{id?:string}){
  const c=useCols();const name=id?decodeURIComponent(id):'';const[tab,setTab]=useState<'sets'|'all'>('sets');
  if(name&&name in c.boards)return <Detail name={name} c={c}/>;
  return <><div className="ed" style={{paddingBottom:0}}><div role="tablist" aria-label="Collections views" className="seg" style={{marginTop:6}}>
-   <button role="tab" aria-selected={tab==='sets'} aria-pressed={tab==='sets'} onClick={()=>setTab('sets')}>Collections</button>
-   <button role="tab" aria-selected={tab==='all'} aria-pressed={tab==='all'} onClick={()=>setTab('all')}>All saved</button></div></div>
+   <button role="tab" aria-selected={tab==='sets'} onClick={()=>setTab('sets')}>Collections</button>
+   <button role="tab" aria-selected={tab==='all'} onClick={()=>setTab('all')}>All saved</button></div></div>
   {tab==='sets'?<List c={c} missing={!!name}/>:<AllSaved c={c}/>}</>}
 // A flat view of every saved reference, across all collections. It reads the same storage, so it is a view of Collections and not a second library.
 function AllSaved({c}:{c:ReturnType<typeof useCols>}){

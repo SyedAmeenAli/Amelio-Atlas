@@ -1,4 +1,4 @@
-import {lazy,Suspense,useEffect,useMemo,useState} from 'react';import {A,getStore,setStore} from '../lib/data';import {download} from '../lib/io';
+import {lazy,Suspense,useEffect,useMemo,useState,useRef} from 'react';import {A,getStore,setStore} from '../lib/data';import {download} from '../lib/io';
 import {Cat,FR,getShort,loadCat,loadRemote,setShort,toFR} from '../lib/fontcat';
 const FontLibrary=lazy(()=>import('../components/FontLibrary'));
 const loaded=new Set<string>();
@@ -34,8 +34,11 @@ export default function Typography({font}:{font?:string}){
  const fonts=sel.map(get).filter(Boolean) as FR[];const H=get(hs)||A.fonts[0],B=get(bs)||A.fonts[0],X=get(as)||A.fonts[0];
  useEffect(()=>{[...fonts,H,B,X].filter(Boolean).forEach(f=>load(f).then(()=>setVer(v=>v+1)))},[sel.join(),hs,bs,as,remote.length]);
  const toggle=(s:string)=>setSel(p=>p.includes(s)?p.filter(x=>x!==s):[...p.slice(-3),s]);
- const useCat=(id:string)=>{if(A.fonts.some(f=>f.slug===id)){setSel(p=>p.includes(id)?p:[...p.slice(-3),id]);setTab('spec');setMsg('That family is bundled, so it was added from the offline set.');return}if(!getShort().includes(id))setShort([...getShort(),id]);setSel(p=>p.includes('cat:'+id)?p:[...p.slice(-3),'cat:'+id]);setTab('spec');setMsg('Added to the specimen. Weight and size controls apply to it.')};
- useEffect(()=>{if(font?.startsWith('cat:'))useCat(font.slice(4))},[]);
+ const addCat=(id:string)=>{if(A.fonts.some(f=>f.slug===id)){setSel(p=>p.includes(id)?p:[...p.slice(-3),id]);setTab('spec');setMsg('That family is bundled, so it was added from the offline set.');return}if(!getShort().includes(id))setShort([...getShort(),id]);setSel(p=>p.includes('cat:'+id)?p:[...p.slice(-3),'cat:'+id]);setTab('spec');setMsg('Added to the specimen. Weight and size controls apply to it.')};
+ useEffect(()=>{if(font?.startsWith('cat:'))addCat(font.slice(4))},[]);
+ // Saved → Open: ?h=heading&b=body family names
+ const[want]=useState(()=>{const u=new URLSearchParams(location.hash.split('?')[1]||'');return{h:u.get('h'),b:u.get('b')}});const applied=useRef({h:false,b:false});
+ useEffect(()=>{for(const k of['h','b'] as const){const n=want[k];if(!n||applied.current[k])continue;const local=A.fonts.find(f=>f.name===n);const c=local?undefined:cat.find(x=>nm(toFR(x))===n);const slug=local?.slug||(c?'cat:'+c.id:'');if(!slug)continue;applied.current[k]=true;if(c&&!getShort().includes(c.id))setShort([...getShort(),c.id]);(k==='h'?setHs:setBs)(slug);setSel(s=>s.includes(slug)?s:k==='h'?[slug,...s.slice(1)]:[...s.slice(-3),slug])}},[cat]);// eslint-disable-line
  const onUp=async(e:React.ChangeEvent<HTMLInputElement>)=>{const f=e.target.files?.[0];if(!f)return;const buf=await f.arrayBuffer();try{const ff=new FontFace('UploadedFont',buf);await ff.load();document.fonts.add(ff);setUp(f.name);setVer(v=>v+1)}catch{setMsg('This file could not be read as a font.')}};
  const classes=[...new Set(ALL.map(f=>f.cls))];
  const wr=(f:FR):[number,number]=>f.variable&&!f.remote?[100,900]:[Math.min(...f.weights.map(Number)),Math.max(...f.weights.map(Number))];
@@ -66,11 +69,11 @@ export default function Typography({font}:{font?:string}){
  return <div className="wrap"><div className="kicker">Typography foundry</div><h1 className="h-page">Type specimens, library and pairing</h1>
   <div className="row" role="tablist" aria-label="Typography sections" style={{marginTop:8}}><button role="tab" aria-selected={tab==='spec'} className={'chip'+(tab==='spec'?' on':'')} onClick={()=>setTab('spec')}>Specimens & pairing</button><button role="tab" aria-selected={tab==='lib'} className={'chip'+(tab==='lib'?' on':'')} onClick={()=>setTab('lib')}>Font library ({cat.length?cat.length.toLocaleString():'2,381'} families)</button></div>
   {msg&&<p className="hint" role="status">{msg}</p>}
-  {tab==='lib'?<Suspense fallback={<p className="hint">Loading…</p>}><FontLibrary onUse={useCat}/></Suspense>:<>
+  {tab==='lib'?<Suspense fallback={<p className="hint">Loading…</p>}><FontLibrary onUse={addCat}/></Suspense>:<>
   <p className="lead">{A.fonts.length} families are bundled with their open licences (SIL OFL 1.1, via Fontsource) and work offline. Shortlisted fonts from the library load from the public Fontsource CDN. Pick up to four to compare.</p>
   <div className="grid" style={{gridTemplateColumns:'minmax(240px,300px) 1fr',marginTop:16}}>
    <div><input className="in" placeholder="Find a family…" aria-label="Find a font family" value={q} onChange={e=>setQ(e.target.value)}/><div className="row" style={{margin:'8px 0'}}><button className={'chip'+(!cls?' on':'')} onClick={()=>setCls('')}>All</button>{classes.map(c=><button key={c} className={'chip'+(cls===c?' on':'')} onClick={()=>setCls(c)}>{c}</button>)}</div>
-    <div className="fl" role="list">{L.map(f=><button key={f.slug} aria-pressed={sel.includes(f.slug)} onClick={()=>toggle(f.slug)} onMouseEnter={()=>load(f)}><span>{nm(f)}</span><span className="note">{f.cls}{f.variable?' · var':''}{f.remote?' · library':''}</span></button>)}</div>
+    <div className="fl" role="group" aria-label="Font families">{L.map(f=><button key={f.slug} aria-pressed={sel.includes(f.slug)} onClick={()=>toggle(f.slug)} onMouseEnter={()=>load(f)}><span>{nm(f)}</span><span className="note">{f.cls}{f.variable?' · var':''}{f.remote?' · library':''}</span></button>)}</div>
     {remote.length>0&&<button className="chip" style={{marginTop:6}} onClick={()=>{setShort([]);setSel(p=>p.filter(s=>!s.startsWith('cat:')))}}>Clear shortlist ({remote.length})</button>}
     <label className="btn ghost" style={{marginTop:10}}>Preview your own font file<input type="file" accept=".ttf,.otf,.woff,.woff2" hidden onChange={onUp}/></label>{up&&<div className="note">Loaded locally: {up} (not uploaded anywhere)</div>}</div>
    <div style={{display:'grid',gap:14,alignContent:'start'}}>

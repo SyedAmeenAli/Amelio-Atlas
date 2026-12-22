@@ -25,6 +25,8 @@ export default function App(){
  useEffect(()=>setOpen(false),[h]);
  useEffect(()=>{localStorage.setItem(GK,JSON.stringify(shut))},[shut]);
  const [rawPath,qs]=h.split('?');const path=canonical(rawPath);useEffect(()=>{if(path!==rawPath)location.replace('#'+path+(qs?'?'+qs:''))},[path,rawPath,qs]);const seg=path.split('/').filter(Boolean);const q=new URLSearchParams(qs||'');const top=topOf(path);
+ // keep the current page visible in the sidebar, which scrolls on short screens and when collapsed
+ useEffect(()=>{const t=setTimeout(()=>{const a=document.querySelector('.rail a.nl[aria-current=page]');const box=a?.closest('.rail-s');if(!a||!box)return;const r=a.getBoundingClientRect(),b=box.getBoundingClientRect();if(r.top<b.top||r.bottom>b.bottom)box.scrollTop+=r.top-b.top-b.height/2+r.height/2},60);return()=>clearTimeout(t)},[path,mini]);
  const on=(to:string)=>to==='/'?path==='/':path===to||path.startsWith(to+'/');
  const showTip=(t:string,el:HTMLElement)=>{const r=el.getBoundingClientRect();setTip({t,y:r.top+r.height/2})};
  const link=(to:string,label:string,icon:string,tip:string)=><a key={to} className="nl" href={'#'+to} aria-current={on(to)?'page':undefined} aria-label={mini?label:undefined} title={mini?undefined:tip} onMouseEnter={e=>mini&&showTip(label,e.currentTarget)} onMouseLeave={()=>setTip(null)} onFocus={e=>mini&&showTip(label,e.currentTarget)} onBlur={()=>setTip(null)}><span className="ix"><Icon n={icon}/></span><span className="lb">{label}</span></a>;

@@ -423,3 +423,38 @@ All fixes were made in app code only where a real defect existed, rebuilt (`npx 
 - Not built: the Effects reduced-motion filter; single-project import. These are feature gaps, not defects, and were left alone.
 - Not verified: real touch, Safari, Firefox, screen reader, automated accessibility scan, a real browser restart, safety on the user's real stored data, Effects drawer/compare/preset re-apply, Client deck search results, collapsed-sidebar active highlight, 30-day Trash purge.
 - The numbers in sections 8 and 10 (build output size, FCP) were measured before this fix round; the main chunk size is the only one re-measured.
+
+
+## 14. Second round: the unverified items (2026-12-22)
+
+Built with `vite build` and tested against the built site. All events are scripted; nothing below is a real phone, real Safari or a screen reader.
+
+### Defects found by testing, now fixed
+| Defect | Fix |
+|---|---|
+| A saved effect preset did not re-apply when opened | The page removed `?preset=` before reading it (`EffectsLab.tsx`) |
+| Saved palette and font pairing "Open" loaded nothing | `savedLib.ts` links now carry the names; `Colour.tsx` and `Typography.tsx` read them |
+| Current page scrolled out of view in the sidebar | `App.tsx` scrolls it into view |
+| Full browser storage: change lost with no message | One notice in `main.tsx` |
+| First-visit tour covered the theme buttons in the phone menu | Tour hidden while the menu is open |
+| UI / UX Studio page overflowed 15 px on a phone | Decorative glow clipped |
+| Boards page called a hook conditionally | Moved above the early return |
+| Accessibility scan: contrast (including unreadable sample-poster text in dark theme), tab and list roles, unfocusable code box, names that did not match visible text | Colour, role and label fixes |
+
+### Built
+- **Reduced motion filter** (Effects, "Motion"): frame comparison found 17 of 165 previews move by themselves with the switch off, and none with it on (`tools/report/fxmotion.mjs`).
+- **Import project** (My Projects): Poster, UI / UX, Shape, Whiteboard, Trace, Logo and Moodboard files. Image Studio has no project file. Moodboard exports do not contain uploaded files, and the import says so.
+
+### Now verified (scripted)
+Effects detail drawer, focus return, preset save and re-apply, compare; Client deck search, new/rename/duplicate/delete, Present arrows and Esc; all 11 slides of the PDF and PNG export looked at (private note absent, public note present); Saved re-import skips duplicates; Trash 30-day purge; Trace and Moodboard restore with uploaded files; data kept after closing and reopening the browser; theme buttons; page search boxes; reduced motion at system level (no running CSS or Web animations on 8 pages); Book links; Image Studio opens an upload.
+
+### Test tooling added
+`npm run check` (types, lint, 12 unit tests): 0 type errors, 0 lint errors, 79 lint warnings (mostly hook dependency notes, not reviewed one by one). `npm run a11y` (axe-core, 31 pages, both themes). `npm run browsers` (Firefox, WebKit, emulated iPhone 13 and Pixel 7). On this Windows machine the Firefox build only starts when installed with `PLAYWRIGHT_BROWSERS_PATH=0`.
+
+Browser results (`docs/browser-checks.json`): 31 routes, no missing headings, no horizontal overflow, and every scripted flow passing in all four profiles. The phone profiles were re-run alone after timing out while other checks ran on the same machine.
+
+### Still open
+- Not verified: real touch devices, real Safari, screen reader, your own stored projects.
+- Accessibility scan (`docs/a11y-scan.json`) still reports: the Colour Lab table's sample pairs (they show pass and fail on purpose) and buttons whose visible text is part of a picture preview. An automated scan finds only some problems.
+- WebKit logs a blocked-script message on UI / UX Studio. The preview code has no scripts; I believe the test tool causes it but did not confirm that.
+- Image Studio's top bar wraps to two rows at 1440 px with the sidebar open.

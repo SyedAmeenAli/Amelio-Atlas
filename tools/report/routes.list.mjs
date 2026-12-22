@@ -1,0 +1,1 @@
+export const ROUTES=['/','/start','/explore','/book','/search?q=colour','/tasks','/resources','/effects','/typography','/colour','/glossary','/saved','/projects','/templates','/client','/systems','/create','/learn','/rules','/cases','/trends','/boards','/collections','/moodboard','/trace','/logo','/image','/poster','/uibuilder','/shape','/board'];

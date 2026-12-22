@@ -256,3 +256,10 @@ select.n9-in{padding-right:30px}
 
 /* UiThumb preview frame: shared here because uistudio.css only loads with the UI / UX Studio page */
 .uit{position:relative;overflow:hidden;background:#fff;flex:none;border-radius:4px;pointer-events:none}.uit iframe{position:absolute;left:0;top:0;border:0;display:block;transform-origin:0 0;background:#fff}
+
+.pj-new{display:flex;gap:8px;flex-wrap:wrap}.pj-imp{cursor:pointer;position:relative}.pj-imp input{position:absolute;opacity:0;width:1px;height:1px}.pj-imp:focus-within{outline:2px solid var(--focus);outline-offset:2px}
+
+/* contrast fixes from the accessibility scan */
+.n9-chip[aria-pressed=true] .n9-mono,.n9-chip.on .n9-mono{color:inherit;opacity:.8}
+.n9-tag.bad{color:color-mix(in srgb,var(--danger) 80%,var(--text-primary))}
+.en-body .n9-tag{filter:none}

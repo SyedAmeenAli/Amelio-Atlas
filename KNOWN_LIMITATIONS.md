@@ -244,3 +244,7 @@ See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 11 for the prioritised l
 
 ## After the defect-fix round (2026-12-22)
 Fixed: blank UI/UX previews (Projects, Templates), missing Saved template previews, unpadded info cards, search showing the cap as a count, Resources address count, duplicate effect names, removed pages now redirect, masthead overflow at 1009 px, three.js out of the main bundle. Still open: no unit tests, lint or accessibility tooling; reduced-motion filter and single-project import not built; Effects drawer/compare/preset re-apply, real touch, other browsers, screen readers and real-data migration not verified. See `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md` section 13.
+
+
+## Second verification round (2026-12-22)
+See section 14 of `docs/AMELIO_FULL_IMPLEMENTATION_REPORT.md`. It supersedes earlier "not built" and "not verified" lines for the reduced-motion filter, project import, unit tests, lint, accessibility scan, Firefox/WebKit, browser restart and the Effects, Client Mode and Trash checks. Still open: real devices, real Safari, screen reader, your own stored data.
