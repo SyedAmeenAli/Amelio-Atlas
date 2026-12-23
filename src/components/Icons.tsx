@@ -48,6 +48,7 @@ const P:Record<string,string>={
  filter:'M4 5h16l-6 8v6l-4-2v-4z',
  folder:'M3 6a2 2 0 012-2h4l2 3h8a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2z',
  ext:'M14 4h6v6M20 4l-9 9M18 14v5H5V6h5',
+ books:'M4 4h4v16H4zM10 4h4v16h-4zM16 5l4-1 3 15-4 1z',rulebook:'M5 3h14v18H5zM9 3v18M12 8h4M12 12h4',looks:'M3 7h9v14H3zM8 7V3h13v14h-9',
  compare:'M4 5h7v14H4zM13 5h7v14h-7z',
  archive:'M3 5h18v4H3zM5 9v10h14V9M10 13h4',
  present:'M3 4h18v12H3zM12 16v4M8 20h8',
