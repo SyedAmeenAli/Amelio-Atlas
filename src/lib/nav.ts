@@ -14,6 +14,7 @@ export const GROUPS:Group[]=[
   {to:'/rules',label:'Lessons',icon:'rules',tip:'Design rules and short hands-on lessons, in six paths'},
   {to:'/rulebook',label:'Rule Book',icon:'rulebook',tip:'50 illustrated design rules: each one drawn without it and with it'},
   {to:'/looks',label:'Choose a Look',icon:'looks',tip:'Your own words in 16 design styles, side by side'},
+  {to:'/combos',label:'Colour Combinations',icon:'combos',tip:'348 Japanese colour sets from the 1930s: pick a colour, see what goes with it'},
   {to:'/books',label:'Books',icon:'books',tip:'Whole design books to read, from Japan and beyond'},
   {to:'/cases',label:'Case Studies',icon:'cases',tip:'How real design decisions were made'},
   {to:'/typography',label:'Typography',icon:'type',tip:'Fonts, pairing and a type tester'},
@@ -57,7 +58,7 @@ export const MORE:Item[]=[
 // Old or alternative paths. They redirect (the address bar is replaced) to the one canonical page; ids and query strings are kept.
 export const ALIASES:Record<string,string>={'/assets':'/find','/open-source':'/find','/specs':'/explore','/assistant':'/search','/status':'/start','/create/moodboard':'/moodboard','/create/trace':'/trace','/trace-vector':'/trace','/create/trace-vector':'/trace','/vector':'/trace','/moodboards':'/moodboard','/create/moodboards':'/moodboard','/gallery':'/discover','/references':'/discover','/inspiration':'/discover','/library':'/collections','/curated':'/boards','/studio':'/create','/more':'/create',
  '/create/logo':'/logo','/create/image':'/image','/create/ui-ux':'/uibuilder','/create/uiux':'/uibuilder','/ui':'/uibuilder','/uiux':'/uibuilder','/create/poster':'/poster','/create/shapes':'/shape','/create/shape':'/shape','/create/effects':'/effects','/reel-library':'/reels','/drawing':'/drawings','/plan':'/planner','/plans':'/planner','/notes':'/planner','/planning':'/planner','/today':'/planner','/inbox':'/planner/inbox','/dimensional-drawings':'/drawings','/create/whiteboard':'/board','/whiteboard':'/board','/create/illusions':'/illusions',
- '/encyclopedia':'/explore','/ebooks':'/books','/bookshelf':'/books','/rule-book':'/rulebook','/styles':'/looks','/look':'/looks','/color':'/colour','/colour-theory':'/colour','/design-rules':'/rules','/lessons':'/rules','/case-studies':'/cases','/design-systems':'/systems','/type':'/typography'};
+ '/encyclopedia':'/explore','/ebooks':'/books','/combinations':'/combos','/colour-combinations':'/combos','/color-combinations':'/combos','/wada':'/combos','/bookshelf':'/books','/rule-book':'/rulebook','/styles':'/looks','/look':'/looks','/color':'/colour','/colour-theory':'/colour','/design-rules':'/rules','/lessons':'/rules','/case-studies':'/cases','/design-systems':'/systems','/type':'/typography'};
 export function canonical(path:string):string{
  for(const k of Object.keys(ALIASES).sort((a,b)=>b.length-a.length))if(path===k||path.startsWith(k+'/'))return ALIASES[k]+path.slice(k.length);
  return path}

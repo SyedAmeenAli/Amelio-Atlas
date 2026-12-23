@@ -39,9 +39,9 @@ export function spreadOf(b:Book,n:number,two:boolean):number[]{const N=F[b.id].n
 const PK='atlas.books.place';
 export const places=():Record<string,number>=>{try{return JSON.parse(read(PK)||'{}')||{}}catch{return{}}};
 export const setPlace=(id:string,n:number)=>{const p=places();p[id]=n;keep(PK,p)};
-/** Good books that are still in copyright. They cannot be shown here; these are short notes in our own words, with a place to find a copy. */
-export const BUY:{t:string;by:string;why:string;tag:string}[]=[
- {t:'A Dictionary of Color Combinations',by:'Sanzo Wada',why:'348 colour sets from 1930s Japan. The small book most designers mean by “the Japanese colour book”.',tag:'Japan · Colour'},
+/** Good books that publishers still sell. They are not shown here; these are short notes in our own words, with a place to find a copy. */
+export const BUY:{t:string;by:string;why:string;tag:string;go?:string}[]=[
+ {t:'A Dictionary of Color Combinations',by:'Sanzo Wada',why:'348 colour sets from 1930s Japan. The small book most designers mean by “the Japanese colour book”.',tag:'Japan · Colour',go:'#/combos'},
  {t:'In Praise of Shadows',by:'Jun’ichirō Tanizaki',why:'A short essay on dim light, old wood and why bright is not always better.',tag:'Japan · Ideas'},
  {t:'White',by:'Kenya Hara',why:'The designer behind Muji on emptiness, paper and white as an idea.',tag:'Japan · Space'},
  {t:'Designing Design',by:'Kenya Hara',why:'Everyday objects looked at as if for the first time.',tag:'Japan · Ideas'},
