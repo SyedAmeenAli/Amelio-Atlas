@@ -1,6 +1,6 @@
 import {keep} from '../lib/ls';
-import {lazy,Suspense,useEffect,useMemo,useRef,useState} from 'react';
-const PdfPageView=lazy(()=>import('../lib/PdfPageView'));
+import {useEffect,useMemo,useRef,useState} from 'react';import {Part} from '../components/Recovery';import {part} from '../lib/load';
+const PdfPageView=part(()=>import('../lib/PdfPageView'));
 type PdfStatus={state:'loading'|'ready'|'error';msg?:string;hits?:number;pages?:number};import {col,getStore,loadPages,loadText,Page,pad,pageImg,pdfAt,PDF_URL,setStore,thumb,TOTAL} from '../lib/data';import {useStore} from '../lib/useStore';
 export default function Book({page,folio}:{page?:number;folio?:string}){
  const[pages,setPages]=useState<Page[]>([]);const[text,setText]=useState<Record<number,string>>({});const st=useStore();
@@ -44,6 +44,6 @@ export default function Book({page,folio}:{page?:number;folio?:string}){
     {rel.length>0&&<span className="note" style={{marginLeft:'auto'}}>nearby: {rel.map(r=><a key={r.pdfPage} href={`#/book/${r.pdfPage}`} style={{marginLeft:6}}>{r.pdfPage}</a>)}</span>}</div>}
    <div className="canvas" ref={canvas} tabIndex={0} aria-label={`Page ${n} image`}>
     {fin.length>1&&<div className="card" role="region" aria-label="Search results" style={{maxWidth:760,margin:'0 auto 10px',textAlign:'left',maxHeight:190,overflow:'auto'}}><b>{found.length} page{found.length===1?'':'s'}</b> contain “{fin}”{reader==='pdf'&&ps.state==='ready'?` · ${ps.hits} on this page`:''}{found.slice(0,60).map(f=><a key={f.p} href={'#/book/'+f.p} style={{display:'block',fontSize:13,padding:'2px 0'}} aria-current={f.p===n?'true':undefined}>p.{f.p} ({f.n}): …{f.s}…</a>)}{found.length>60&&<div className="note">First 60 pages shown.</div>}</div>}
-    {reader==='pdf'?<>{ps.state==='error'?<div className="card" role="alert" style={{maxWidth:760,margin:'0 auto'}}>The PDF.js reader could not load this page ({ps.msg}). <button className="chip" onClick={()=>setReader('img')}>Use the page picture</button></div>:<Suspense fallback={<div className="note">Loading reader…</div>}><PdfPageView url={PDF_URL} n={n} mode={typeof zoom==='number'?(zoom as number):zoom} query={fin} onGo={nav} onStatus={setPs}/></Suspense>}{ps.state==='loading'&&<div className="note" role="status" style={{textAlign:'center'}}>Rendering page {n}…</div>}</>:<img src={pageImg(n)} alt={cur?`PDF page ${n}: ${cur.title}`:`PDF page ${n}`} style={imgStyle}/>}
+    {reader==='pdf'?<>{ps.state==='error'?<div className="card" role="alert" style={{maxWidth:760,margin:'0 auto'}}>The PDF.js reader could not load this page ({ps.msg}). <button className="chip" onClick={()=>setReader('img')}>Use the page picture</button></div>:<Part wait={<div className="note">Loading reader…</div>}><PdfPageView url={PDF_URL} n={n} mode={typeof zoom==='number'?(zoom as number):zoom} query={fin} onGo={nav} onStatus={setPs}/></Part>}{ps.state==='loading'&&<div className="note" role="status" style={{textAlign:'center'}}>Rendering page {n}…</div>}</>:<img src={pageImg(n)} alt={cur?`PDF page ${n}: ${cur.title}`:`PDF page ${n}`} style={imgStyle}/>}
     {txt&&<div className="card" style={{textAlign:'left',maxWidth:760,margin:'16px auto',whiteSpace:'pre-wrap',font:'13px/1.6 var(--mono)'}}>{text[n]||'Loading text…'}</div>}
    </div></div></div>}

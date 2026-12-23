@@ -1,5 +1,17 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{var m=localStorage.getItem('atlas.theme');var d=m==='dark'||(m==='system'&&matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.dataset.theme=d?'dark':'light';e.dataset.mode=m||'light'}catch(x){}</script>
+<script>
+/* If the Atlas itself cannot arrive (no connection, or an update at that very second), say so and carry on by itself. After it has started, src/lib/load.ts takes over. */
+addEventListener('error',function(e){var t=e.target;if(!t||!t.tagName||window.__up||window.__down)return;var css=t.tagName==='LINK'&&t.rel==='stylesheet',js=t.tagName==='SCRIPT'&&t.type==='module';if(!css&&!js)return;window.__down=true;
+var K='atlas.boot',n=0;try{n=Number(sessionStorage.getItem(K)||0)}catch(x){n=9}
+function again(){try{sessionStorage.setItem(K,String(n+1))}catch(x){}location.reload()}
+function el(tag,text,css){var x=document.createElement(tag);x.textContent=text;x.style.cssText=css;return x}
+function show(){var r=document.getElementById('root');if(!r)return;var dark=document.documentElement.dataset.theme==='dark',ink=dark?'#F3EBDD':'#171513';document.body.style.cssText='margin:0;background:'+(dark?'#171513':'#F8F0E7')+';color:'+ink;
+var m=el('main','','max-width:640px;margin:0 auto;padding:18vh 24px;font:18px/1.55 DM Sans,system-ui,sans-serif');m.setAttribute('role','status');
+m.append(el('h1',n<3?'Waiting for the internet.':'The Atlas could not be opened.','font:800 40px/1.05 Archivo,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 14px'),el('p',n<3?'The Atlas will open by itself as soon as the connection is back. Your saved work is not affected.':'Some of its files did not arrive. Check the connection, then try again. Your saved work is not affected.','margin:0 0 22px'));
+var b=el('button','Try again','font:700 16px DM Sans,system-ui,sans-serif;padding:12px 22px;border:0;border-radius:99px;cursor:pointer;background:'+ink+';color:'+(dark?'#171513':'#F8F0E7'));b.onclick=function(){n=0;again()};m.append(b);r.replaceChildren(m)}
+function look(){if(n>=3)return;fetch(location.pathname,{cache:'no-store'}).then(function(r){if(r.ok)setTimeout(again,n*1500);else throw 0}).catch(function(){setTimeout(look,3000)})}
+if(document.readyState==='loading')addEventListener('DOMContentLoaded',show);else show();setTimeout(look,800)},true)</script>
 <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="alternate icon" href="./favicon.ico"><link rel="apple-touch-icon" href="./apple-touch-icon.png"><title>AMELIO ATLAS — interactive design encyclopedia</title>
 <style>
 @font-face{font-family:'Bricolage Grotesque';src:url(./fonts/bricolage-grotesque-latin-400-normal.woff2) format('woff2');font-weight:400 500;font-display:swap}

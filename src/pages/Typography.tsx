@@ -1,6 +1,6 @@
-import {lazy,Suspense,useEffect,useMemo,useState,useRef} from 'react';import {A,getStore,setStore} from '../lib/data';import {download} from '../lib/io';
+import {useEffect,useMemo,useState,useRef} from 'react';import {Part} from '../components/Recovery';import {part} from '../lib/load';import {A,getStore,setStore} from '../lib/data';import {download} from '../lib/io';
 import {Cat,FR,getShort,loadCat,loadRemote,loadScripts,scriptsFor,setShort,toFR} from '../lib/fontcat';
-const FontLibrary=lazy(()=>import('../components/FontLibrary'));
+const FontLibrary=part(()=>import('../components/FontLibrary'));
 const loaded=new Set<string>();
 const weightsOf=(c:Cat)=>{const ws=c.weights.filter(w=>[300,400,500,600,700,800,900].includes(w));return ws.length?ws:[c.weights[0]]};
 async function load(f:FR){if(loaded.has(f.slug))return;loaded.add(f.slug);
@@ -73,7 +73,7 @@ export default function Typography({font}:{font?:string}){
  return <div className="wrap"><div className="kicker">Typography foundry</div><h1 className="h-page">Type specimens, library and pairing</h1>
   <div className="row" role="tablist" aria-label="Typography sections" style={{marginTop:8}}><button role="tab" aria-selected={tab==='spec'} className={'chip'+(tab==='spec'?' on':'')} onClick={()=>setTab('spec')}>Specimens & pairing</button><button role="tab" aria-selected={tab==='lib'} className={'chip'+(tab==='lib'?' on':'')} onClick={()=>setTab('lib')}>Font library ({cat.length?cat.length.toLocaleString():'2,381'} families)</button></div>
   {msg&&<p className="hint" role="status">{msg}</p>}
-  {tab==='lib'?<Suspense fallback={<p className="hint">Loading…</p>}><FontLibrary onUse={addCat}/></Suspense>:<>
+  {tab==='lib'?<Part wait={<p className="hint">Loading…</p>}><FontLibrary onUse={addCat}/></Part>:<>
   <p className="lead">{A.fonts.length} families are bundled with their open licences (SIL OFL 1.1, via Fontsource) and work offline. Shortlisted fonts from the library load from the public Fontsource CDN. Pick up to four to compare.</p>
   <div className="grid" style={{gridTemplateColumns:'minmax(240px,300px) 1fr',marginTop:16}}>
    <div><input className="in" placeholder="Find a family…" aria-label="Find a font family" value={q} onChange={e=>setQ(e.target.value)}/><div className="row" style={{margin:'8px 0'}}><button className={'chip'+(!cls?' on':'')} onClick={()=>setCls('')}>All</button>{classes.map(c=><button key={c} className={'chip'+(cls===c?' on':'')} onClick={()=>setCls(c)}>{c}</button>)}</div>

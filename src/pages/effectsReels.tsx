@@ -1,12 +1,12 @@
 import {BLOB_FX,LOADER_FX,SKELETON_FX} from '../lib/reelFx5';import {FOOTER2_FX,SURFACE_FX,TRANSITION_FX} from '../lib/reelFx6';
 import {LAYOUT_FX,OBJECT_FX,TYPE_FX} from '../lib/reelFx4';
-import {Suspense,lazy,useEffect,useRef,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';import {Part} from '../components/Recovery';import {part} from '../lib/load';
 import type {D,P} from './Effects';
 import {MICRO_FX,RFx,TEXT_FX} from '../lib/reelFx1';
 import {FOOTER_FX,INBOX_FX,LOGO_FX} from '../lib/reelFx2';
 import {CRAFT_FX,LIB_FX} from '../lib/reelFx3';
 import {Snip,toFrame,uses} from '../lib/snippet';
-const Island=lazy(()=>import('../components/Island'));
+const Island=part(()=>import('../components/Island'));
 // The Atlas typeface is handed to each preview frame as data, because a locked frame may not load files itself.
 let font:Promise<string>|null=null;
 const fontCss=()=>font||(font=fetch('./fonts/archivo-latin-wght-normal.woff2').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>new Promise<string>((ok,no)=>{const f=new FileReader();f.onload=()=>ok(`@font-face{font-family:Archivo;font-weight:100 900;src:url(${f.result}) format('woff2')}`);f.onerror=no;f.readAsDataURL(b)})).catch(()=>{font=null;return''}));
@@ -27,4 +27,4 @@ export const REEL_FX:ReelD[]=[...ALL.map((e):ReelD=>({id:e.id,group:e.group,name
  {id:'r-island',group:'3D & generative',name:'Floating island, ten keywords',reel:'DhM8iCeN-4o',moves:true,tall:true,tags:'webgl 3d canvas 2d glow shadow click',
   desc:'One small 3D world and ten switches. Turn on one technique at a time and see what each word really does, so you can ask for it by name.',
   code:`Built with three.js (WebGL). The ten words to ask for, and the part of three.js behind each:\n\n 1  Displacement        noise moves the vertices, then computeVertexNormals()\n 2  Instanced foliage   InstancedMesh, with wind added in the vertex shader\n 3  Image-based light   PMREMGenerator + scene.environment + ACESFilmicToneMapping\n 4  Soft shadows        PCFSoftShadowMap (a lighter cousin of PCSS)\n 5  Ambient occlusion   GTAOPass\n 6  Flow map            scrolling noise along the water's UVs\n 7  Soft particles      Points with a soft round texture and depthWrite off\n 8  Height fog          colour mixed in by world height in the fragment shader\n 9  Light shafts        additive planes with a soft gradient (not true volumetrics)\n10  Bloom               UnrealBloomPass on emissive lanterns\n\nFull source: src/components/Island.tsx`,
-  r:p=><Suspense fallback={<span className="n9-note">Loading 3D…</span>}><Island p={p}/></Suspense>}];
+  r:p=><Part wait={<span className="n9-note">Loading 3D…</span>}><Island p={p}/></Part>}];

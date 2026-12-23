@@ -1,11 +1,11 @@
 // Trace & Vector: start screen, project list and hand-off intake. The editor itself is in components/TraceEditor.
-import {lazy,Suspense,useEffect,useRef,useState} from 'react';
+import {Suspense,useEffect,useRef,useState} from 'react';import {PageLoading} from '../components/Recovery';import {page} from '../lib/load';
 import {softDelete} from '../lib/projectsHub';
 import {Project,PRESETS,adoptProject,createProject,deleteProject,duplicateProject,projectFromBlob,takeHandoff,useTrace} from '../lib/trace';
 import {Dlg} from '../components/TraceDlg';
 import StudioTop,{Fold} from '../components/StudioTop';
 import '../trace.css';
-const Editor=lazy(()=>import('../components/TraceEditor'));
+const Editor=page(()=>import('../components/TraceEditor'));
 
 const Sketch=({n}:{n:number})=><svg viewBox="0 0 240 150" role="img" aria-hidden="true" className="tv-ill">
  {n===0&&<><g opacity=".3" fill="#171513"><path d="M60 130V60l10-24 10 24v70zM150 130V60l10-24 10 24v70zM60 130h110v-30c0-30-20-44-55-44s-55 14-55 44z"/></g><path d="M118 40l12 26 6 64h-52l6-64z" fill="none" stroke="#F04E18" strokeWidth="3" strokeLinejoin="round"/><g fill="#fff" stroke="#F04E18" strokeWidth="1.5"><rect x="114" y="36" width="8" height="8"/><rect x="128" y="62" width="8" height="8"/><rect x="82" y="126" width="8" height="8"/></g></>}
@@ -17,7 +17,7 @@ export default function Trace({id}:{id?:string}){
  const{projects}=useTrace();
  if(id==='handoff')return <Handoff/>;
  const p=id?projects.find(x=>x.id===id):undefined;
- if(p)return <Suspense fallback={<div className="wrap note">Loading the workspace…</div>}><Editor key={p.id} id={p.id}/></Suspense>;
+ if(p)return <Suspense fallback={<PageLoading/>}><Editor key={p.id} id={p.id}/></Suspense>;
  return <Start projects={projects} missing={!!id&&id!=='templates'}/>}
 
 function Start({projects,missing}:{projects:Project[];missing:boolean}){

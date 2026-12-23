@@ -1,5 +1,5 @@
-import {Suspense,lazy,useEffect,useState} from 'react';
-const Capture=lazy(()=>import('./Capture'));
+import {useEffect,useState} from 'react';import {Part} from '../Recovery';import {part} from '../../lib/load';
+const Capture=part(()=>import('./Capture'));
 /** Opens quick capture from anywhere, with words already filled in if there are any. */
 export const openCapture=(text='')=>window.dispatchEvent(new CustomEvent('atlas-capture',{detail:text}));
 // Listens for Alt + N on every page. The sheet itself is only loaded when it is first used.
@@ -9,4 +9,4 @@ export default function CaptureHost(){const[c,set]=useState<{n:number;t:string}|
    // on a Mac, Option + N types the ñ accent, so it is left alone while writing
    if(/Mac/.test(navigator.platform)&&(/^(INPUT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable))return;e.preventDefault();set(x=>x?null:{n:1,t:''})};
   window.addEventListener('atlas-capture',o);window.addEventListener('keydown',k);return()=>{window.removeEventListener('atlas-capture',o);window.removeEventListener('keydown',k)}},[]);
- return c&&<Suspense fallback={null}><Capture key={c.n} first={c.t} onClose={()=>set(null)}/></Suspense>}
+ return c&&<Part key={'p'+c.n} onClose={()=>set(null)}><Capture key={c.n} first={c.t} onClose={()=>set(null)}/></Part>}

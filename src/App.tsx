@@ -1,6 +1,6 @@
 import {keep} from './lib/ls';
-import {ReactNode,Suspense,lazy,useEffect,useState} from 'react';
-import ProjectLock from './components/ProjectLock';import {Boundary} from './components/Recovery';
+import {ReactNode,Suspense,useEffect,useState} from 'react';
+import ProjectLock from './components/ProjectLock';import {Boundary,PageLoading,Part} from './components/Recovery';import {page,part} from './lib/load';
 import {useHash} from './lib/useStore';
 import {Mode,getMode,applyMode,subscribeMode} from './lib/theme';
 import {GROUPS,TOP,topOf,canonical} from './lib/nav';
@@ -10,13 +10,13 @@ import EyedropperTray from './components/EyedropperTray';import HintLayer from '
 import CaptureHost from './components/planner/CaptureHost';
 import Home from './pages/Home';import Masthead,{sectionOf} from './components/Masthead';import './editorial.css';import './tokens.css';import './shell.css';import './nine.css';import {FeedbackHost} from './lib/feedback';import {setIntent} from './lib/startIntent';
 // Search knows about every studio, so it is heavy. It loads by itself once the page is quiet, or straight away when opened.
-const getPalette=()=>import('./components/Palette');const Palette=lazy(getPalette);
-const Book=lazy(()=>import('./pages/Book'));const Books=lazy(()=>import('./pages/Books'));const RuleBook=lazy(()=>import('./pages/RuleBook'));const Looks=lazy(()=>import('./pages/Looks'));const Combos=lazy(()=>import('./pages/Combos'));const Explore=lazy(()=>import('./pages/Explore'));const Tasks=lazy(()=>import('./pages/Tasks'));
-const Resources=lazy(()=>import('./pages/Resources'));const Effects=lazy(()=>import('./pages/EffectsLab'));const Typography=lazy(()=>import('./pages/Typography'));
-const Colour=lazy(()=>import('./pages/Colour'));const Glossary=lazy(()=>import('./pages/Glossary'));
-const Saved=lazy(()=>import('./pages/Saved'));const LogoLab=lazy(()=>import('./pages/LogoLab'));const LogoHome=lazy(()=>import('./pages/LogoHome'));
-const Whiteboard=lazy(()=>import('./pages/Whiteboard'));const Learn=lazy(()=>import('./pages/Learn'));const Start=lazy(()=>import('./pages/Start'));const Discover=lazy(()=>import('./pages/Discover'));const ClientMode=lazy(()=>import('./pages/ClientMode'));const IllusionLab=lazy(()=>import('./pages/IllusionLab'));const UIBuilder=lazy(()=>import('./pages/UIBuilder'));const UIHome=lazy(()=>import('./pages/UIHome'));const Poster=lazy(()=>import('./pages/Poster'));const PosterHome=lazy(()=>import('./pages/PosterHome'));const ShapeLab=lazy(()=>import('./pages/ShapeLab'));const ShapeHome=lazy(()=>import('./pages/ShapeHome'));const ImageStudio=lazy(()=>import('./pages/ImageStudio'));const SearchPage=lazy(()=>import('./pages/SearchPage'));
-const Collections=lazy(()=>import('./pages/Collections'));const Moodboard=lazy(()=>import('./pages/Moodboard'));const Trace=lazy(()=>import('./pages/Trace'));const Trends=lazy(()=>import('./pages/Trends'));const Boards=lazy(()=>import('./pages/Boards'));const Rules=lazy(()=>import('./pages/RuleHub'));const Cases=lazy(()=>import('./pages/CaseHub'));const Projects=lazy(()=>import('./pages/Projects'));const CreateHub=lazy(()=>import('./pages/CreateHub'));const DesignSystems=lazy(()=>import('./pages/DesignSystems'));const Templates=lazy(()=>import('./pages/Templates'));const Reels=lazy(()=>import('./pages/Reels'));const Find=lazy(()=>import('./pages/Find'));const Drawings=lazy(()=>import('./pages/Drawings'));const Planner=lazy(()=>import('./pages/Planner'));
+const getPalette=()=>import('./components/Palette');const Palette=part(getPalette);
+const Book=page(()=>import('./pages/Book'));const Books=page(()=>import('./pages/Books'));const RuleBook=page(()=>import('./pages/RuleBook'));const Looks=page(()=>import('./pages/Looks'));const Combos=page(()=>import('./pages/Combos'));const Explore=page(()=>import('./pages/Explore'));const Tasks=page(()=>import('./pages/Tasks'));
+const Resources=page(()=>import('./pages/Resources'));const Effects=page(()=>import('./pages/EffectsLab'));const Typography=page(()=>import('./pages/Typography'));
+const Colour=page(()=>import('./pages/Colour'));const Glossary=page(()=>import('./pages/Glossary'));
+const Saved=page(()=>import('./pages/Saved'));const LogoLab=page(()=>import('./pages/LogoLab'));const LogoHome=page(()=>import('./pages/LogoHome'));
+const Whiteboard=page(()=>import('./pages/Whiteboard'));const Learn=page(()=>import('./pages/Learn'));const Start=page(()=>import('./pages/Start'));const Discover=page(()=>import('./pages/Discover'));const ClientMode=page(()=>import('./pages/ClientMode'));const IllusionLab=page(()=>import('./pages/IllusionLab'));const UIBuilder=page(()=>import('./pages/UIBuilder'));const UIHome=page(()=>import('./pages/UIHome'));const Poster=page(()=>import('./pages/Poster'));const PosterHome=page(()=>import('./pages/PosterHome'));const ShapeLab=page(()=>import('./pages/ShapeLab'));const ShapeHome=page(()=>import('./pages/ShapeHome'));const ImageStudio=page(()=>import('./pages/ImageStudio'));const SearchPage=page(()=>import('./pages/SearchPage'));
+const Collections=page(()=>import('./pages/Collections'));const Moodboard=page(()=>import('./pages/Moodboard'));const Trace=page(()=>import('./pages/Trace'));const Trends=page(()=>import('./pages/Trends'));const Boards=page(()=>import('./pages/Boards'));const Rules=page(()=>import('./pages/RuleHub'));const Cases=page(()=>import('./pages/CaseHub'));const Projects=page(()=>import('./pages/Projects'));const CreateHub=page(()=>import('./pages/CreateHub'));const DesignSystems=page(()=>import('./pages/DesignSystems'));const Templates=page(()=>import('./pages/Templates'));const Reels=page(()=>import('./pages/Reels'));const Find=page(()=>import('./pages/Find'));const Drawings=page(()=>import('./pages/Drawings'));const Planner=page(()=>import('./pages/Planner'));
 /** A new whiteboard has no id until its first save. From then on it is protected like any other project. */
 function NewBoard(){const[id,setId]=useState('');useEffect(()=>{const f=(e:Event)=>setId((e as CustomEvent<string>).detail);window.addEventListener('atlas-board-id',f);return()=>window.removeEventListener('atlas-board-id',f)},[]);
  return <ProjectLock k={id?'board:'+id:undefined} href={id?'#/board/'+id:undefined}><StartGate cfg={BOARD}><Whiteboard/></StartGate></ProjectLock>}
@@ -24,8 +24,6 @@ const lock=(kind:string,id:string|undefined,el:ReactNode)=>id?<ProjectLock key={
 function BoardRoute({id}:{id:string}){useState(()=>{setIntent({kind:'recent',pid:id});return 0});return <StartGate key={'BOARD'+id} cfg={BOARD}><Whiteboard/></StartGate>}
 const GK='atlas.nav.groups',CK='atlas.nav.collapsed';
 const ld=<T,>(k:string,d:T):T=>{try{return JSON.parse(localStorage.getItem(k)||'')??d}catch{return d}};
-/** The shape of a page while its code loads. It waits a moment first, so quick pages never flash. */
-const PageSkel=()=><div className="wrap pgsk" role="status"><span className="sr-only">Loading…</span><i className="n9-skel a"/><i className="n9-skel b"/><i className="n9-skel c"/><div>{Array.from({length:6},(_,i)=><i key={i} className="n9-skel"/>)}</div></div>;
 export default function App(){
  const h=useHash();const[open,setOpen]=useState(false);const[cmd,setCmd]=useState(false);useEffect(()=>{const t=setTimeout(()=>{getPalette().catch(()=>{/* it is asked for again when search opens */})},2500);return()=>clearTimeout(t)},[]);
  const[tip,setTip]=useState<{t:string;y:number}|null>(null);const[mode,setMode]=useState<Mode>(getMode);const[mini,setMiniS]=useState<boolean>(()=>ld(CK,false));const setMini=(f:boolean|((m:boolean)=>boolean))=>setMiniS(m=>{const n=typeof f==='function'?f(m):f;try{keep(CK,n)}catch{}return n});// saved only when the user chooses, so a first visit always opens the sidebar
@@ -73,11 +71,11 @@ export default function App(){
     <button className="rail-c" onClick={()=>setMini(m=>!m)} aria-pressed={mini} aria-label={mini?'Expand sidebar':'Collapse sidebar'} onMouseEnter={e=>mini&&showTip('Expand sidebar',e.currentTarget)} onMouseLeave={()=>setTip(null)} onFocus={e=>mini&&showTip('Expand sidebar',e.currentTarget)} onBlur={()=>setTip(null)}><Icon n={mini?'right':'left'}/><span className="lb">Collapse sidebar</span></button>
    </nav>
    <div className="main">
-    <main id="main" className={studio?'studio':gal?'gal':''}><Boundary key={path}><Suspense fallback={<PageSkel/>}><div key={path.split('?')[0]} className="pg">{view}</div></Suspense></Boundary></main>
+    <main id="main" className={studio?'studio':gal?'gal':''}><Boundary key={path}><Suspense fallback={<PageLoading/>}><div key={path.split('?')[0]} className="pg">{view}</div></Suspense></Boundary></main>
    </div>
   </div>
   {mini&&tip&&<div className="rtip" role="tooltip" style={{top:tip.y}}>{tip.t}</div>}
-  {cmd&&<Suspense fallback={null}><Palette onClose={()=>setCmd(false)}/></Suspense>}
+  {cmd&&<Part onClose={()=>setCmd(false)}><Palette onClose={()=>setCmd(false)}/></Part>}
   {!logoPage&&!imagePage&&['logo','shape','image','poster','uibuilder','board','colour','typography','illusions'].includes(seg[0]||'')&&<EyedropperTray/>}
   <HintLayer/><Tour/><CaptureHost/><FeedbackHost/>
  </>}

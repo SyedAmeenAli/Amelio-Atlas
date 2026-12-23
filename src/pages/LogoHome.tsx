@@ -1,5 +1,5 @@
 // Logo Studio: Home (start, templates, recent projects) and the editor route. The editor is the Trace & Vector workspace in "logo" mode.
-import {lazy,Suspense,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';
+import {Suspense,useDeferredValue,useEffect,useMemo,useRef,useState} from 'react';import {PageLoading} from '../components/Recovery';import {page} from '../lib/load';
 import {softDelete} from '../lib/projectsHub';
 import {Obj,Project,addReference,createProject,deleteProject,duplicateProject,importRefFile,touch,useTrace} from '../lib/trace';
 import {CATS,Cat,TEMPLATES,Tpl,createLogo,initialsOf,tplById} from '../lib/logoTemplates';
@@ -11,7 +11,7 @@ import StudioTop,{Fold} from '../components/StudioTop';
 import {keep,read} from '../lib/ls';
 import '../trace.css';
 import '../logohome.css';
-const Editor=lazy(()=>import('../components/TraceEditor'));
+const Editor=page(()=>import('../components/TraceEditor'));
 
 /** A live vector preview of real objects (never an image). */
 export function Art({objs,w,h,pad=.08,bg}:{objs:Obj[];w:number;h:number;pad?:number;bg?:string}){
@@ -24,7 +24,7 @@ const PRE:[string,string,number,number][]=[['square','Square logo',1200,1200],['
 export default function LogoHome({id}:{id?:string}){
  const{projects}=useTrace();
  const p=id&&id!=='classic'?projects.find(x=>x.id===id):undefined;
- if(p)return <Suspense fallback={<div className="wrap note">Loading the logo editor…</div>}><Editor key={p.id} id={p.id}/></Suspense>;
+ if(p)return <Suspense fallback={<PageLoading/>}><Editor key={p.id} id={p.id}/></Suspense>;
  return <Home projects={projects} missing={!!id}/>}
 
 function Home({projects,missing}:{projects:Project[];missing:boolean}){
