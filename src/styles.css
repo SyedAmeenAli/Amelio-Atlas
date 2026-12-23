@@ -332,6 +332,7 @@ details.mf summary{list-style:none}details.mf summary::-webkit-details-marker{di
 @media(min-width:1001px){.rail{top:var(--mh,76px)}}
 
 /* while the ink wipe runs, nothing else on the page animates, so every frame is spent on the wipe */
+html.vt-ink::view-transition-new(root){clip-path:inset(100%)}
 html.vt-ink *,html.vt-ink *::before,html.vt-ink *::after{animation-play-state:paused!important;transition:none!important}
 
 /* contrast and tab states from the accessibility scan */
